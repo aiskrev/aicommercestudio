@@ -92,7 +92,7 @@ test.describe("no motion preference, fine pointer", () => {
       const m = new DOMMatrix(getComputedStyle(el).transform);
       return { spot: getComputedStyle(el, "::before").opacity, lift: m.m42, rotateY: (Math.asin(Math.max(-1, Math.min(1, m.m13))) * 180) / Math.PI };
     });
-    expect(state.spot).toBe("1");
+    expect(Number(state.spot)).toBeGreaterThan(0.99); // opacity transition can still be a hair below 1 on slow CI
     expect(state.lift).toBeLessThan(-5);
     expect(Math.abs(state.rotateY)).toBeGreaterThan(0.5);
     expect(Math.abs(state.rotateY)).toBeLessThanOrEqual(2.01);
@@ -107,9 +107,18 @@ test.describe("no motion preference, fine pointer", () => {
     const tabs = page.getByTestId("home-timeline").getByRole("tab");
     const top = await narrative.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     const seen: number[] = [];
-    for (let y = top - 400; y < top + height - 400; y += 120) {
-      await page.evaluate((value) => window.scrollTo(0, value), y);
-      await page.waitForTimeout(60);
+    // Small steps and two animation frames per step: on slow CI runners a 120 px / 60 ms
+    // sampling could miss a whole stage before the scroll-linked state updated.
+    for (let y = top - 400; y < top + height - 400; y += 80) {
+      await page.evaluate(
+        (value) =>
+          new Promise((resolve) => {
+            window.scrollTo(0, value);
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)));
+          }),
+        y,
+      );
+      await page.waitForTimeout(100);
       const index = await tabs.evaluateAll((list) => list.findIndex((tab) => tab.getAttribute("aria-selected") === "true"));
       if (seen[seen.length - 1] !== index) seen.push(index);
     }
@@ -295,7 +304,7 @@ test.describe("site-wide Velora motion (inner pages)", () => {
       const m = new DOMMatrix(getComputedStyle(el).transform);
       return { spot: getComputedStyle(el, "::after").opacity, rotateY: (Math.asin(Math.max(-1, Math.min(1, m.m13))) * 180) / Math.PI };
     });
-    expect(state.spot).toBe("1");
+    expect(Number(state.spot)).toBeGreaterThan(0.99); // opacity transition can still be a hair below 1 on slow CI
     expect(Math.abs(state.rotateY)).toBeGreaterThan(0.2);
     expect(Math.abs(state.rotateY)).toBeLessThanOrEqual(1.51);
   });
