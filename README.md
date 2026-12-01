@@ -134,6 +134,7 @@ Every file in `docs/` is listed here. `scripts/test.ps1` fails when one is missi
 | [SECURITY_RELEASE_DECISION.md](docs/SECURITY_RELEASE_DECISION.md) | GO / CONDITIONAL_GO / NO_GO per surface after the security audit, and owner blockers |
 | [docs/audits/SECURITY_AUDIT_2026-11-18.md](docs/audits/SECURITY_AUDIT_2026-11-18.md) | Third security pass (2026-11-18): findings, remediation, test evidence, production verification, owner actions and release decision in `docs/audits/*-2026-11-18.md` |
 | [docs/audits/TLS_HARDENING_2026-11-18.md](docs/audits/TLS_HARDENING_2026-11-18.md) | TLS finding (Cloudflare accepts TLS 1.0/1.1), evidence, the change for the owner, `scripts/verify-tls.sh`, origin and deployment plan (`docs/audits/*_2026-11-18.md`) |
+| [SECURITY_QA_AUDIT_2026-12.md](docs/SECURITY_QA_AUDIT_2026-12.md) | Security and QA audit of the live site (2026-12-01, in Bulgarian): TLS, headers, DNS mail records, exposed paths, CORS, forms, dependencies, crawl of all 264 pages, axe, responsive, reduced motion, Lighthouse; findings SQ-01…SQ-23 and a prioritised fix list |
 | [PRODUCTION_SECURITY_DRIFT.md](docs/PRODUCTION_SECURITY_DRIFT.md) | Repository vs production (read-only observation), what cannot be verified |
 | [SUPPLY_CHAIN_AUDIT.md](docs/SUPPLY_CHAIN_AUDIT.md) | Actions, dependencies, images, Dependabot, SBOM: state and what remains |
 | [DATABASE_SECURITY_REVIEW.md](docs/DATABASE_SECURITY_REVIEW.md) | Database roles, RLS (not FORCE), the mandatory restricted API role, owner checks |
