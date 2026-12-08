@@ -66,6 +66,9 @@ test("the AI team configurator runs end to end in Bulgarian", async ({ page }) =
   await form.getByRole("button", { name: "Напред" }).click();
 
   // Step 6 — the diagram is illustrative and operable with the keyboard.
+  // The step heading takes focus in the next animation frame (AiTeamBuilder); wait for it, as for the earlier
+  // steps, or it can take focus back from the diagram node the test focuses below.
+  await expect(form.getByRole("heading", { level: 2, name: "Архитектура" })).toBeFocused();
   await expect(form.getByTestId("team-not-deployed")).toContainText("не са внедрени");
   const diagram = form.locator("svg[data-orientation='horizontal']");
   await expect(diagram).toBeVisible();
