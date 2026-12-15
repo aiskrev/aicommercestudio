@@ -116,9 +116,10 @@ for (const width of WIDTHS) {
       await sheet.getByRole("button", { name: "Онлайн магазини" }).click();
       const overview = sheet.getByRole("link", { name: /^Преглед: / }).first();
       await expect(overview).toBeVisible();
-      // Touch targets: every visible link in the open group is at least 44 px tall.
+      // Touch targets: every visible link in the open group is at least 44 px tall. Rounded to 0.01 px: a 44 px box can
+      // measure 43.99997 because of sub-pixel layout, which is not a smaller target.
       const heights = await sheet.getByRole("navigation", { name: "Основна навигация" }).locator("a:visible").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-      for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+      for (const height of heights) expect(Math.round(height * 100) / 100).toBeGreaterThanOrEqual(44);
       await page.keyboard.press("Escape");
       await expect(sheet).toBeHidden();
       await expect(open).toBeFocused();
