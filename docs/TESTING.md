@@ -124,7 +124,7 @@ The `web-tests` container also runs `next typegen && tsc --noEmit` and `eslint .
 
 ## End-to-end — Playwright (`apps/web/e2e`)
 
-Runs in `mcr.microsoft.com/playwright` against the running stack (`http://web:3000`), Chromium desktop
+Runs in `mcr.microsoft.com/playwright` against the running stack (`http://web.test:3000`), Chromium desktop
 and Pixel 7 emulation. Admin credentials come from `.env`.
 
 | Spec | Journey |
