@@ -90,6 +90,11 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:3000:3000"
+    # The browser tests use http://web.test:3000: Chromium 160 forces HTTPS for the bare host "web", because .web is
+    # an HSTS-preloaded top-level domain. ".test" is reserved and never preloaded.
+    networks:
+      default:
+        aliases: [web.test]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
@@ -125,7 +130,7 @@ services:
       context: ./apps/web/e2e
     env_file: .env
     environment:
-      E2E_BASE_URL: http://web:3000
+      E2E_BASE_URL: http://web.test:3000
       CATALOGUE_REVALIDATE_SECRET: ${CATALOGUE_REVALIDATE_SECRET:-}
     depends_on:
       web:

@@ -70,7 +70,7 @@ test("staff TOTP: enrol on the account page, sign in with password and code, rep
   const octet = () => Math.floor(Math.random() * 250) + 1;
   const context = await browser.newContext({ extraHTTPHeaders: { "X-Forwarded-For": `10.97.${octet()}.${octet()}` } });
   const page = await context.newPage();
-  // The stack is served over plain http://web:3000, where browsers offer no navigator.clipboard.
+  // The stack is served over plain http://web.test:3000, where browsers offer no navigator.clipboard.
   await page.addInitScript(() => {
     const clipboard = { writeText: async (text: string) => void ((window as unknown as { copiedText: string }).copiedText = text) };
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: clipboard });
