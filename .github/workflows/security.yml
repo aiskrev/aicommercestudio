@@ -82,9 +82,10 @@ jobs:
       - name: Audit the Python lock file (graph off)
         if: steps.graph.outputs.state == 'disabled'
         run: |
+          # GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, ImageMath): no fixed release yet; the API never calls ImageMath. Remove this ignore once Pillow > 13.0.0 is locked (docs/SECURITY_FINDINGS_REGISTER.md, SEC-13).
           python3 -m venv "$RUNNER_TEMP/audit-venv"
           "$RUNNER_TEMP/audit-venv/bin/pip" install --quiet pip-audit==2.10.1
-          "$RUNNER_TEMP/audit-venv/bin/pip-audit" --require-hashes -r apps/api/requirements.txt
+          "$RUNNER_TEMP/audit-venv/bin/pip-audit" --require-hashes -r apps/api/requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Audit the npm lock files (graph off)
         if: steps.graph.outputs.state == 'disabled'
         run: |

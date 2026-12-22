@@ -144,7 +144,7 @@ if ($Suite -eq "portal") {
     }
 }
 if ($Suite -eq "audit") {
-    Invoke-Suite "Python dependency audit (pip-audit)" { docker compose --profile test run --rm api-tests pip-audit -r requirements.txt }
+    Invoke-Suite "Python dependency audit (pip-audit)" { docker compose --profile test run --rm api-tests pip-audit -r requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9 }
     Invoke-Suite "npm dependency audit" { docker compose --profile test run --rm web-tests npm audit --omit=dev }
 }
 
