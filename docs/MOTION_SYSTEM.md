@@ -2,7 +2,7 @@
 
 The interaction and motion layer of the public site (`apps/web`). The homepage reads as a motion-led technology
 studio: a kinetic headline over a pointer-reactive technical field, service cards that behave like portals, a
-scroll-driven process narrative, a data packet that travels the integration flow and an AI demo whose stage changes
+process timeline that plays by itself, a data packet that travels the integration flow and an AI demo whose stage changes
 with every real step. It changes no copy, price, URL, section, metadata, structured data, hreflang, form logic,
 analytics, consent or localisation. Interaction tables per element:
 [`DESIGN_SYSTEM.md` → Interaction system](DESIGN_SYSTEM.md#interaction-system).
@@ -120,7 +120,7 @@ contentful paint and stays the LCP element (verified: LCP − FCP ≤ 17 ms in `
 | Service portals (4 cards) | Enter from four axes; hover: lift −7 px, pointer spotlight, a border trace that runs once round the card (1.6 s), tilt ≤ 2°; details panel as before; keyboard focus: lift and spotlight without tilt; touch: press scale only, details always shown. |
 | Product showcase | Directional panel swap (out 240 ms, in 360 ms) and the mock-up's pieces follow 60 ms apart; sliding tab pill; ARIA tabs unchanged. |
 | Website-type comparison | Active rail: a ring slides to the chosen option (360 ms); summary out 200 ms / in 300 ms in the direction of the choice; the polite `compare-announce` status stays. |
-| Process | **Desktop** (≥ 64rem wide, ≥ 40rem tall, no reduced motion): a 300 vh scroll narrative; the stages and the panel are pinned (`position: sticky`, centred under the header); six invisible sentinels and one IntersectionObserver at a 45 % reading line select the stage; the rail is scrubbed by the scroll (`view-timeline`, `contain` range). Clicks and arrow keys still select, and scroll the page to that stage's part of the narrative. No scroll hijacking. **Phones and tablets**: a vertical stepper with a rail and stage dots, no pinning. Without JavaScript: not pinned (`<noscript>` style). |
+| Process | An ordinary block, as tall as its content, not tied to the page scroll. **Desktop** (≥ 64rem wide, no reduced motion): it plays by itself — the rail fills towards the next stage in 6 s (`rail-run`) and the end of that CSS animation selects the next stage, so there is no timer. It waits off screen, while the pointer is over the panel, while keyboard focus is on a stage or the panel, and with the site-wide pause. Clicking or using the arrow keys selects a stage and stops the play; the button under the panel stops and starts it (WCAG 2.2.2). **Phones and tablets**: a vertical stepper with a rail and stage dots that changes only when a stage is chosen. Without JavaScript: the first stage. |
 | Integration flow | Desktop: a data bus above the five nodes; the bus fills, a packet (transform only) travels from the first node to the last and each node pulses once as it arrives — scrubbed by the scroll where `animation-timeline` exists, otherwise once when revealed (700 ms + i × 600 ms). Phones: a packet runs down each beam in turn. Reduced motion / no JS: the complete diagram, no packet. |
 | Package filters | Sliding pill (360 ms); cards that stay glide to their new place (FLIP with the Web Animations API, 420 ms desktop / 280 ms phones), new cards scale and fade in 40 ms apart; a second change mid-flight starts from where the card is. Prices come from the server as before. |
 | AI workflow demo | A stage above the steps with six visually distinct scenes — idle, receive (a message slides into the inbox), classify (one of three tags is hit), extract (marked lines move into fields), draft (lines are drawn), approval (a person and two choices; the verdict appears only after the click). Driven only by the demo's state; restart returns to idle; the disclosure stays above the controls. Decorative (`aria-hidden`): the steps list and the polite status carry the text. |
@@ -132,8 +132,8 @@ contentful paint and stays the LCP element (verified: LCP − FCP ≤ 17 ms in `
 
 * `@media (prefers-reduced-motion: reduce)`: all durations → 0.001 ms; no transforms on hover/focus/press; no
   `translate` from the pointer layer (which is not installed); scan, packet, beam packets, border trace, spotlight
-  and node pulses are hidden; headline, drift, orbit, stage scroll response, checks, scene pieces and the scrubbed
-  rail do not animate; the process narrative is not pinned. Reveal rules exist only under `no-preference`. Verified
+  and node pulses are hidden; headline, drift, orbit, stage scroll response, checks, scene pieces and the process
+  rail do not animate; the process stages do not play by themselves. Reveal rules exist only under `no-preference`. Verified
   by `e2e/tests/motion.spec.ts` and `motion-signature.spec.ts` (no running animation after a full scroll).
 * Touch: pointer effects never run (mouse events only, fine-pointer query); press feedback on buttons and service
   cards; the service cards' details are always shown.
@@ -143,14 +143,12 @@ contentful paint and stays the LCP element (verified: LCP − FCP ≤ 17 ms in `
 ## Performance budget
 
 * No dependency added. Motion JavaScript: `MotionRuntime` (reveal observer, pointer layer, loop pausing), the
-  indicator hooks, the narrative observer and the FLIP effect. Measured transfer: see
+  indicator hooks and the FLIP effect. Measured transfer: see
   [`PERFORMANCE_BASELINE.md`](PERFORMANCE_BASELINE.md) → Motion rework.
 * All sections stay Server Components except the ones that already were client components; the hero field and the
   headline are server-rendered markup with CSS.
 * The pointer layer writes custom properties once per frame and reads one rectangle per active element; no scroll
-  listeners anywhere (the narrative uses an IntersectionObserver, the scrubbing is CSS).
-* The process section is not `content-visibility: auto` any more: its 300 vh narrative would not fit the 60rem
-  placeholder of `.fc-defer`.
+  listeners anywhere (scrubbing is CSS).
 
 ## Verification notes
 
@@ -159,9 +157,9 @@ contentful paint and stays the LCP element (verified: LCP − FCP ≤ 17 ms in `
   invariant (`motion.spec.ts`): no `pending` target is ever on screen, and after a slow pass nothing is left pending
   (375–1440 px). "On screen" means `checkVisibility({ contentVisibilityAuto: true })`.
 * **Scroll-driven animations** are progressive (`@supports (animation-timeline: view())`); without them the hero has
-  no scroll response, the process rail follows the selected stage (transition) and the flow runs once on reveal.
+  no scroll response and the flow runs once on reveal.
 * **New tests**: `e2e/tests/motion-signature.spec.ts` (headline text and LCP, magnetic bounds and release, keyboard,
-  field bounds and loop pausing, portal tilt ≤ 2°, narrative stage order and controls, packet and pulses, FLIP and
+  field bounds and loop pausing, portal tilt ≤ 2°, process stages and their controls, packet and pulses, FLIP and
   prices, demo scenes, checks order, reduced motion, touch, no JavaScript) and `components/motion/pointer.test.ts`.
 
 ## Site-wide Velora motion (all public pages)

@@ -262,8 +262,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </Section>
 
       {/* 5 ---------------------------------------------------------------- interactive process timeline */}
-      {/* Not deferred: the pinned narrative is three viewport heights tall, far from the 60rem placeholder of .fc-defer. */}
-      <Section labelledBy="process-title" tone="deep" size="wide">
+      <Section className="fc-defer" labelledBy="process-title" tone="deep" size="wide">
         <SectionHeading
           id="process-title"
           eyebrow={fc.process.eyebrow}
@@ -276,7 +275,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           }
         />
         <div className="mt-stack">
-          <ProcessStepper steps={fc.process.steps} label={fc.process.tabsLabel} outputLabel={fc.process.outputLabel} inputLabel={fc.process.inputLabel} testId="home-timeline" />
+          <ProcessStepper steps={fc.process.steps} label={fc.process.tabsLabel} outputLabel={fc.process.outputLabel} inputLabel={fc.process.inputLabel} pauseLabel={fc.process.pauseLabel} playLabel={fc.process.playLabel} testId="home-timeline" />
         </div>
       </Section>
 

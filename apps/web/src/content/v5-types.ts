@@ -276,7 +276,7 @@ export interface FutureContent {
     options: { key: CompareOptionKey; service: ServiceKey; label: string; summary: string }[];
     rows: { label: string; cells: string[] }[];
   };
-  process: { eyebrow: string; title: string; lead: string; tabsLabel: string; outputLabel: string; inputLabel: string; link: string; steps: ProcessStage[] };
+  process: { eyebrow: string; title: string; lead: string; tabsLabel: string; outputLabel: string; inputLabel: string; pauseLabel: string; playLabel: string; link: string; steps: ProcessStage[] };
   flow: { eyebrow: string; title: string; lead: string; caption: string; note: string; nodes: FlowNode[]; cta: string };
   packages: {
     eyebrow: string;
