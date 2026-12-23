@@ -195,6 +195,8 @@ export const future: FutureContent = {
     tabsLabel: "Project stages",
     outputLabel: "What you get",
     inputLabel: "What we need from you",
+    pauseLabel: "Pause the stages",
+    playLabel: "Play the stages",
     link: "More about the process",
     steps: [
       { title: "Discovery", text: "Goal, audience, content and systems.", output: "A written scope, what is not included and a quote.", input: "A short call, examples you like and access to the current site, if there is one." },

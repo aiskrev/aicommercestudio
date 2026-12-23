@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 /**
  * "Operational AI in motion" layer (docs/MOTION_SYSTEM.md): the hero signature, magnetic CTAs, service portals,
- * the process narrative, the integration packet, the package FLIP, the AI demo stage and the system checks —
+ * the process stepper, the integration packet, the package FLIP, the AI demo stage and the system checks —
  * and that reduced motion, touch, keyboard and a page without JavaScript get none of the pointer or loop motion
  * while every piece of content stays visible.
  */
@@ -98,41 +98,50 @@ test.describe("no motion preference, fine pointer", () => {
     expect(Math.abs(state.rotateY)).toBeLessThanOrEqual(2.01);
   });
 
-  test("process narrative: pinned, scroll selects the stages in order, clicks and keys still work", async ({ page }) => {
+  test("process stepper: an ordinary block, not tied to the scroll; plays by itself, a choice or the button stops it", async ({ page }) => {
     await page.goto("/bg");
-    const narrative = page.locator(".process-narrative");
-    const height = await narrative.evaluate((el) => el.getBoundingClientRect().height);
-    expect(height).toBeGreaterThan(900 * 2.5);
-    expect(height).toBeLessThan(900 * 3.5);
+    const stepper = page.locator(".process-stepper");
     const tabs = page.getByTestId("home-timeline").getByRole("tab");
-    const top = await narrative.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    const seen: number[] = [];
-    // Small steps and two animation frames per step: on slow CI runners a 120 px / 60 ms
-    // sampling could miss a whole stage before the scroll-linked state updated.
-    for (let y = top - 400; y < top + height - 400; y += 80) {
-      await page.evaluate(
-        (value) =>
-          new Promise((resolve) => {
-            window.scrollTo(0, value);
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)));
-          }),
-        y,
-      );
-      await page.waitForTimeout(100);
-      const index = await tabs.evaluateAll((list) => list.findIndex((tab) => tab.getAttribute("aria-selected") === "true"));
-      if (seen[seen.length - 1] !== index) seen.push(index);
+    const toggle = page.getByTestId("process-toggle");
+    const selected = () => tabs.evaluateAll((list) => list.findIndex((tab) => tab.getAttribute("aria-selected") === "true"));
+    const rail = stepper.locator(".fc-steps-track > span");
+    const rate = () => rail.evaluate((el) => getComputedStyle(el).animationPlayState);
+    // Off screen it waits at the first stage.
+    expect(await rate()).toBe("paused");
+    await stepper.scrollIntoViewIfNeeded();
+    const box = await stepper.evaluate((el) => ({ height: el.getBoundingClientRect().height, sticky: [el, ...el.querySelectorAll("*")].some((node) => getComputedStyle(node).position === "sticky") }));
+    expect(box.height).toBeLessThan(900 * 0.6);
+    expect(box.sticky).toBe(false);
+    // Plays by itself: the end of the rail animation selects the next stage, the page does not move.
+    await page.mouse.move(5, 5);
+    await expect.poll(rate).toBe("running");
+    const scroll = await page.evaluate(() => window.scrollY);
+    const finish = () => rail.evaluate((el) => el.getAnimations()[0].finish());
+    for (const next of [1, 2, 3, 4, 5, 0]) {
+      await finish();
+      await expect.poll(selected).toBe(next);
     }
-    expect(seen).toEqual([0, 1, 2, 3, 4, 5]);
-    // The stages stay pinned below the header while the narrative scrolls.
-    const pinned = await page.locator(".process-sticky").evaluate((el) => getComputedStyle(el).position);
-    expect(pinned).toBe("sticky");
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    // Scrolling does not choose a stage.
+    await toggle.click();
+    await expect(toggle).toHaveText("Пуснете смяната на етапите");
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(300);
+    expect(await selected()).toBe(0);
+    await toggle.click();
+    await expect(toggle).toHaveText("Спрете смяната на етапите");
+    // Reading the panel holds the stage; choosing one stops the change for good and does not move the page.
+    await page.getByTestId("process-stage-panel").hover();
+    await expect.poll(rate).toBe("paused");
+    const before = await page.evaluate(() => window.scrollY);
     await tabs.nth(1).click();
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(stepper).toHaveAttribute("data-auto", "false");
     await page.keyboard.press("ArrowRight");
     await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
     await expect(tabs.nth(2)).toBeFocused();
-    await page.waitForTimeout(1300);
-    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+    expect(await rail.evaluate((el) => el.getAnimations().filter((a) => a instanceof CSSAnimation).length)).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
   });
 
   test("integration flow: the packet runs along the bus and every node pulses", async ({ page }) => {
@@ -206,8 +215,8 @@ test.describe("reduced motion", () => {
     expect(await cta.evaluate((el) => el.style.getPropertyValue("--mag-x"))).toBe("");
     expect(await translate(page, '[data-testid="hero-primary"]')).toBe("none");
     for (const selector of [".fc-packet", ".fc-trace"]) await expect(page.locator(selector).first()).toBeHidden();
-    // Not pinned, all six stages reachable without a scroll narrative; the flow and the checks are complete.
-    expect(await page.locator(".process-sticky").evaluate((el) => getComputedStyle(el).position)).toBe("static");
+    // The stages do not change by themselves (so no pause button either); the flow and the checks are complete.
+    await expect(page.getByTestId("process-toggle")).toBeHidden();
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const running = await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running").length);
     expect(running).toBe(0);
@@ -219,12 +228,12 @@ test.describe("reduced motion", () => {
 test.describe("touch", () => {
   test.use({ reducedMotion: "no-preference", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("press feedback only: no pointer effects, vertical stepper without pinning, nothing hover-only", async ({ page }) => {
+  test("press feedback only: no pointer effects, vertical stepper that never plays by itself, nothing hover-only", async ({ page }) => {
     await page.goto("/bg");
     await page.getByTestId("hero-primary").tap({ trial: true });
     await page.touchscreen.tap(200, 300);
     expect(await page.locator(".vl-hero").evaluate((el) => el.style.getPropertyValue("--fx"))).toBe("");
-    expect(await page.locator(".process-sticky").evaluate((el) => getComputedStyle(el).position)).toBe("static");
+    await expect(page.getByTestId("process-toggle")).toBeHidden();
     expect(await page.getByTestId("home-timeline").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(1);
     // The service cards show their details without hover.
     await expect(page.getByTestId("showcase-quote-store")).toBeVisible();
@@ -234,11 +243,9 @@ test.describe("touch", () => {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, reducedMotion: "no-preference", viewport: { width: 1440, height: 900 } });
 
-  test("headline, narrative and checks are complete and nothing is pinned", async ({ page }) => {
+  test("headline, process stages and checks are complete", async ({ page }) => {
     await page.goto("/bg");
     await expect(page.locator("h1")).toHaveText("Създаваме сайтове, онлайн магазини и AI решения, които движат бизнеса напред.");
-    expect(await page.locator(".process-sticky").evaluate((el) => getComputedStyle(el).position)).toBe("static");
-    expect(await page.locator(".process-narrative").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(900 * 1.5);
     for (const tick of await page.locator(".sys-tick").all()) expect(await tick.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     await expect(page.getByTestId("process-stage-panel").locator("[data-active=true]")).toBeVisible();
   });

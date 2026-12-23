@@ -1849,10 +1849,10 @@
     transition: transform var(--motion-slow) var(--motion-ease-out), width var(--motion-slow) var(--motion-ease-out), height var(--motion-slow) var(--motion-ease-out);
   }
 
-  /* ---- Process: vertical stepper on phones and tablets, six columns from 64rem; pinned narrative on tall desktops. */
+  /* ---- Process: vertical stepper on phones and tablets, six columns from 64rem, where it plays by itself. */
   .process-steps { position: relative; }
   .process-list { display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); margin-top: 1rem; }
-  .process-sentinels { display: none; }
+  .process-stepper > .process-toggle { display: none; }
   @media (max-width: 63.99rem) {
     .process-steps { padding-left: 1.75rem; }
     .process-steps > .fc-steps-track { position: absolute; left: 0.55rem; top: 1rem; bottom: 1rem; width: 2px; height: auto; }
@@ -1876,13 +1876,14 @@
   @media (min-width: 64rem) {
     .process-list { grid-template-columns: repeat(var(--stages, 6), minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
   }
-  @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
-    .process-narrative { position: relative; height: 300vh; }
-    /* Pinned roughly in the middle of the space under the header (the pinned block is about 24rem tall). */
-    .process-sticky { position: sticky; top: calc(var(--header-h) + max(1.5rem, (100vh - var(--header-h) - 24rem) / 2)); }
-    /* The stage sentinels cover exactly the scroll range in which the narrative fills the viewport, so the stage
-       boundaries match the scrubbed rail (contain 0 % → 100 %) at the 45 % reading line. */
-    .process-sentinels { position: absolute; inset-inline: 0; top: 45vh; height: calc(100% - 100vh); display: grid; grid-template-rows: repeat(var(--stages, 6), minmax(0, 1fr)); pointer-events: none; visibility: hidden; }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    /* The rail fills from the shown stage to the next one; its end selects the next stage (ProcessStepper.tsx). */
+    .process-stepper { --stage-time: 6s; }
+    .process-stepper[data-auto="true"] .fc-steps-track > span { transition: none; animation: rail-run var(--stage-time) linear both; }
+    .process-stepper:is([data-offscreen], :has(.process-panel:hover), :has(.process-list :focus-visible), :has(.process-panel:focus-visible)) .fc-steps-track > span { animation-play-state: paused; }
+    .process-stepper > .process-toggle { display: inline-flex; margin-top: 0.75rem; }
+    .process-toggle-icon { width: 0.6rem; height: 0.7rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    .process-stepper[data-auto="true"] .process-toggle-icon { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
   }
 
   /* ---- Integration flow: the data bus above the nodes (desktop), the packet and the node pulse ring. */
@@ -2115,11 +2116,6 @@
     .fc-hero .fc-stage { animation: hero-stage-out linear both; animation-timeline: scroll(root block); animation-range: 0 80vh; }
     .fc-hero .fc-field { animation: hero-field-out linear both; animation-timeline: scroll(root block); animation-range: 0 80vh; }
   }
-  @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
-    /* Process narrative: the rail is scrubbed by the scroll through the pinned narrative. */
-    .process-narrative { view-timeline: --process block; }
-    .process-narrative .fc-steps-track > span { transition: none; animation: rail-scrub linear both; animation-timeline: --process; animation-range: contain 0% contain 100%; }
-  }
   @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
     /* Integration flow on desktop: the bus, the packet and the node pulses follow the scroll. */
     .fc-flow-figure { view-timeline: --flow block; }
@@ -2178,7 +2174,7 @@
   35% { opacity: 1; transform: scale(1.015); }
   100% { opacity: 0; transform: scale(1); }
 }
-@keyframes rail-scrub { from { transform: scaleX(0.02); } to { transform: scaleX(1); } }
+@keyframes rail-run { from { transform: scaleX(var(--from, 0)); } to { transform: scaleX(var(--progress, 1)); } }
 @keyframes sys-scan {
   0% { opacity: 1; transform: scaleX(0); }
   75% { opacity: 1; transform: scaleX(1); }
