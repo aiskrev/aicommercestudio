@@ -1,0 +1,31 @@
+# Screens for App Store and Google Play in the language of the phone (04-store-bg, 05-store-en).
+appId: com.aicommercestudio.mobile.preview
+---
+- clearState
+- launchApp
+- waitForAnimationToEnd
+- takeScreenshot: store-1-home
+- tapOn: { id: "home-new" }
+- tapOn: { id: "project-name" }
+- inputText: "${PROJECT}"
+- runFlow: { file: "hide.yaml" }
+- tapOn: { id: "kind-automation" }
+- tapOn: { id: "create-project" }
+- tapOn: { id: "open-roi" }
+- runFlow: { file: "fill-roi.yaml" }
+- tapOn: { id: "roi-see" }
+- tapOn: { id: "roi-save" }
+- waitForAnimationToEnd
+- takeScreenshot: store-2-roi
+- tapOn: { id: "scenario-optimistic" }
+- waitForAnimationToEnd
+- takeScreenshot: store-3-optimistic
+- runFlow: { file: "back.yaml" }
+- assertVisible: { id: "project-title" }
+- waitForAnimationToEnd
+- takeScreenshot: store-4-project
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "tab-tools" }
+- waitForAnimationToEnd
+- takeScreenshot: store-5-tools
+- tapOn: { id: "tab-home" }

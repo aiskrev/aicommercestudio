@@ -32,7 +32,8 @@ export default function Compare() {
   const same = Boolean(first && second && first.project.id === second.project.id);
   const horizon = first && second ? Math.min(first.saved.inputs.horizon, second.saved.inputs.horizon) : 0;
   const result = first && second && !same ? compareRoi(first.saved, second.saved, scenario, align ? horizon : undefined) : null;
-  const candidates = (): Project[] => (picking === null ? [] : [...store.list({ query }), ...store.list({ query, archived: true })].filter((p) => savedRoi(store.records(p.id).roi)).slice(0, 30));
+  /** Without the project already chosen on the other side: comparing it with itself says nothing. */
+  const candidates = (): Project[] => (picking === null ? [] : [...store.list({ query }), ...store.list({ query, archived: true })].filter((p) => p.id !== ids[picking === 0 ? 1 : 0] && savedRoi(store.records(p.id).roi)).slice(0, 30));
 
   const label = (row: CompareRow): string => {
     if (row.key === "roiPercent") return fill(r.roi, { months: result!.samePeriod ? result!.a.horizon : "…" });

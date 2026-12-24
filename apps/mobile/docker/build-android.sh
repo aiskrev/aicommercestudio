@@ -21,7 +21,7 @@ case "$kind-$mode" in
   aab-release) task=:app:bundleRelease; out=app/build/outputs/bundle/release/app-release.aab ;;
   *) echo "Unknown combination: $kind $mode"; exit 2 ;;
 esac
-./gradlew "$task" --no-daemon --max-workers="${WORKERS:-4}" -PreactNativeArchitectures=$abis -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+./gradlew "$task" --no-daemon --build-cache --max-workers="${WORKERS:-4}" -PreactNativeArchitectures=$abis -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
 version=$(node -p "require('../package.json').version")
 code=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle)
 mkdir -p /repo/apps/mobile/artifacts

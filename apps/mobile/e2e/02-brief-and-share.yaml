@@ -7,9 +7,10 @@ name: Brief and share
 - tapOn: { id: "home-kind-website" }
 - tapOn: { id: "project-name" }
 - inputText: "New company site"
-- hideKeyboard
+- runFlow: { file: "sub/hide.yaml" }
 - tapOn: { id: "create-project" }
 - tapOn: { id: "open-brief" }
+- tapOn: { id: "brief-goal-enquiries" }
 - tapOn: { id: "wizard-next" }
 - tapOn: { id: "wizard-back" }
 - tapOn: { id: "wizard-next" }

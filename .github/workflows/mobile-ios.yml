@@ -46,6 +46,7 @@ jobs:
         run: bash scripts/ios.sh test "iPhone 17e"
       - name: Flows on the largest iPhone
         if: ${{ !cancelled() && steps.small.outcome != 'skipped' }}
+        env: { STORE_SCREENS: "yes" }
         run: bash scripts/ios.sh test "iPhone 17 Pro Max"
       - name: Pack the app
         if: ${{ !cancelled() }}

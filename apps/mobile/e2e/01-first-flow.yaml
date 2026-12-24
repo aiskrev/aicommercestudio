@@ -1,5 +1,5 @@
 # Clean install without network: project, ROI with three scenarios, save, force stop, reopen, duplicate, compare, English.
-# Maestro cannot type Cyrillic on Android, so the typed name is Latin; the interface itself starts in Bulgarian.
+# The typed name is Latin on purpose; the interface starts in Bulgarian (Cyrillic typing: 04-store-bg).
 appId: com.aicommercestudio.mobile.preview
 name: First flow, offline
 ---
@@ -10,7 +10,7 @@ name: First flow, offline
 - tapOn: { id: "home-new" }
 - tapOn: { id: "project-name" }
 - inputText: "Order processing"
-- hideKeyboard
+- runFlow: { file: "sub/hide.yaml" }
 - tapOn: { id: "kind-automation" }
 - tapOn: { id: "create-project" }
 - assertVisible: { id: "project-title", text: "Order processing" }
@@ -45,7 +45,7 @@ name: First flow, offline
 - tapOn: { id: "roi-coverage" }
 - eraseText: 5
 - inputText: "90"
-- hideKeyboard
+- runFlow: { file: "sub/hide.yaml" }
 - tapOn: { id: "roi-see" }
 - tapOn: { id: "roi-save" }
 - launchApp: { stopApp: true, clearState: false }

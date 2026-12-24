@@ -1,0 +1,4 @@
+appId: com.aicommercestudio.mobile.preview
+name: Store screens, English phone
+---
+- runFlow: { file: "sub/store-screens.yaml", env: { PROJECT: "Order processing" } }

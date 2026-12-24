@@ -31,7 +31,7 @@ export function Screen({ children, footer, tabs, testID, scrollRef }: { children
   const bottom = tabs ? 0 : insets.bottom;
   const side = { paddingLeft: Math.max(insets.left, space.l), paddingRight: Math.max(insets.right, space.l) };
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.page }} behavior="padding" keyboardVerticalOffset={tabs ? 0 : insets.top + (Platform.OS === "ios" ? 44 : 56)} testID={testID}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.page }} behavior="padding" keyboardVerticalOffset={tabs ? 0 : insets.top + (Platform.OS === "ios" ? 54 - bottom : 56)} testID={testID}>
       <ScrollView ref={scrollRef} contentContainerStyle={[styles.page, side, { paddingBottom: space.xl + (footer ? 0 : bottom) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <View style={styles.column}>{children}</View>
       </ScrollView>
@@ -97,7 +97,7 @@ export function LinkRow({ title, text, icon, onPress, testID, badge, external }:
 }
 
 export function Field({ label, hint, error, unit, note, multiline, testID, ...props }: Omit<TextInputProps, "style"> & { label: string; hint?: string; error?: string; unit?: string; /** Where the value came from. */ note?: string }) {
-  const { colors } = useApp();
+  const { colors, t } = useApp();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -106,6 +106,7 @@ export function Field({ label, hint, error, unit, note, multiline, testID, ...pr
         <TextInput
           {...props}
           multiline={multiline}
+          inputAccessoryViewButtonLabel={t.common.done} // iPhone number pads have no key that closes them
           testID={testID}
           accessibilityLabel={[label, unit, note].filter(Boolean).join(", ")}
           accessibilityHint={error ?? hint}

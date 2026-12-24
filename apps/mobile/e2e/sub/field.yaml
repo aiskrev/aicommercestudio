@@ -3,4 +3,4 @@ appId: com.aicommercestudio.mobile.preview
 - scrollUntilVisible: { element: { id: "roi-${FIELD}" }, centerElement: true }
 - tapOn: { id: "roi-${FIELD}" }
 - inputText: "${VALUE}"
-- hideKeyboard
+- runFlow: { file: "hide.yaml" }
