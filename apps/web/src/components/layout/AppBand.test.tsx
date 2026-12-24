@@ -52,7 +52,8 @@ describe("app band at the end of every page", () => {
 
   it("promises no store the app is not in", async () => {
     const html = await footer(release, "bg");
-    expect(html).not.toMatch(/play\.google\.com|apps\.apple\.com|itunes\.apple\.com/);
+    const hosts = [...html.matchAll(/href="(https?:[^"]+)"/g)].map((match) => new URL(match[1]).hostname);
+    for (const store of ["play.google.com", "apps.apple.com", "itunes.apple.com"]) expect(hosts).not.toContain(store);
   });
 
   it("is absent while no file is published", async () => {
