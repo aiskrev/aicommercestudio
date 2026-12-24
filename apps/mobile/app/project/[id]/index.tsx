@@ -32,7 +32,7 @@ export default withProject(function Overview({ project, records }) {
 
   return (
     <Screen testID="project">
-      <Stack.Screen options={{ title: t.kinds[project.kind].title, headerRight: () => <IconButton icon="settings" label={t.projects.actions} onPress={() => setActions(true)} testID="project-menu" /> }} />
+      <Stack.Screen options={{ title: t.kinds[project.kind].title, headerRight: () => <IconButton icon="more" label={t.projects.actions} onPress={() => setActions(true)} testID="project-menu" /> }} />
       <Txt v="title" testID="project-title">{project.name}</Txt>
       {project.archived ? <Notice>{t.projects.archivedDone}</Notice> : null}
       {sent ? <Notice tone={sent.state === "sent" ? "success" : "warning"}>{sent.state === "sent" ? fill(t.project.sent, { ref: sent.reference }) : t.project.sentUnknown}</Notice> : null}

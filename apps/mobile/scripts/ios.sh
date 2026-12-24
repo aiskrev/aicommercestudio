@@ -44,32 +44,45 @@ case "${1:-}" in
     app=$(ls -d "$out"/*.app)
     id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
     udid=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const f=Object.keys(d).sort().reverse().flatMap(k=>d[k]).find(x=>x.name===process.argv[1]);if(!f)process.exit(1);console.log(f.udid)' "$device")
-    xcrun simctl boot "$udid" 2>/dev/null || true
-    xcrun simctl bootstatus "$udid" -b >/dev/null
-    # The flows expect a Bulgarian phone; a new simulator is English.
-    xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array bg-BG
-    xcrun simctl spawn "$udid" defaults write -g AppleLocale -string bg_BG
-    xcrun simctl shutdown "$udid"; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
-    xcrun simctl install "$udid" "$app"
     results=$out/$(echo "$device" | tr ' ' '-')
     mkdir -p "$results"
     status=0
-    export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
-    for flow in 01-first-flow 02-brief-and-share; do
-      maestro --device "$udid" test --test-output-dir "$results/$flow" --format junit --output "$results/$flow.xml" "e2e/$flow.yaml" || status=1
-    done
+    export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+
+    start_in() { # start_in <language> <locale>: a new simulator is English, so the language is set and it restarts
+      xcrun simctl boot "$udid" 2>/dev/null || true
+      xcrun simctl bootstatus "$udid" -b >/dev/null
+      xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "$1"
+      xcrun simctl spawn "$udid" defaults write -g AppleLocale -string "$2"
+      xcrun simctl shutdown "$udid"; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
+      sleep 60 # the first minute after a start is too slow for the test driver on a GitHub runner
+    }
+    flow() { # flow <result name> <file>: repeated only when the driver never started, never after a failed check
+      for attempt in 1 2; do
+        if maestro --device "$udid" test --test-output-dir "$results/$1" --format junit --output "$results/$1.xml" "e2e/$2.yaml"; then return; fi
+        if [ -s "$results/$1.xml" ]; then status=1; return; fi
+        echo "The test driver did not start (attempt $attempt)."
+      done
+      status=1
+    }
+
+    xcrun simctl shutdown all || true
+    start_in bg-BG bg_BG
+    xcrun simctl install "$udid" "$app"
+    flow 01-first-flow 01-first-flow
+    flow 02-brief-and-share 02-brief-and-share
+    cp "$(xcrun simctl get_app_container "$udid" "$id" data)"/Library/Caches/export/*.pdf "$results/" || status=1
     xcrun simctl ui "$udid" content_size accessibility-large
-    maestro --device "$udid" test --test-output-dir "$results/03-large-text" --format junit --output "$results/03-large-text.xml" e2e/03-large-text.yaml || status=1
+    flow 03-large-text 03-large-text
     xcrun simctl ui "$udid" content_size large
     if [ "${STORE_SCREENS:-}" = yes ]; then # App Store listing is in English, the Bulgarian set is for the site
-      maestro --device "$udid" test --test-output-dir "$results/store-bg" --format junit --output "$results/store-bg.xml" e2e/04-store-bg.yaml || status=1
-      xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array en-GB
-      xcrun simctl spawn "$udid" defaults write -g AppleLocale -string en_GB
-      xcrun simctl shutdown "$udid"; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
-      maestro --device "$udid" test --test-output-dir "$results/store-en" --format junit --output "$results/store-en.xml" e2e/05-store-en.yaml || status=1
+      flow store-bg 04-store-bg
+      start_in en-GB en_GB
+      flow store-en 05-store-en
     fi
-    xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate "process CONTAINS 'AICS'" 2>/dev/null | grep -iE "fatal|exception|crash" | head -40 > "$results/errors.log" || true
+    xcrun simctl spawn "$udid" log show --last 30m --style compact --predicate "process CONTAINS 'AICS'" 2>/dev/null | grep -iE "fatal|exception|crash" | head -40 > "$results/errors.log" || true
     cp ~/Library/Logs/DiagnosticReports/AICS* "$results/" 2>/dev/null && status=1 || true
+    xcrun simctl shutdown "$udid"
     echo "$id on $device: exit $status"
     exit $status
     ;;

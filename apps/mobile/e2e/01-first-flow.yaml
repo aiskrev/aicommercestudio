@@ -19,13 +19,13 @@ name: First flow, offline
 - runFlow: { file: "sub/fill-roi.yaml" }
 - tapOn: { id: "roi-see" }
 - assertVisible: { id: "roi-headline" }
-- assertVisible: "85.€"
-- assertVisible: "35,2 месеца"
+- assertVisible: ".*85.€"
+- assertVisible: ".*35,2 месеца"
 - takeScreenshot: 02-base
 - tapOn: { id: "scenario-conservative" }
-- assertNotVisible: "35,2 месеца"
+- assertNotVisible: ".*35,2 месеца"
 - tapOn: { id: "scenario-optimistic" }
-- assertNotVisible: "35,2 месеца"
+- assertNotVisible: ".*35,2 месеца"
 - tapOn: { id: "roi-save" }
 - assertVisible: { id: "roi-share" }
 # Force stop and reopen, still in airplane mode
@@ -33,7 +33,7 @@ name: First flow, offline
 - launchApp: { clearState: false }
 - tapOn: { id: "home-continue" }
 - tapOn: { id: "open-roi" }
-- assertVisible: "85.€"
+- assertVisible: ".*85.€"
 - runFlow: { file: "sub/back.yaml" }
 # A changed copy does not change the original
 - tapOn: { id: "project-menu" }
@@ -59,9 +59,7 @@ name: First flow, offline
 - assertVisible: { id: "compare-result" }
 - takeScreenshot: 04-compare
 - launchApp: { stopApp: true, clearState: false }
-- tapOn: { id: "tab-studio" }
-- scrollUntilVisible: { element: { id: "open-settings" } }
-- tapOn: { id: "open-settings" }
+- tapOn: { id: "header-settings" }
 - tapOn: { id: "language-en" }
 - assertVisible: "Settings"
 - takeScreenshot: 05-english

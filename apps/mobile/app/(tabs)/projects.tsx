@@ -42,7 +42,7 @@ export default function Projects() {
         renderItem={({ item }) => (
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <View style={styles.grow}><LinkRow title={item.name} text={`${t.kinds[item.kind].title}, ${formatDate(item.updatedAt, locale)}`} onPress={() => router.push(`/project/${item.id}`)} testID="project-row" /></View>
-            <IconButton icon="settings" label={`${p.actions}: ${item.name}`} onPress={() => setSelected(item)} testID="project-actions" />
+            <IconButton icon="more" label={`${p.actions}: ${item.name}`} onPress={() => setSelected(item)} testID="project-actions" />
           </View>
         )}
         keyboardShouldPersistTaps="handled"
