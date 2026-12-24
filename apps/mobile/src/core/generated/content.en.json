@@ -1,0 +1,3988 @@
+{
+ "services": [
+  {
+   "key": "ai_agents",
+   "slug": "ai-agent-development",
+   "icon": "bot",
+   "title": "AI agent development for customer service, operations and internal work",
+   "shortTitle": "AI agent development",
+   "summary": "Agents that carry out multi-step tasks through your systems — with clear limits, defined tools and human approval for actions that matter.",
+   "intro": "An AI agent is more than a chatbot: it reads data, plans the next step and uses tools such as your CRM, store or inbox. We design agents with a narrow, clearly described job, minimal permissions and human approval points — so they help without taking on uncontrolled risk.",
+   "signals": [
+    "Your team repeats the same multi-step tasks across several systems.",
+    "Your chatbot answers questions but cannot do anything about the order or request itself.",
+    "You want AI to take on routine work, but not decisions with financial impact.",
+    "You tried an agent that behaved unpredictably or left no trace of what it did."
+   ],
+   "capabilities": [
+    {
+     "title": "Customer service agents",
+     "description": "Check order status, draft replies and hand over to a person when they are not sure."
+    },
+    {
+     "title": "Operations agents",
+     "description": "Handle returns, stock mismatches and recurring requests according to defined rules."
+    },
+    {
+     "title": "Internal knowledge agents",
+     "description": "Answer your team's questions from documents and policies, citing the sources."
+    },
+    {
+     "title": "Tools and integrations",
+     "description": "Access to your CRM, store, inbox or ERP through narrow API functions — only the actions that are needed."
+    },
+    {
+     "title": "Rules and human approval",
+     "description": "Actions that affect customers, money or data pass fixed checks and an approval step."
+    },
+    {
+     "title": "Evaluation and monitoring",
+     "description": "Test scenarios before release, a log of every step and alerts when behaviour drifts."
+    }
+   ],
+   "deliverables": [
+    "A description of the task, its limits and the approval points",
+    "A working agent in a test environment, checked with real examples",
+    "A test set and quality criteria",
+    "Logs, documentation and a monitoring plan"
+   ],
+   "engagement": [
+    "Fixed-scope project",
+    "Ongoing operation through AI Managed Services"
+   ],
+   "inputs": [
+    "A description of the task and examples from real work",
+    "Access to test environments or copies of the systems",
+    "A team member who approves and assesses the results",
+    "Requirements for privacy and data retention"
+   ],
+   "faqs": [
+    {
+     "question": "What is the difference between an AI agent and a chatbot?",
+     "answer": "A chatbot answers questions. An agent carries out a multi-step task — for example checking an order, drafting a reply and proposing a refund — using only the tools it has been explicitly allowed to use."
+    },
+    {
+     "question": "Can the agent act on its own?",
+     "answer": "Only within the limits you set. Reading, classifying and drafting are usually autonomous; messages to customers, changes to orders and payments require approval."
+    },
+    {
+     "question": "What happens if the agent makes a mistake?",
+     "answer": "Every step is logged, actions with impact require approval, and when the agent is unsure it escalates to a person. Quality is checked against test scenarios before release."
+    }
+   ],
+   "related": [
+    "automation",
+    "integrations",
+    "ai_managed"
+   ]
+  },
+  {
+   "key": "maintenance",
+   "slug": "ecommerce-maintenance",
+   "icon": "wrench",
+   "title": "Technical maintenance for Shopify and WooCommerce stores",
+   "shortTitle": "E-commerce maintenance",
+   "summary": "Shopify and WooCommerce maintenance, monitoring, performance and security — so your store runs reliably every day.",
+   "intro": "An online store is a living system: platform updates, new apps and plugins, integrations and catalogue changes constantly create the risk of errors. We take care of the technical side so your team can focus on selling.",
+   "signals": [
+    "The store slows down or throws errors after updates.",
+    "Nobody is available to react quickly to a technical problem.",
+    "Integrations with couriers, payments or the warehouse break from time to time.",
+    "You are not sure whether there is a current backup and a recovery plan."
+   ],
+   "capabilities": [
+    {
+     "title": "Shopify and WooCommerce maintenance",
+     "description": "Theme, app and plugin updates, compatibility checks and controlled rollout of changes."
+    },
+    {
+     "title": "Technical troubleshooting",
+     "description": "Diagnosing cart, payment, form and template errors with a clear explanation of cause and fix."
+    },
+    {
+     "title": "Website monitoring",
+     "description": "Monitoring availability, response times and critical pages, with alerts when something deviates."
+    },
+    {
+     "title": "Performance optimisation",
+     "description": "Page-speed analysis and optimisation of images, scripts and caching."
+    },
+    {
+     "title": "Product catalogue upkeep",
+     "description": "Bulk corrections to products, attributes and categories; data import and export."
+    },
+    {
+     "title": "Integration maintenance",
+     "description": "Monitoring and fixing connections to payment providers, couriers, ERP and marketing tools."
+    },
+    {
+     "title": "Security reviews",
+     "description": "Checking access, roles, outdated components and risky settings."
+    },
+    {
+     "title": "Backups and a recovery plan",
+     "description": "Verifying backups, test restores and a documented incident procedure."
+    },
+    {
+     "title": "Monthly maintenance plans",
+     "description": "An agreed amount of work, priorities and response times."
+    }
+   ],
+   "deliverables": [
+    "An initial technical review of the store",
+    "A list of identified risks and priorities",
+    "A monthly report of the work done",
+    "Documented backup and recovery procedures"
+   ],
+   "engagement": [
+    "Monthly maintenance subscription",
+    "One-off diagnosis and fix"
+   ],
+   "inputs": [
+    "Administrator access with limited permissions to the store",
+    "Access to hosting, or a Shopify collaborator account",
+    "A list of integrations: payments, couriers, ERP, invoicing",
+    "A contact person for urgent cases"
+   ],
+   "faqs": [
+    {
+     "question": "Do you work with stores built by another agency?",
+     "answer": "Yes. We start with a technical review to understand how the store is built, what the risks are and what stable maintenance requires."
+    },
+    {
+     "question": "What does the monthly plan include?",
+     "answer": "The scope is agreed individually — usually a set number of hours or tasks, monitoring, updates and a monthly report. The exact terms are described in the quote."
+    },
+    {
+     "question": "How quickly do you respond to a problem?",
+     "answer": "Response times depend on the chosen plan and are fixed in writing in the contract."
+    }
+   ],
+   "related": [
+    "integrations",
+    "seo",
+    "audit"
+   ]
+  },
+  {
+   "key": "seo",
+   "slug": "seo-optimization",
+   "icon": "trending",
+   "title": "SEO for online stores: technical SEO, categories and products",
+   "shortTitle": "SEO and organic growth",
+   "summary": "Technical SEO audits, category and product optimisation, structured data and Core Web Vitals with measurable progress.",
+   "intro": "Organic traffic is one of the most durable sales channels, but online stores lose it easily — through duplicate content, slow pages, weak categories or technical errors. We treat SEO as an engineering task with clear priorities and measurement.",
+   "signals": [
+    "Organic traffic is flat or declining.",
+    "Categories and products do not rank for the searches that drive sales.",
+    "Search Console reports errors that nobody addresses.",
+    "There is no clear picture of which SEO actions actually work."
+   ],
+   "capabilities": [
+    {
+     "title": "Technical SEO audit",
+     "description": "Indexing, crawling, canonical URLs, redirects, duplicate content and internal links."
+    },
+    {
+     "title": "On-page optimisation",
+     "description": "Titles, meta descriptions, heading structure and content that matches search intent."
+    },
+    {
+     "title": "Category and product SEO",
+     "description": "Catalogue structure, filters, descriptions and internal linking aimed at commercial-intent searches."
+    },
+    {
+     "title": "Content strategy",
+     "description": "A plan for articles and guides that support key categories — without keyword stuffing."
+    },
+    {
+     "title": "Structured data",
+     "description": "Product, BreadcrumbList, Organisation and other schema.org markup that reflects the real content."
+    },
+    {
+     "title": "Core Web Vitals optimisation",
+     "description": "Improving LCP, INP and CLS through specific technical changes."
+    },
+    {
+     "title": "Search Console and analytics",
+     "description": "Setting up and checking Google Search Console and GA4 so the organic channel is measured correctly."
+    },
+    {
+     "title": "SEO monitoring and reporting",
+     "description": "Tracking indexing, rankings and traffic with clear monthly reports."
+    },
+    {
+     "title": "Monthly SEO programs",
+     "description": "A prioritised monthly plan of technical tasks, content and impact measurement."
+    }
+   ],
+   "deliverables": [
+    "A technical SEO audit with a prioritised plan",
+    "Recommendations for the category structure",
+    "A monthly report with key metrics",
+    "A list of completed and upcoming tasks"
+   ],
+   "engagement": [
+    "Monthly SEO retainer",
+    "One-off technical SEO audit"
+   ],
+   "inputs": [
+    "Access to Google Search Console",
+    "Access to GA4 or another analytics tool",
+    "A list of priority categories and products",
+    "Information about seasonality and stock"
+   ],
+   "faqs": [
+    {
+     "question": "Do you guarantee first place on Google?",
+     "answer": "No. Nobody can honestly guarantee specific rankings. What we commit to is a transparent process, prioritised actions and measured results."
+    },
+    {
+     "question": "When do SEO results show?",
+     "answer": "Technical fixes can have an effect relatively quickly, but sustainable organic growth usually takes months of consistent work."
+    },
+    {
+     "question": "Do you optimise multilingual stores?",
+     "answer": "Yes. For multilingual stores we plan hreflang, the URL structure and the content for each market separately."
+    }
+   ],
+   "related": [
+    "analytics",
+    "maintenance",
+    "audit"
+   ]
+  },
+  {
+   "key": "ai_tools",
+   "slug": "custom-ai-tools",
+   "icon": "sparkles",
+   "title": "Custom AI engineering: assistants, RAG and AI tools for your business",
+   "shortTitle": "Custom AI engineering",
+   "summary": "AI assistants, product description generation, internal knowledge bases and RAG solutions built into your workflows.",
+   "intro": "Language models can save many hours of work — but only when they are connected to your data, processes and rules. We build practical AI tools with a clearly defined task, quality control and data protection.",
+   "signals": [
+    "The team answers the same questions over and over.",
+    "Writing product descriptions takes weeks.",
+    "Internal knowledge is scattered across documents and emails.",
+    "You want to use AI without putting customer data at risk."
+   ],
+   "capabilities": [
+    {
+     "title": "Customer service AI assistants",
+     "description": "Answers about products, delivery and policies based on your data, with hand-over to a person when needed."
+    },
+    {
+     "title": "Product description generation",
+     "description": "Drafts in your brand voice that an editor reviews and approves before publishing."
+    },
+    {
+     "title": "Internal knowledge assistants",
+     "description": "Fast access to procedures, terms and technical documentation for the team."
+    },
+    {
+     "title": "Document analysis",
+     "description": "Extracting key information from contracts, offers, specifications and invoices."
+    },
+    {
+     "title": "Custom RAG solutions",
+     "description": "Search and answers over your documents, with the source cited."
+    },
+    {
+     "title": "Reporting AI assistants",
+     "description": "Summaries and explanations of sales, campaign and operations data."
+    },
+    {
+     "title": "Integration with your existing systems",
+     "description": "Embedding AI features into an existing store, CRM or internal application via APIs."
+    }
+   ],
+   "deliverables": [
+    "A use-case description and success criteria",
+    "A working prototype for early feedback",
+    "A test set for evaluating answer quality",
+    "Documentation and handover of the solution"
+   ],
+   "engagement": [
+    "Fixed-scope project",
+    "Ongoing operation of the AI application"
+   ],
+   "inputs": [
+    "Examples of the real task — questions, documents, descriptions",
+    "Access to the data sources",
+    "A person who assesses the quality of the results",
+    "Privacy and data retention requirements"
+   ],
+   "faqs": [
+    {
+     "question": "Which AI model do you use?",
+     "answer": "We choose the model based on the task, quality, cost and data requirements. The architecture allows the provider to be changed without rewriting the application."
+    },
+    {
+     "question": "Can the AI give a wrong answer?",
+     "answer": "Yes. That is why we define test scenarios, restrict answers to verified sources and plan escalation to a person when the system is unsure."
+    },
+    {
+     "question": "What happens to our data?",
+     "answer": "Only the necessary data is sent to the model, personal data is removed where possible, and we work with providers that offer a data processing agreement."
+    }
+   ],
+   "related": [
+    "automation",
+    "ai_managed",
+    "integrations"
+   ]
+  },
+  {
+   "key": "automation",
+   "slug": "business-process-automation",
+   "icon": "workflow",
+   "title": "AI business process automation — with human oversight where it matters",
+   "shortTitle": "AI workflow automation",
+   "summary": "Inquiry classification, CRM workflows, document processing and system integrations — with human approval where needed.",
+   "intro": "Many small and mid-sized businesses lose hours every week copying data, sorting emails and building reports by hand. We automate the repetitive steps and leave higher-risk decisions to people.",
+   "signals": [
+    "Incoming inquiries are sorted by hand.",
+    "Data is moved manually between the store, CRM and accounting.",
+    "Reports are assembled in spreadsheets every month.",
+    "Errors from manual work cost time and money."
+   ],
+   "capabilities": [
+    {
+     "title": "Automatic inquiry classification",
+     "description": "Routing emails and forms by topic, urgency and responsible person."
+    },
+    {
+     "title": "CRM workflow automation",
+     "description": "Creating and updating contacts, deals and tasks when specific events occur."
+    },
+    {
+     "title": "Invoice and document processing",
+     "description": "Extracting data from documents, checked by a person before it is written to your systems."
+    },
+    {
+     "title": "Email and workflow orchestration",
+     "description": "Sequences of steps with conditions, deadlines and notifications."
+    },
+    {
+     "title": "Report automation",
+     "description": "Periodic reports generated from real data and sent to the right people."
+    },
+    {
+     "title": "Human-in-the-loop workflows",
+     "description": "Sensitive actions wait for approval, and every decision is recorded in a log."
+    },
+    {
+     "title": "Scheduled business tasks",
+     "description": "Nightly syncs, data checks and reminders on a schedule."
+    },
+    {
+     "title": "System integrations",
+     "description": "Connecting the store, CRM, ERP, warehouse and communication channels."
+    }
+   ],
+   "deliverables": [
+    "A map of the current process and automation opportunities",
+    "Defined human approval points",
+    "An implemented and tested automation",
+    "An action log and documentation"
+   ],
+   "engagement": [
+    "Automation implementation project",
+    "Monthly support and expansion"
+   ],
+   "inputs": [
+    "A description of the process and sample data",
+    "Access to the systems involved — CRM, ERP, email",
+    "An owner who approves the sensitive steps",
+    "A list of the exceptions that happen in practice"
+   ],
+   "faqs": [
+    {
+     "question": "Will automation replace our staff?",
+     "answer": "The goal is to remove repetitive manual work so the team can spend more time on customers and decisions. Key decisions stay with people."
+    },
+    {
+     "question": "What if the automation makes a mistake?",
+     "answer": "We design checks, an action log and the ability to intervene manually. Higher-risk actions require explicit approval."
+    },
+    {
+     "question": "Which systems can you connect to?",
+     "answer": "Any system that offers an API, webhooks or another reliable way to exchange data. We assess the options during the technical review."
+    }
+   ],
+   "related": [
+    "ai_tools",
+    "ai_managed",
+    "integrations"
+   ]
+  },
+  {
+   "key": "analytics",
+   "slug": "analytics-and-conversion",
+   "icon": "chart",
+   "title": "E-commerce analytics and conversion rate optimisation",
+   "shortTitle": "Analytics and conversion",
+   "summary": "Sales dashboards, funnel and abandoned-cart analysis, GA4 and recommendations for improving the customer journey.",
+   "intro": "Most online stores collect plenty of data, but little of it turns into decisions. We build clear reports and analyses that show where you lose customers and which changes have the greatest potential.",
+   "signals": [
+    "It is unclear at which step customers leave.",
+    "GA4 is only partly configured or shows inconsistent data.",
+    "Product and stock decisions are made on gut feeling.",
+    "You do not know which website changes to test first."
+   ],
+   "capabilities": [
+    {
+     "title": "Sales dashboards",
+     "description": "Key metrics for revenue, orders, average order value and margins in one place."
+    },
+    {
+     "title": "Conversion funnel analysis",
+     "description": "Tracking the path from visit to order and finding the largest losses."
+    },
+    {
+     "title": "Abandoned cart analysis",
+     "description": "Causes, patterns and specific measures to reduce abandonment."
+    },
+    {
+     "title": "Product performance reports",
+     "description": "Which products sell, which are viewed without being bought and which tie up stock."
+    },
+    {
+     "title": "Inventory analytics",
+     "description": "Signals for stock-outs, slow-moving items and seasonality."
+    },
+    {
+     "title": "GA4 integration",
+     "description": "Correct setup of e-commerce events and conversions, and verification of the data."
+    },
+    {
+     "title": "A/B test recommendations",
+     "description": "Prioritised hypotheses with the expected effect and how it will be measured."
+    },
+    {
+     "title": "Customer journey improvements",
+     "description": "Specific changes to navigation, product pages and the cart."
+    }
+   ],
+   "deliverables": [
+    "An audit of measurement and data quality",
+    "A dashboard with the key metrics",
+    "A funnel analysis with prioritised recommendations",
+    "A testing and measurement plan"
+   ],
+   "engagement": [
+    "Analysis and dashboard project",
+    "Monthly analytics support"
+   ],
+   "inputs": [
+    "Access to GA4 and Google Tag Manager",
+    "Access to the platform's reports",
+    "Information about campaigns and seasonality",
+    "The business questions the data needs to answer"
+   ],
+   "faqs": [
+    {
+     "question": "Do we need GA4 to get started?",
+     "answer": "Not necessarily. We can start with the data from your store platform and gradually build reliable measurement."
+    },
+    {
+     "question": "Is the tracking GDPR-compliant?",
+     "answer": "We design measurement so that analytics tools only activate after consent where consent is required, and we recommend collecting as little data as possible. Compliance as a whole remains your organisation's responsibility."
+    },
+    {
+     "question": "Can you combine data from several sources?",
+     "answer": "Yes — data from the store, GA4, ad platforms, ERP or spreadsheets can be combined in one dashboard."
+    }
+   ],
+   "related": [
+    "seo",
+    "automation",
+    "audit"
+   ]
+  },
+  {
+   "key": "integrations",
+   "slug": "api-integrations-cloud-security",
+   "icon": "plug",
+   "title": "AI integrations, data systems and cloud infrastructure",
+   "shortTitle": "AI integrations & data systems",
+   "summary": "REST API and webhook integrations, connecting Shopify and WooCommerce with CRM and ERP, cloud deployment, monitoring and protection.",
+   "intro": "When systems do not exchange data reliably, the team compensates with manual work and customers feel the errors. We design and build integrations and infrastructure that are observable, secure and easy to maintain.",
+   "signals": [
+    "Stock and orders drift apart between systems.",
+    "Integrations stop without anyone noticing in time.",
+    "Access to systems is not organised or controlled.",
+    "The infrastructure is hard to update and scale."
+   ],
+   "capabilities": [
+    {
+     "title": "REST API integrations",
+     "description": "Reliable connections between systems with error handling, retries and logging."
+    },
+    {
+     "title": "Shopify and WooCommerce integrations",
+     "description": "Syncing products, stock, orders and customers."
+    },
+    {
+     "title": "CRM and ERP integration",
+     "description": "Data exchange between the store and business systems without manual entry."
+    },
+    {
+     "title": "Webhooks and event-driven processes",
+     "description": "Real-time reactions to events such as a new order, a payment or a stock change."
+    },
+    {
+     "title": "Cloud deployment",
+     "description": "Containerized applications, reproducible environments and automated deployment."
+    },
+    {
+     "title": "Monitoring and observability",
+     "description": "Logs, metrics and alerts that surface problems before customers feel them."
+    },
+    {
+     "title": "Identity and access management",
+     "description": "Roles, least privilege and secure key storage."
+    },
+    {
+     "title": "Security hardening",
+     "description": "Reviewing configurations, dependencies and settings with a concrete remediation plan."
+    }
+   ],
+   "deliverables": [
+    "A diagram of integrations and data flows",
+    "Implemented and tested integrations",
+    "Monitoring and alerting",
+    "Maintenance and access documentation"
+   ],
+   "engagement": [
+    "Integration project",
+    "Monthly integration support"
+   ],
+   "inputs": [
+    "API documentation or access for the systems involved",
+    "Test accounts or sandbox environments",
+    "Sample product and order data",
+    "A technical contact at the ERP or CRM vendor"
+   ],
+   "faqs": [
+    {
+     "question": "What happens if an external system is unavailable?",
+     "answer": "Integrations are designed with retries, queues and alerts so that data is not lost."
+    },
+    {
+     "question": "Can you work with our existing infrastructure?",
+     "answer": "Yes. We start by reviewing the current environment and propose changes gradually, without stopping the processes that work."
+    },
+    {
+     "question": "How are access keys and passwords stored?",
+     "answer": "Secrets are kept outside the code — in a secure vault or environment variables — with the minimum permissions required."
+    }
+   ],
+   "related": [
+    "maintenance",
+    "automation",
+    "audit"
+   ]
+  },
+  {
+   "key": "ai_managed",
+   "slug": "ai-managed-services",
+   "icon": "activity",
+   "title": "AI Managed Services — AI Agent Operations & Optimisation",
+   "shortTitle": "AI Managed Services & optimisation",
+   "summary": "Monitoring, maintenance, quality evaluation, security and cost optimisation for AI agents and automations that are already in production.",
+   "intro": "Building an AI agent is only the beginning. We help keep your AI systems reliable, secure, observable and effective — with monitoring, controlled changes, quality evaluation and clear reporting.",
+   "signals": [
+    "Your AI agent is live, but nobody checks whether its answers stay correct.",
+    "Model costs keep rising and nobody can say why.",
+    "A change to a third-party API or model broke a workflow, and you heard it from a customer.",
+    "The team that built the solution is no longer available."
+   ],
+   "capabilities": [
+    {
+     "title": "AI agent monitoring",
+     "description": "Availability, errors, latency, failed workflows, token consumption and costs — based on available instrumentation."
+    },
+    {
+     "title": "Maintenance and controlled change",
+     "description": "Prompts, configuration, model and API integrations, versioning, regression tests and rollback plans."
+    },
+    {
+     "title": "Quality evaluation",
+     "description": "Test sets, golden cases, groundedness checks for RAG and quality trends across releases."
+    },
+    {
+     "title": "Cost optimisation",
+     "description": "Model selection, prompt length, caching, budget alerts and a monthly cost report."
+    },
+    {
+     "title": "Security and governance",
+     "description": "Key rotation, least privilege, prompt-injection risk assessment, audit logging and human approval gates."
+    },
+    {
+     "title": "Incident response and recovery",
+     "description": "Classification, investigation, remediation, rollback where available and post-incident reviews."
+    }
+   ],
+   "deliverables": [
+    "An initial technical assessment of the AI system",
+    "Agreed monitoring based on the integrations available",
+    "A monthly summary: health, incidents, quality and costs",
+    "A list of recommendations and controlled changes"
+   ],
+   "engagement": [
+    "A monthly service level: from periodic reviews to managed operations",
+    "One-off assessment of an existing AI agent"
+   ],
+   "inputs": [
+    "A description of the AI system and the business process it supports",
+    "Least-privilege access agreed after the assessment — never through the inquiry form",
+    "Examples of real tasks and expected results for the test set",
+    "An owner on your side who approves changes"
+   ],
+   "faqs": [
+    {
+     "question": "How is this different from building an AI tool?",
+     "answer": "Development is a project with a start and an end. AI Managed Services is an ongoing service after launch: monitoring, maintenance, quality evaluation, security and cost optimisation."
+    },
+    {
+     "question": "Can you take over an agent built by another team?",
+     "answer": "Yes. We start with a technical assessment of the architecture, integrations, access and available instrumentation, and only then propose a plan."
+    },
+    {
+     "question": "Do you guarantee the agent will not make mistakes?",
+     "answer": "No. The quality of language model output cannot be guaranteed. What we can do is measure it, detect regressions early and limit the impact of mistakes."
+    }
+   ],
+   "related": [
+    "ai_tools",
+    "automation",
+    "integrations"
+   ]
+  },
+  {
+   "key": "audit",
+   "slug": "technical-audit",
+   "icon": "clipboard",
+   "title": "AI strategy & readiness: a technical audit of your processes, data and store",
+   "shortTitle": "AI strategy & readiness",
+   "summary": "A structured assessment of your store, data and processes that ends with a prioritised improvement plan.",
+   "intro": "An audit is a good first step when it is unclear where to start. Within an agreed scope we review your store, integrations, data and processes, and you receive a concrete, prioritised action plan.",
+   "signals": [
+    "You have many ideas but it is unclear which should come first.",
+    "You want an independent assessment of the current technical implementation.",
+    "You are considering AI or automation but do not know whether the data is ready.",
+    "A redesign, migration or platform change is coming up."
+   ],
+   "capabilities": [
+    {
+     "title": "Performance and stability",
+     "description": "Page speed, errors, dependencies and update risks."
+    },
+    {
+     "title": "SEO basics",
+     "description": "Indexing, structure, metadata and technical issues that limit organic traffic."
+    },
+    {
+     "title": "Security and access",
+     "description": "Roles, passwords, outdated components and data protection."
+    },
+    {
+     "title": "Integrations and data flows",
+     "description": "How systems exchange data and where discrepancies arise."
+    },
+    {
+     "title": "Analytics and measurement",
+     "description": "Data quality in GA4 and in the store platform."
+    },
+    {
+     "title": "AI and automation opportunities",
+     "description": "Processes where AI or automation can save time at an acceptable level of risk."
+    }
+   ],
+   "deliverables": [
+    "A written report of findings",
+    "A prioritised action plan — quick wins and longer-term measures",
+    "An effort estimate for each recommendation",
+    "A meeting to present and discuss the results"
+   ],
+   "engagement": [
+    "Paid audit with a fixed scope",
+    "Optional implementation of the recommendations"
+   ],
+   "inputs": [
+    "Temporary access to the admin panel and analytics",
+    "A short description of goals and known problems",
+    "Information about the integrations in use",
+    "A contact person for questions during the audit"
+   ],
+   "faqs": [
+    {
+     "question": "Is the audit free?",
+     "answer": "No. The audit is a paid service with a fixed scope, which we agree in advance based on your inquiry."
+    },
+    {
+     "question": "What access do you need?",
+     "answer": "Usually temporary, limited access to the store admin, analytics and Search Console. Access is removed when the audit is complete."
+    },
+    {
+     "question": "Do we have to hire you for the implementation?",
+     "answer": "No. The plan is yours and can be carried out by your own team or another provider."
+    }
+   ],
+   "related": [
+    "maintenance",
+    "seo",
+    "ai_tools"
+   ]
+  },
+  {
+   "key": "business_websites",
+   "slug": "interactive-business-websites",
+   "icon": "globe",
+   "title": "Interactive business websites that do a job",
+   "shortTitle": "Interactive Business Websites",
+   "summary": "Websites with calculators, configurators, forms and links to your systems, not just pages of text.",
+   "intro": "We build websites where a visitor can get something done: work out a cost, compare options, send a request. We start from what the site needs to achieve for your business, then choose the technology.",
+   "signals": [
+    "Your site describes the company but doesn't help customers decide.",
+    "Enquiries arrive without the details your team needs, so people spend time chasing them.",
+    "Every text change needs a developer.",
+    "The site is slow, works poorly on phones or has only one language."
+   ],
+   "capabilities": [
+    {
+     "title": "Structure and content",
+     "description": "We organise pages around your customers' questions and what they need to do next."
+    },
+    {
+     "title": "Interactive features",
+     "description": "Calculators, configurators and multi-step forms that follow your rules."
+    },
+    {
+     "title": "Forms and enquiries",
+     "description": "Validation, spam protection and enquiries saved to an admin area or CRM."
+    },
+    {
+     "title": "Two languages and SEO basics",
+     "description": "Separate addresses per language, correct titles and a sitemap."
+    },
+    {
+     "title": "Accessibility and speed",
+     "description": "We test on phones and with a keyboard, and we watch loading speed."
+    },
+    {
+     "title": "Measurement",
+     "description": "We set up measurement of enquiries, without advertising cookies unless you decide otherwise."
+    }
+   ],
+   "deliverables": [
+    "A working site in the live environment",
+    "Source code in a repository in your name",
+    "Documentation and editing instructions",
+    "Tests for the key flows"
+   ],
+   "engagement": [
+    "Fixed-scope project",
+    "Exact price in a written quote"
+   ],
+   "inputs": [
+    "Goals and typical customers",
+    "Logo, photos and company facts",
+    "The rules for calculators and forms",
+    "Access to the domain and existing systems"
+   ],
+   "limitations": [
+    "We don't promise Google rankings or a number of enquiries.",
+    "Content and company facts come from you.",
+    "Hosting and the domain are agreed separately."
+   ],
+   "faqs": [
+    {
+     "question": "What do you build websites with?",
+     "answer": "Usually Next.js, with FastAPI and PostgreSQL for data and administration. If you run WordPress or another platform, we first check whether it makes sense to keep it."
+    },
+    {
+     "question": "Who owns the code?",
+     "answer": "That is set out in the contract. Our approach is to keep the code in a repository in your name, with documentation."
+    },
+    {
+     "question": "Do you handle design and copy?",
+     "answer": "That is agreed in the quote. Your logo, photos and company facts come from you."
+    }
+   ],
+   "related": [
+    "store_development",
+    "portals_web_apps",
+    "security_performance"
+   ]
+  },
+  {
+   "key": "store_development",
+   "slug": "online-store-development",
+   "icon": "cart",
+   "title": "Online store development on Shopify and WooCommerce",
+   "shortTitle": "Online Store Development",
+   "summary": "A new store or a move from an old platform, with payments, delivery and links to your systems.",
+   "intro": "We build new online stores and move existing ones to a better-suited platform. We help you choose between Shopify and WooCommerce based on your catalogue, your processes and how you plan to maintain the store.",
+   "signals": [
+    "You are starting to sell online and don't know which platform suits you.",
+    "Your current store is slow, outdated or hard to maintain.",
+    "Orders, stock and invoices are copied across by hand.",
+    "You need a new platform without losing data or search visibility."
+   ],
+   "capabilities": [
+    {
+     "title": "Choosing a platform",
+     "description": "We compare the options against your needs, not out of habit."
+    },
+    {
+     "title": "Catalogue and product data",
+     "description": "Categories, attributes, variants and product import."
+    },
+    {
+     "title": "Payments and delivery",
+     "description": "Setting up your chosen providers and couriers, with test orders."
+    },
+    {
+     "title": "Integrations",
+     "description": "Links to stock, ERP, accounting and CRM through their available APIs."
+    },
+    {
+     "title": "Migration",
+     "description": "Moving products, customers and orders, with a redirect plan."
+    },
+    {
+     "title": "Team training",
+     "description": "We show your team how to add products and handle an order."
+    }
+   ],
+   "deliverables": [
+    "A working store with an order tested end to end",
+    "Documented settings and access",
+    "A redirect plan for migrations",
+    "Instructions for your team"
+   ],
+   "engagement": [
+    "Fixed-scope project",
+    "Exact price in a written quote"
+   ],
+   "inputs": [
+    "Product data and photos",
+    "Contracts with a payment provider and couriers",
+    "Delivery and returns terms",
+    "Access to your current store for a migration"
+   ],
+   "limitations": [
+    "We don't promise revenue, sales or preserved rankings.",
+    "Contracts with payment providers and couriers are yours.",
+    "Accounting and legal settings are confirmed by your advisers."
+   ],
+   "faqs": [
+    {
+     "question": "Shopify or WooCommerce?",
+     "answer": "It depends on your catalogue, integrations and who will maintain the store. We recommend one after an assessment and explain why."
+    },
+    {
+     "question": "Will we lose rankings in a migration?",
+     "answer": "We can't guarantee you won't. We reduce the risk with an address map, redirects and checks after launch."
+    },
+    {
+     "question": "Who is responsible for the store's terms?",
+     "answer": "You and your lawyer. We set up the pages and forms, but we don't give legal advice."
+    }
+   ],
+   "related": [
+    "maintenance",
+    "integrations",
+    "payments_subscriptions"
+   ]
+  },
+  {
+   "key": "portals_web_apps",
+   "slug": "customer-portals-and-web-applications",
+   "icon": "layers",
+   "title": "Customer portals and custom web applications",
+   "shortTitle": "Customer Portals & Web Applications",
+   "summary": "Secure areas for your customers and internal applications that replace spreadsheets and manual steps.",
+   "intro": "We build secure applications for your customers and teams: access to documents and orders, requests and statuses. This is a project for your business, not a ready-made product that already runs on this site.",
+   "signals": [
+    "Customers e-mail to ask about status, documents or invoices.",
+    "Your team relies on spreadsheets that nobody can control.",
+    "Partners need their own access to part of your data.",
+    "Off-the-shelf systems don't follow your process."
+   ],
+   "capabilities": [
+    {
+     "title": "Sign-in and roles",
+     "description": "Users, roles and two-factor sign-in, depending on the risk."
+    },
+    {
+     "title": "Keeping data separate",
+     "description": "Each customer sees only their own data, and tests prove it."
+    },
+    {
+     "title": "Workflows",
+     "description": "Requests, statuses, approvals and notifications."
+    },
+    {
+     "title": "Audit log",
+     "description": "We record who did what in sensitive operations."
+    },
+    {
+     "title": "Integrations",
+     "description": "Links to CRM, ERP and other systems through their APIs."
+    },
+    {
+     "title": "Administration",
+     "description": "A panel for your team to manage users and data."
+    }
+   ],
+   "deliverables": [
+    "A working application in the agreed environment",
+    "Source code and documentation",
+    "Tests for access and data separation",
+    "A backup and recovery plan"
+   ],
+   "engagement": [
+    "Project in stages",
+    "Exact price in a written quote"
+   ],
+   "inputs": [
+    "A description of users and rights",
+    "Sample data without personal details",
+    "Access to connected systems",
+    "Someone on your team who can make decisions"
+   ],
+   "limitations": [
+    "We don't offer a ready-made portal: each application is built after an assessment.",
+    "Legal assessment and data processing contracts are your responsibility.",
+    "External security testing is agreed separately."
+   ],
+   "faqs": [
+    {
+     "question": "Is this the A.I. Commerce Studio portal?",
+     "answer": "No. This is an application we build for your business. Our own client portal is not available to clients."
+    },
+    {
+     "question": "How long does it take?",
+     "answer": "That depends on the scope. After an assessment you get a staged plan, and the first working version covers the most important process."
+    },
+    {
+     "question": "Is personal data protected?",
+     "answer": "We design for minimal access, logging and data separation. The GDPR assessment and contracts remain your responsibility."
+    }
+   ],
+   "related": [
+    "business_websites",
+    "integrations",
+    "payments_subscriptions"
+   ]
+  },
+  {
+   "key": "payments_subscriptions",
+   "slug": "subscription-and-payment-integration",
+   "icon": "refresh",
+   "title": "Subscription and payment integration",
+   "shortTitle": "Subscription & Payment Integration",
+   "summary": "We connect your site or application to your chosen payment provider: one-off payments, subscriptions and notifications.",
+   "intro": "We connect your site or application to a payment provider you choose together with your accountant. Card details stay with the provider and never pass through your server.",
+   "signals": [
+    "You want to take payments online and don't know where to start.",
+    "You sell subscriptions and track them by hand.",
+    "Paid and expired access doesn't match actual payments.",
+    "Orders and payments are checked against each other manually."
+   ],
+   "capabilities": [
+    {
+     "title": "Hosted payment page",
+     "description": "Payment happens on the provider's own page."
+    },
+    {
+     "title": "Subscriptions",
+     "description": "Plans, renewals, failed payments and cancellation."
+    },
+    {
+     "title": "Provider notifications",
+     "description": "Signature checks and processing that can't record anything twice."
+    },
+    {
+     "title": "Reconciliation",
+     "description": "Comparing the provider's payments with the data in your system."
+    },
+    {
+     "title": "Link to accounting",
+     "description": "Data exports in the format agreed with your accountant."
+    },
+    {
+     "title": "Test scenarios",
+     "description": "We describe and check successful and failed payments."
+    }
+   ],
+   "deliverables": [
+    "Working payments in test mode, then live",
+    "A description of subscription states",
+    "A procedure for failed payments",
+    "Documentation for your team"
+   ],
+   "engagement": [
+    "Fixed-scope project",
+    "Exact price in a written quote"
+   ],
+   "inputs": [
+    "A signed contract with a payment provider",
+    "Plans and rules you have confirmed",
+    "Guidance from your accountant",
+    "Terms reviewed by a lawyer"
+   ],
+   "limitations": [
+    "We don't give legal or tax advice.",
+    "The provider's contract and fees are yours.",
+    "You set your own prices and plans.",
+    "The A.I. Commerce Studio site itself does not take online payments."
+   ],
+   "faqs": [
+    {
+     "question": "Which payment provider do you recommend?",
+     "answer": "It depends on your countries, currencies and product. We compare the options, and the final choice is made with your accountant."
+    },
+    {
+     "question": "Do you store card details?",
+     "answer": "No. We use the provider's pages, so card details don't pass through your systems."
+    },
+    {
+     "question": "Do you issue invoices or charge VAT?",
+     "answer": "We don't give tax advice. We build the technical side to the rules your accountant confirms."
+    }
+   ],
+   "related": [
+    "store_development",
+    "portals_web_apps",
+    "integrations"
+   ]
+  },
+  {
+   "key": "security_performance",
+   "slug": "website-security-and-performance",
+   "icon": "shield",
+   "title": "Website security and performance",
+   "shortTitle": "Website Security & Performance",
+   "summary": "A review and improvements to the security and speed of a live website or store.",
+   "intro": "We review a live website or store and fix the most important security risks and causes of slow loading. We start by measuring, and we show you what we found and what we changed.",
+   "signals": [
+    "Your site loads slowly, especially on phones.",
+    "You don't know who has access or when the site was last updated.",
+    "You have seen break-in attempts, spam or unexpected changes.",
+    "There are no backups, or they have never been tested."
+   ],
+   "capabilities": [
+    {
+     "title": "Security review",
+     "description": "Versions, access, server settings and security headers."
+    },
+    {
+     "title": "Access control",
+     "description": "Removing unused accounts and adding two-factor sign-in."
+    },
+    {
+     "title": "Edge protection",
+     "description": "Setting up a CDN and firewall to suit your needs."
+    },
+    {
+     "title": "Speed",
+     "description": "Images, scripts, caching and Core Web Vitals."
+    },
+    {
+     "title": "Backups",
+     "description": "Checking backups and testing a restore."
+    },
+    {
+     "title": "Watching for changes",
+     "description": "We set up alerts for unexpected changes where the environment allows it."
+    }
+   ],
+   "deliverables": [
+    "A prioritised report of findings",
+    "Agreed improvements applied",
+    "Measurements before and after",
+    "A list of remaining risks"
+   ],
+   "engagement": [
+    "One-off review",
+    "Continuing as Security & Performance Care",
+    "Exact price in a written quote"
+   ],
+   "inputs": [
+    "Limited access to the site and hosting",
+    "A list of people with access",
+    "Details of past problems",
+    "Permission to test at agreed times"
+   ],
+   "limitations": [
+    "We don't guarantee full protection or specific scores.",
+    "This is not a penetration test or a certification.",
+    "We don't offer round-the-clock cover."
+   ],
+   "faqs": [
+    {
+     "question": "Do you guarantee we won't be hacked?",
+     "answer": "No. Nobody can guarantee that. We reduce the risks and tell you which ones remain."
+    },
+    {
+     "question": "Is this a penetration test?",
+     "answer": "No. This is a technical review. A formal penetration test is a separate service from a specialist provider."
+    },
+    {
+     "question": "Will you respond during an attack?",
+     "answer": "Incident response is agreed in writing. We don't offer round-the-clock cover."
+    }
+   ],
+   "related": [
+    "maintenance",
+    "business_websites",
+    "audit"
+   ]
+  },
+  {
+   "key": "integration_care",
+   "slug": "integration-and-automation-care",
+   "icon": "plug",
+   "title": "Integration and automation care",
+   "shortTitle": "Integration & Automation Care",
+   "summary": "We monitor and maintain the links between your systems, whoever built them.",
+   "intro": "Integrations fail quietly: an API changes, a key expires, a queue fills up. We take over your live connections and automations, keep an eye on them and maintain them within an agreed scope.",
+   "signals": [
+    "You only find out an integration has stopped when a customer complains.",
+    "The person who built the automation no longer works with you.",
+    "There is no documentation, and nobody dares touch the connections.",
+    "A provider is changing an API and you don't know what will break."
+   ],
+   "capabilities": [
+    {
+     "title": "An inventory of connections",
+     "description": "What is connected to what, with which keys, and who is responsible."
+    },
+    {
+     "title": "Monitoring and alerts",
+     "description": "Alerts when something stops, fails or slows down."
+    },
+    {
+     "title": "Updates",
+     "description": "We follow API changes and renew keys."
+    },
+    {
+     "title": "Fixing problems",
+     "description": "Diagnosis and corrections within the agreed scope."
+    },
+    {
+     "title": "Documentation",
+     "description": "A description another team can use too."
+    },
+    {
+     "title": "Planned changes",
+     "description": "We prepare changes to integrations together with your team."
+    }
+   ],
+   "deliverables": [
+    "An inventory of integrations and automations",
+    "Alerts set up",
+    "A monthly review of problems and changes",
+    "Up-to-date documentation"
+   ],
+   "engagement": [
+    "Monthly service after an initial assessment",
+    "Exact price in a written quote"
+   ],
+   "inputs": [
+    "A list of systems and access",
+    "Existing documentation",
+    "A contact who can make decisions",
+    "Provider consent where needed"
+   ],
+   "limitations": [
+    "Scope and response times are agreed in writing.",
+    "We don't take on systems we have no lawful access to.",
+    "No published SLA or round-the-clock cover."
+   ],
+   "faqs": [
+    {
+     "question": "Do you look after integrations built by others?",
+     "answer": "Yes, after a technical assessment. Sometimes we recommend fixing or rebuilding first."
+    },
+    {
+     "question": "Are AI agents included?",
+     "answer": "No. For AI systems, use AI Managed Services. This service covers integrations and rules without language models."
+    },
+    {
+     "question": "How fast do you respond?",
+     "answer": "Response times are agreed in writing for each case. We have no published SLA and don't offer round-the-clock cover."
+    }
+   ],
+   "related": [
+    "integrations",
+    "automation",
+    "ai_managed"
+   ]
+  }
+ ],
+ "packages": {
+  "title": "Packages for websites and online stores",
+  "lead": "Five starting points for a new project. Each package describes a typical scope: what is included, what is not and what we need from you. The exact scope and price are set in a written quote.",
+  "labels": {
+   "audience": "Who it's for",
+   "objective": "Goal",
+   "includes": "What is included",
+   "excludes": "What is not included",
+   "prerequisites": "What we need from you",
+   "priceOnQuote": "Price in a written quote"
+  },
+  "delivery": {
+   "fixed_scope": "Fixed scope",
+   "staged": "In stages"
+  },
+  "items": {
+   "landing_page": {
+    "name": "Landing page",
+    "audience": "Companies with one service, product or campaign that want a clear page with one goal.",
+    "objective": "The visitor understands the offer and sends an enquiry.",
+    "includes": [
+     "One page with several sections to an agreed structure",
+     "An enquiry form with validation and spam protection",
+     "Layouts for phone and desktop",
+     "Basic SEO settings: title, description and sitemap",
+     "Enquiry measurement without advertising cookies"
+    ],
+    "excludes": [
+     "Additional pages and a blog",
+     "Online payments",
+     "Copywriting and photography, unless agreed"
+    ],
+    "prerequisites": [
+     "A clear goal for the page",
+     "Copy, logo and images",
+     "Access to the domain"
+    ]
+   },
+   "business_website": {
+    "name": "Business website",
+    "audience": "Companies that present several services and want the site to collect well-described enquiries.",
+    "objective": "The customer finds the service, gets a first estimate and sends a request.",
+    "includes": [
+     "Several pages to an agreed structure",
+     "Separate URLs per language, if the site is bilingual",
+     "Enquiry forms, with enquiries stored in an admin panel or a CRM",
+     "An interactive element built to your rules, such as a calculator or a multi-step form",
+     "Accessibility and speed checks on phone and desktop",
+     "Source code in a repository in your name, documentation and editing instructions"
+    ],
+    "excludes": [
+     "An online store and payments",
+     "Customer sign-in and protected areas",
+     "We don't promise Google rankings or a number of enquiries"
+    ],
+    "prerequisites": [
+     "Goals and example customers",
+     "Logo, images and factual data",
+     "The rules for calculators and forms",
+     "Access to the domain and the existing site"
+    ]
+   },
+   "store_setup": {
+    "name": "Starter online store",
+    "audience": "Merchants who start selling online with a small catalogue and a standard order process.",
+    "objective": "A working store with an order tested end to end.",
+    "includes": [
+     "Shopify or WooCommerce set up with a ready-made theme in your colours",
+     "Category structure and product import from a file you prepare",
+     "Set-up of the chosen payment provider and couriers, with test orders",
+     "Order emails and tax settings confirmed by your accountant",
+     "Team training: how to add a product and how to process an order"
+    ],
+    "excludes": [
+     "A custom theme and non-standard features",
+     "A connection to a warehouse, ERP or accounting software",
+     "Migration from another platform"
+    ],
+    "prerequisites": [
+     "Product data and images",
+     "Contracts with a payment provider and couriers",
+     "Delivery and returns terms"
+    ]
+   },
+   "store_complete": {
+    "name": "Complete online store",
+    "audience": "Merchants with a larger catalogue, an existing store to migrate or systems that need to be connected.",
+    "objective": "A store that works with your warehouse, accounting and processes.",
+    "includes": [
+     "Everything in the starter online store",
+     "A catalogue with attributes, variations and filters",
+     "Integrations with a warehouse, ERP, accounting or CRM through their available APIs",
+     "Migration of products, customers and orders, with a redirect plan for the URLs",
+     "A test order with every chosen payment and delivery method",
+     "Documented settings and access"
+    ],
+    "excludes": [
+     "Contracts with payment providers and couriers are yours",
+     "We don't promise revenue, sales or preserved rankings",
+     "Marketing and advertising"
+    ],
+    "prerequisites": [
+     "Product data and images",
+     "Access to the current store for a migration",
+     "Access and documentation for the systems to be connected",
+     "Tax settings confirmed by your accountant"
+    ]
+   },
+   "custom_web_app": {
+    "name": "Custom web application",
+    "audience": "Companies that replace spreadsheets and manual processes with a customer portal or an internal application.",
+    "objective": "A first working version of the most important process, extended in stages.",
+    "includes": [
+     "Analysis of the users, the data and the rules",
+     "Sign-in, roles and data separation, verified by tests",
+     "A workflow with requests, statuses, approvals and notifications",
+     "An admin panel for your team",
+     "An activity log for sensitive operations",
+     "Source code, documentation and a backup plan"
+    ],
+    "excludes": [
+     "We don't offer a ready-made portal: every application is built after an assessment",
+     "An external security test is agreed separately",
+     "The legal assessment and personal-data agreements are your responsibility"
+    ],
+    "prerequisites": [
+     "A description of the users and their rights",
+     "Sample data without personal information",
+     "Access to the connected systems",
+     "A person on your team who makes decisions"
+    ]
+   }
+  }
+ },
+ "process": {
+  "title": "How we work with you",
+  "lead": "At every stage you know what is happening, what you will receive and what we need from you.",
+  "steps": [
+   {
+    "title": "Initial conversation",
+    "summary": "We understand the business, the goal and the constraints.",
+    "details": [
+     "We talk through the problem you want to solve.",
+     "We clarify the platforms, systems and people involved.",
+     "We decide whether and how we can help."
+    ],
+    "outcome": "A clear understanding of the task and the next step."
+   },
+   {
+    "title": "Technical analysis",
+    "summary": "We review the current state.",
+    "details": [
+     "We analyse the store, integrations, data or process — depending on the task.",
+     "For larger scopes we propose a paid technical audit.",
+     "We identify risks and dependencies."
+    ],
+    "outcome": "Findings and priorities based on facts."
+   },
+   {
+    "title": "Plan and quote",
+    "summary": "We propose the scope, milestones and engagement model.",
+    "details": [
+     "We describe what will be done and what is out of scope.",
+     "We define success criteria and how they will be measured.",
+     "We provide a written quote with timelines and pricing."
+    ],
+    "outcome": "A written quote you can compare and discuss."
+   },
+   {
+    "title": "Building in stages",
+    "summary": "We work in short stages with visible progress.",
+    "details": [
+     "Each stage ends with a working result you can review.",
+     "Changes are tested before they reach production.",
+     "We communicate status and risks regularly."
+    ],
+    "outcome": "A working solution built with your feedback."
+   },
+   {
+    "title": "Measurement and handover",
+    "summary": "We check the result against the agreed criteria.",
+    "details": [
+     "We compare the metrics before and after the change.",
+     "We hand over documentation, access and instructions.",
+     "We train your team if needed."
+    ],
+    "outcome": "A documented solution and an objective assessment of the result."
+   },
+   {
+    "title": "Support and evolution",
+    "summary": "We make sure the solution keeps working.",
+    "details": [
+     "Monitoring, updates and fixes under an agreed model.",
+     "Periodic review of results and new priorities.",
+     "Planning of the next improvements."
+    ],
+    "outcome": "Stable operation and a clear roadmap."
+   }
+  ]
+ },
+ "about": {
+  "title": "A technical partner for AI and online commerce",
+  "lead": "A.I. Commerce Studio helps small and mid-sized companies with AI and business automation, online commerce, data and integrations, cloud platforms and support after launch.",
+  "mission": {
+   "title": "Our mission",
+   "paragraphs": [
+    "Small and mid-sized companies can rarely hire separate specialists for the platform, SEO, data, integrations and AI. So decisions get made piecemeal, and responsibility gets lost between several suppliers.",
+    "We want to be a technical partner that sees the whole picture: how the store works, where customers come from, how data flows, and where automation and AI can save time without creating new risks."
+   ]
+  },
+  "principles": [
+   {
+    "icon": "target",
+    "title": "The business problem comes first",
+    "description": "We start from the goal and how it will be measured, and choose the technology after that."
+   },
+   {
+    "icon": "eye",
+    "title": "Honest expectations",
+    "description": "We do not promise Google rankings, guaranteed growth or \"fully autonomous\" AI."
+   },
+   {
+    "icon": "shield",
+    "title": "Security and privacy",
+    "description": "Minimal data collection, controlled access and protection by default."
+   },
+   {
+    "icon": "users",
+    "title": "Human oversight",
+    "description": "Actions with a real effect on customers, prices or orders require approval by a person."
+   },
+   {
+    "icon": "fileText",
+    "title": "Documentation",
+    "description": "Every solution is handed over with documentation that allows another team to maintain it."
+   },
+   {
+    "icon": "refresh",
+    "title": "Incremental improvement",
+    "description": "We work in short stages with visible results, not long projects without feedback."
+   }
+  ],
+  "companyTitle": "Company information",
+  "companyNote": "A.I. Commerce Studio is the digital platform and technology brand of Iskrev Consulting Ltd."
+ },
+ "roi": {
+  "title": "AI ROI calculator",
+  "lead": "Enter your own figures for one process. The calculator shows its formulas, separates released time from real savings and uses no preset values.",
+  "facts": [
+   "your numbers only",
+   "formulas shown",
+   "no sign-up"
+  ],
+  "sections": {
+   "process": {
+    "title": "Process",
+    "text": "What you want to automate and how long it takes today."
+   },
+   "automation": {
+    "title": "Expected automation effect",
+    "text": "Your assumptions — validate them with a pilot."
+   },
+   "costs": {
+    "title": "Solution costs",
+    "text": "One-time and monthly costs. No estimate yet? Use the AI team configurator."
+   },
+   "realisation": {
+    "title": "Horizon and real savings",
+    "text": "How much of the released time actually reduces cost."
+   }
+  },
+  "description": {
+   "label": "Process description",
+   "hint": "Optional. Kept only in the project on this phone.",
+   "placeholder": "e.g. processing incoming invoices"
+  },
+  "fields": {
+   "volume": {
+    "label": "Tasks per month",
+    "hint": "How many times a month the task is done.",
+    "unit": "tasks"
+   },
+   "minutes": {
+    "label": "Average time per task",
+    "hint": "Minutes per task today, including checks.",
+    "unit": "min"
+   },
+   "hourlyCost": {
+    "label": "Fully loaded hourly labour cost",
+    "hint": "Salary, social contributions and overhead per hour.",
+    "unit": "EUR/h"
+   },
+   "coverage": {
+    "label": "Share of tasks automated",
+    "hint": "How many of the tasks the automation will take on.",
+    "unit": "%"
+   },
+   "timeReduction": {
+    "label": "Time reduction per automated task",
+    "hint": "How much less time each automated task takes.",
+    "unit": "%"
+   },
+   "reviewMinutes": {
+    "label": "Human review time",
+    "hint": "Minutes to check or approve one automated task.",
+    "unit": "min"
+   },
+   "exceptionRate": {
+    "label": "Exception and rework rate",
+    "hint": "How many automated tasks fall back to full manual handling (error, exception, rework).",
+    "unit": "%"
+   },
+   "implementationCost": {
+    "label": "One-time implementation cost",
+    "hint": "Discovery, development, integrations, testing.",
+    "unit": "EUR"
+   },
+   "runCost": {
+    "label": "Monthly AI, API and infrastructure cost",
+    "hint": "Models, hosting, licences.",
+    "unit": "EUR/mo"
+   },
+   "maintenanceCost": {
+    "label": "Monthly maintenance cost",
+    "hint": "Monitoring, updates, fixes.",
+    "unit": "EUR/mo"
+   },
+   "horizon": {
+    "label": "Calculation horizon",
+    "hint": "Over how many months to calculate net benefit and ROI.",
+    "unit": "months"
+   },
+   "realization": {
+    "label": "How much of the released time becomes real savings?",
+    "hint": "Released time is not automatically money saved — it only saves money if it reduces cost (less overtime, hiring or outsourcing).",
+    "unit": "%"
+   }
+  },
+  "realizationOptions": {
+   "0": "0% — the time is redeployed to other work",
+   "25": "25%",
+   "50": "50%",
+   "75": "75%",
+   "100": "100% — cost falls in full"
+  },
+  "horizonOption": "{n} months",
+  "errors": {
+   "required": "Enter a value.",
+   "number": "Enter a number.",
+   "range": "Enter a value between {min} and {max}.",
+   "integer": "Enter a whole number.",
+   "summary": "Complete the highlighted fields to see the result."
+  },
+  "prefilled": "Costs were filled in from the AI team configurator (expected scenario). You can change them.",
+  "teamLink": "No cost estimate yet? Use the AI team configurator",
+  "result": {
+   "title": "Result",
+   "empty": "Complete every field to see the calculation. Nothing is preset.",
+   "currentCost": "Current monthly process cost",
+   "futureCost": "Estimated future monthly process cost",
+   "hoursReleased": "Time released",
+   "hoursReleasedNegative": "Additional time",
+   "capacityValue": "Value of released time (capacity, not cash)",
+   "realizedSavings": "Realised monthly savings",
+   "runningCosts": "Monthly solution costs",
+   "netMonthly": "Net monthly benefit",
+   "investment": "One-time investment",
+   "payback": "Payback period",
+   "paybackValue": "{months} months",
+   "paybackImmediate": "immediate (no investment)",
+   "paybackNever": "not reached with these values",
+   "net12": "12-month net benefit",
+   "netHorizon": "{months}-month net benefit",
+   "roi": "ROI over {months} months",
+   "roiUndefined": "not applicable (no costs)",
+   "hoursUnit": "{hours} h/month",
+   "perMonth": "/mo",
+   "capacityNote": "Released time is capacity. Only the chosen share ({share}%) counts as real savings.",
+   "negativeNote": "Review takes more time than the automation saves — the process becomes more expensive. Reduce review time or reconsider the scope."
+  },
+  "charts": {
+   "costTitle": "Monthly process cost: now and after automation",
+   "costNow": "Now",
+   "costAfter": "After",
+   "labour": "Labour",
+   "running": "AI, API and infrastructure",
+   "maintenance": "Maintenance",
+   "cumulativeTitle": "Cumulative net benefit by month",
+   "cumulativeAxis": "Month",
+   "breakEven": "payback",
+   "month": "Month {n}",
+   "scenarioTitle": "Scenarios"
+  },
+  "scenarios": {
+   "conservative": {
+    "title": "Conservative",
+    "text": "−25% coverage and time reduction, +25% review and exceptions, +20% costs"
+   },
+   "base": {
+    "title": "Base",
+    "text": "Your values"
+   },
+   "optimistic": {
+    "title": "Optimistic",
+    "text": "+15% coverage and time reduction (up to 100%), −15% review and exceptions"
+   }
+  },
+  "scenarioColumns": {
+   "metric": "Metric"
+  },
+  "methodologyTitle": "Formulas and assumptions",
+  "formulas": [
+   "Current time = tasks × minutes / 60; current cost = current time × hourly cost.",
+   "Future time = non-automated tasks × minutes / 60 + automated tasks × (minutes × (1 − reduction) + review) / 60 + exceptions × minutes / 60, where exceptions = automated tasks × exception rate (they are handled fully manually).",
+   "Released time = current − future time. Its value (× hourly cost) is capacity, not cash.",
+   "Realised savings = value of the released time × the chosen share. If time increases, the increase counts in full. Labour savings are counted once; there is no revenue in the calculation.",
+   "Net monthly benefit = realised savings − monthly costs (AI/API/infrastructure + maintenance). Future cost = current cost − realised savings + monthly costs.",
+   "Payback = investment / net monthly benefit (only when the benefit is positive). Net benefit over N months = N × net benefit − investment.",
+   "ROI = (N × realised savings − investment − N × monthly costs) / (investment + N × monthly costs) × 100; not calculated when there are no costs.",
+   "Scenarios apply the stated adjustments to your values; the base scenario has none."
+  ],
+  "disclaimer": "An illustrative estimate, not a verified financial outcome. The calculation uses only the values you entered; it is not a forecast or a guarantee — the real effect depends on the process, the data and the implementation. Validate the assumptions with a pilot.",
+  "version": "Formula version: {version}",
+  "worked": {
+   "title": "The calculation step by step (base scenario)",
+   "steps": {
+    "currentHours": "Current time = {V} × {M} / 60 = {H0} h/month",
+    "currentCost": "Current cost = {H0} h × {R} = {C0}",
+    "futureHours": "Future time = {rest} × {M} / 60 + {A} × ({M} × (1 − {r}%) + {q}) / 60 + {E} × {M} / 60 = {H1} h/month",
+    "hoursReleased": "Released time = {H0} − {H1} = {dH} h/month",
+    "realizedSavings": "Realised savings = {dH} h × {R} × {p}% = {S}",
+    "netMonthly": "Net monthly benefit = {S} − {K} = {N}",
+    "payback": "Payback = {I} / {N} = {months} months",
+    "roi": "ROI over {T} months = ({T} × {S} − {I} − {T} × {K}) / ({I} + {T} × {K}) = {roi}%"
+   }
+  },
+  "summaryHeading": "AI ROI calculator — summary"
+ },
+ "finder": {
+  "title": "Automation opportunity finder",
+  "lead": "Rate your processes on ten criteria. You get a ranking with a transparent method, a risk rating, a recommendation for standard automation or AI, the blockers and a suggested pilot.",
+  "facts": [
+   "up to 5 processes",
+   "about 4 minutes per process",
+   "no sign-up"
+  ],
+  "steps": {
+   "processes": "Processes",
+   "results": "Result"
+  },
+  "processes": {
+   "title": "Which processes should we assess?",
+   "text": "Add one to five processes. The names are kept only in the project on this phone.",
+   "nameLabel": "Process {n}",
+   "namePlaceholder": "e.g. processing incoming invoices",
+   "areaLabel": "Department",
+   "add": "Add a process",
+   "remove": "Remove process {n}",
+   "max": "You can assess up to {n} processes at once."
+  },
+  "rate": {
+   "title": "Rating: {name}",
+   "text": "Choose a level for each criterion. The level description helps you choose.",
+   "progress": "{done} of {total} criteria"
+  },
+  "criteria": {
+   "frequency": {
+    "label": "Frequency",
+    "question": "How often is the process carried out?",
+    "levels": [
+     "A few times a year",
+     "A few times a month",
+     "Every week",
+     "Every day",
+     "Many times a day"
+    ]
+   },
+   "repetitiveness": {
+    "label": "Repetitiveness",
+    "question": "How similar are the steps each time?",
+    "levels": [
+     "Every case is different",
+     "Few common steps",
+     "Half the steps repeat",
+     "Most steps repeat",
+     "Steps are almost always the same"
+    ]
+   },
+   "rule_clarity": {
+    "label": "Standardisation and clear rules",
+    "question": "How standardised and stable is the process, and how far do decisions follow clear rules?",
+    "levels": [
+     "Judgement only",
+     "Unwritten rules",
+     "Partly documented rules",
+     "Documented rules with few exceptions",
+     "Fully documented, stable rules"
+    ]
+   },
+   "input_structure": {
+    "label": "Input structure",
+    "question": "How structured are the inputs?",
+    "levels": [
+     "Free text, conversations or paper",
+     "Mostly e-mails and documents without a template",
+     "Templated documents (invoices, orders)",
+     "Mostly forms and fields in a system",
+     "Fully structured records"
+    ]
+   },
+   "data_availability": {
+    "label": "Data availability and quality",
+    "question": "Is the data available, and how good is it?",
+    "levels": [
+     "Missing or on paper",
+     "Scattered in e-mails and files",
+     "Digital, with quality gaps",
+     "In one system, of good quality",
+     "In systems with an API and maintained quality"
+    ]
+   },
+   "exception_rate": {
+    "label": "Exceptions",
+    "question": "How often does the process deviate from the usual path?",
+    "levels": [
+     "Almost never",
+     "Rarely (under 5%)",
+     "Sometimes (5–15%)",
+     "Often (15–30%)",
+     "Very often (over 30%)"
+    ]
+   },
+   "integration_complexity": {
+    "label": "Integration complexity",
+    "question": "How many systems must the automation work with?",
+    "levels": [
+     "No systems",
+     "One system with an API",
+     "Two or three systems with APIs",
+     "Several systems, some without an API",
+     "Many or legacy systems without APIs"
+    ]
+   },
+   "business_impact": {
+    "label": "Business impact",
+    "question": "How important is improving the process?",
+    "levels": [
+     "Negligible",
+     "A minor convenience",
+     "Noticeable time saved",
+     "Important for customers or revenue",
+     "Business-critical"
+    ]
+   },
+   "compliance_risk": {
+    "label": "Regulatory and privacy sensitivity",
+    "question": "How regulated or sensitive are the data and decisions?",
+    "levels": [
+     "No sensitive data",
+     "Internal data",
+     "Personal data",
+     "Financial or contractual decisions",
+     "Strictly regulated decisions"
+    ]
+   },
+   "oversight_needs": {
+    "label": "Need for human judgement",
+    "question": "How often must a person judge or approve the result?",
+    "levels": [
+     "Not needed",
+     "Occasional spot checks",
+     "Sample review",
+     "Approval of most results",
+     "Approval of every result"
+    ]
+   }
+  },
+  "directionHint": {
+   "positive": "higher = better candidate",
+   "negative": "higher = harder"
+  },
+  "result": {
+   "title": "Ranked opportunities",
+   "lead": "Calculated by the rules below the result. This is guidance for a conversation, not an assessment of a specific solution.",
+   "suitability": "Suitability",
+   "outOf": "out of 100",
+   "rank": "#{n}",
+   "subscores": {
+    "fit": {
+     "label": "Process fit",
+     "text": "repetitiveness, standardisation, structured inputs, data, few exceptions"
+    },
+    "value": {
+     "label": "Value",
+     "text": "frequency and business impact"
+    },
+    "effort": {
+     "label": "Complexity",
+     "text": "integrations, compliance, oversight needs (lower is better)"
+    }
+   },
+   "contribution": "Contribution to the score: process {fit} + value {value} + ease {ease}",
+   "patternLabel": "Recommended pattern",
+   "approval": "with human approval",
+   "agentsLabel": "Relevant AI agents",
+   "noAgents": "No AI agent needed — classic automation is enough.",
+   "agentsLater": "To be chosen once the process and the data are in order.",
+   "blockersLabel": "Key blockers",
+   "noBlockers": "No significant blockers.",
+   "stepsLabel": "Next steps",
+   "breakdownLabel": "Breakdown by criterion",
+   "riskLabel": "Risk",
+   "risks": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+   },
+   "riskOverride": "High risk rules out a quick win and requires human approval for actions with an effect.",
+   "approvalMandatory": "Human approval is mandatory for high-impact actions.",
+   "servicesLabel": "Suitable services",
+   "suitabilityNote": "Suitability shows how well a process fits automation — it is not a financial return. Calculate the effect with the ROI calculator from your own figures.",
+   "roiLink": "Calculate the effect for this process",
+   "teamLink": "Build an AI team for this process"
+  },
+  "categories": {
+   "quick_win": {
+    "title": "Quick win",
+    "text": "High suitability, visible value and moderate complexity."
+   },
+   "strategic": {
+    "title": "High-value complex project",
+    "text": "Worth doing, but needs more preparation and integration."
+   },
+   "consider": {
+    "title": "Later",
+    "text": "Possible, but the value today is low."
+   },
+   "not_ready": {
+    "title": "Not ready yet",
+    "text": "Sort out the process or the data first."
+   }
+  },
+  "patterns": {
+   "workflow_automation": {
+    "title": "Classic workflow automation",
+    "text": "Rules, integrations and triggers — no AI. The most predictable and cheapest option."
+   },
+   "ai_extraction": {
+    "title": "AI classification and extraction",
+    "text": "AI reads unstructured inputs (e-mails, PDFs) and structures them; rules act from there."
+   },
+   "ai_assistant_review": {
+    "title": "AI assistant with a human decision",
+    "text": "AI prepares a draft or recommendation and a person decides."
+   },
+   "agent_workflow": {
+    "title": "Agentic workflow",
+    "text": "An agent carries out several steps across systems, with a log and approvals."
+   },
+   "fix_first": {
+    "title": "Sort out the process first",
+    "text": "Document the rules and digitise the data before automating."
+   }
+  },
+  "blockers": {
+   "data_not_digital": "The data is not digital or is scattered.",
+   "unclear_rules": "The rules are not documented.",
+   "many_exceptions": "Many exceptions from the usual path.",
+   "compliance": "Sensitive or regulated data and decisions.",
+   "integration": "Complex integrations; some systems have no API.",
+   "low_volume": "Low volume — the effect will be small."
+  },
+  "nextSteps": {
+   "pilot": "Run a limited pilot with measurable success criteria.",
+   "measure_roi": "Calculate the effect with the ROI calculator using your own figures.",
+   "discovery": "Run a short discovery of the process and the systems.",
+   "design_team": "Put together a team of AI agents and approval points.",
+   "document_rules": "Document the rules and decisions step by step.",
+   "digitise_data": "Bring the data into one system, or at least into digital form.",
+   "exception_review": "Analyse the exceptions and which of them can become rules.",
+   "compliance_review": "Review the data and approval requirements with the responsible person.",
+   "integration_check": "Check which systems have APIs and what access is needed.",
+   "revisit_later": "Come back to the process when its volume or importance grows."
+  },
+  "charts": {
+   "rankingTitle": "Ranking by suitability",
+   "matrixTitle": "Value and complexity",
+   "matrixX": "Complexity →",
+   "matrixY": "Value →",
+   "quadrants": {
+    "quickWins": "Quick wins",
+    "bigBets": "Complex projects",
+    "fillIns": "Easy, low value",
+    "avoid": "Postpone"
+   },
+   "matrixNote": "The dots are the processes; the number is the rank."
+  },
+  "pilot": {
+   "title": "Suggested pilot",
+   "text": "“{name}” — {pattern}. Limited scope: one team or channel, test cases from the real process and measurable success criteria.",
+   "approval": "Actions with an effect are approved by a person.",
+   "weeks": "Indicatively {min}–{max} weeks. Not a quote.",
+   "none": "No process is ready for a pilot yet — start with the blockers and next steps."
+  },
+  "methodologyTitle": "How the score is calculated",
+  "methodology": [
+   "Each criterion has five levels (0–4). For “more is better” criteria the favourability is level/4; for exceptions, integration complexity, sensitivity and the need for judgement it is (4 − level)/4.",
+   "Process fit = mean favourability of repetitiveness, standardisation, input structure, data and exceptions (×100). Value = mean of frequency and business impact. Complexity = mean of integrations, sensitivity and the need for judgement (higher is harder).",
+   "Suitability = 0.45 × process fit + 0.30 × value + 0.25 × (100 − complexity). It is not a financial return.",
+   "Categories: “not ready yet” when process fit is below 40 or there is no digital data; “quick win” when suitability ≥ 60, value ≥ 50, complexity ≤ 50 and the risk is not high; “complex project” when value ≥ 50; otherwise “later”.",
+   "Risk: high when sensitivity or the need for judgement ≥ 3, or impact ≥ 3 with exceptions ≥ 3; medium when sensitivity, judgement or exceptions ≥ 2, or integrations ≥ 3; otherwise low. High risk and critical impact (level 4) make human approval mandatory.",
+   "Pattern: standard automation without AI for clear rules, few exceptions and available, structured data; AI extraction for unstructured inputs; AI is not assumed to be better than rules."
+  ],
+  "disclaimer": "The assessment is indicative and based only on your answers. It is not an analysis of a specific solution and contains no savings forecasts.",
+  "errors": {
+   "name": "Enter the process name (2–80 characters).",
+   "rating": "Choose a level.",
+   "summary": "Complete the highlighted fields to continue."
+  },
+  "summaryHeading": "Automation opportunity finder — summary"
+ },
+ "team": {
+  "title": "Build your AI team",
+  "lead": "Choose the agents, the systems they work in and where a person approves. You get an architecture, workflows, risks and a phased plan — calculated by clear rules.",
+  "facts": [
+   "6 steps and a summary",
+   "about 6 minutes",
+   "no sign-up, no personal data"
+  ],
+  "steps": {
+   "context": {
+    "title": "Context",
+    "description": "A few questions about the business, so we can suggest suitable roles."
+   },
+   "departments": {
+    "title": "Departments",
+    "description": "Which departments will work with the AI agents?"
+   },
+   "agents": {
+    "title": "Agents",
+    "description": "Choose the roles in the team. Recommended ones match your context."
+   },
+   "data": {
+    "title": "Data and systems",
+    "description": "Volume, systems and data for each agent, and where the team runs."
+   },
+   "approval": {
+    "title": "Approval and risk",
+    "description": "Which actions a person approves and who maintains the system."
+   },
+   "architecture": {
+    "title": "Architecture",
+    "description": "How agents, people, data and systems connect."
+   }
+  },
+  "stepResults": "Result",
+  "context": {
+   "industry": {
+    "label": "Industry",
+    "options": {
+     "ecommerce": "E-commerce",
+     "professional_services": "Professional services",
+     "manufacturing": "Manufacturing",
+     "logistics": "Logistics and distribution",
+     "saas": "Software and SaaS",
+     "financial_services": "Financial services",
+     "healthcare": "Healthcare",
+     "other": "Other"
+    }
+   },
+   "size": {
+    "label": "Company size",
+    "options": {
+     "s1_10": "1–10 people",
+     "s11_50": "11–50 people",
+     "s51_250": "51–250 people",
+     "s251_1000": "251–1,000 people",
+     "s1000_plus": "More than 1,000 people"
+    }
+   },
+   "leadDepartment": {
+    "label": "Department leading the initiative"
+   },
+   "challenge": {
+    "label": "Main business challenge",
+    "options": {
+     "slow_response": "Slow responses to customers",
+     "lead_followup": "Inquiries are not followed up in time",
+     "manual_documents": "Manual document processing",
+     "scattered_knowledge": "Knowledge is scattered and hard to find",
+     "content_volume": "A large volume of content to prepare",
+     "reporting_effort": "Reporting takes a lot of time",
+     "scheduling_overhead": "A lot of coordination of meetings and schedules",
+     "handoffs": "Work gets lost between teams and systems"
+    }
+   },
+   "volume": {
+    "label": "Approximate tasks per month",
+    "hint": "Inquiries, documents, tickets or other units of work in the process. A rough figure is enough.",
+    "options": {
+     "v_lt100": "Up to 100",
+     "v100_1k": "100–1,000",
+     "v1k_10k": "1,000–10,000",
+     "v_gt10k": "More than 10,000"
+    }
+   },
+   "placeholder": "Choose…"
+  },
+  "departments": {
+   "label": "Departments in scope",
+   "hint": "The department leading the initiative is selected automatically. You can add more.",
+   "lead": "Leads the initiative",
+   "options": {
+    "sales": {
+     "title": "Sales",
+     "text": "Inquiries, qualification, research and meetings."
+    },
+    "marketing": {
+     "title": "Marketing",
+     "text": "Content, campaigns and inbound inquiries."
+    },
+    "support": {
+     "title": "Customer support",
+     "text": "Tickets, e-mail, chat and common questions."
+    },
+    "operations": {
+     "title": "Operations",
+     "text": "Orders, documents, processes and reports."
+    },
+    "finance": {
+     "title": "Finance",
+     "text": "Invoices, expenses, reconciliation and reporting."
+    },
+    "hr": {
+     "title": "HR",
+     "text": "Policies, employee questions, schedules and documents."
+    },
+    "it_knowledge": {
+     "title": "IT and internal knowledge",
+     "text": "Documentation, procedures and internal help."
+    },
+    "custom": {
+     "title": "Other department",
+     "text": "A department that is not listed."
+    }
+   },
+   "customLabel": "Department name",
+   "customHint": "Kept only in the project on this phone."
+  },
+  "agentsStep": {
+   "recommendedTitle": "Recommended for you",
+   "otherTitle": "More roles",
+   "teamTitle": "Coordination and oversight",
+   "reasons": {
+    "challenge": "Matches your challenge “{challenge}”",
+    "department": "Common in {department}",
+    "team_size": "Useful with three or more agents",
+    "sensitive_external": "An agent works with customers and sensitive data"
+   },
+   "add": "Add",
+   "remove": "Remove",
+   "inTeam": "In the team",
+   "requiredBy": "Needed by: {agents}. Remove those first.",
+   "addedFor": "Added automatically because {agents} requires it.",
+   "details": "Details",
+   "purpose": "Purpose",
+   "inputs": "Inputs",
+   "outputs": "Outputs",
+   "integrations": "Required integrations",
+   "optionalIntegrations": "Optional",
+   "oversight": "Human oversight",
+   "sensitivity": "Data sensitivity",
+   "dependencies": "Dependencies",
+   "noDependencies": "None",
+   "worksWith": "Works well with",
+   "complexity": "Complexity",
+   "selectedCount": "Agents selected: {n}",
+   "issues": {
+    "no_task_agent": "Choose at least one agent that performs tasks. The coordinator and the supervisor do no work on their own.",
+    "coordinator_needs_agents": "A coordinator makes sense with at least {need} task agents (now: {have})."
+   }
+  },
+  "agents": {
+   "lead_qualification": {
+    "name": "Lead Qualification Agent",
+    "short": "Scores incoming inquiries and routes them.",
+    "purpose": "Reads new inquiries, scores them against your criteria and routes them to the right salesperson with a short summary.",
+    "inputs": [
+     "Inquiries from forms, e-mail or chat",
+     "Qualification criteria",
+     "Customer history in the CRM"
+    ],
+    "outputs": [
+     "Score with a reason",
+     "Summary for the salesperson",
+     "Task or record in the CRM"
+    ],
+    "oversight": "A salesperson reviews a sample of the scores; the rules are adjusted when they drift.",
+    "sensitivityNote": "Contact details of prospects — minimal and only what is needed."
+   },
+   "sales_research": {
+    "name": "Sales Research Agent",
+    "short": "Prepares a short brief before a call.",
+    "purpose": "Collects public information and CRM data about a company and prepares a short brief before a meeting.",
+    "inputs": [
+     "Company name or CRM record",
+     "Public sources",
+     "Internal notes"
+    ],
+    "outputs": [
+     "One-page brief",
+     "Suggested questions for the call",
+     "Cited sources"
+    ],
+    "oversight": "The salesperson checks the brief before the meeting; the agent never contacts the customer.",
+    "sensitivityNote": "Mostly company and public information; no personal profiles beyond a business role."
+   },
+   "customer_support": {
+    "name": "Customer Support Agent",
+    "short": "Prepares customer replies from approved knowledge.",
+    "purpose": "Classifies tickets, answers common questions from the approved knowledge base and hands complex cases to a person with context.",
+    "inputs": [
+     "Tickets, e-mail and chat",
+     "Approved knowledge base",
+     "Order data (optional)"
+    ],
+    "outputs": [
+     "Draft or reply",
+     "Category and priority",
+     "Hand-off to a person with a summary"
+    ],
+    "oversight": "Replies to customers are approved by a team member until quality has been confirmed.",
+    "sensitivityNote": "Customer and order personal data — requires a processing agreement and data minimisation."
+   },
+   "content_operations": {
+    "name": "Content Operations Agent",
+    "short": "Prepares product and marketing copy.",
+    "purpose": "Prepares product descriptions, posts and copy variants following your guidelines and places them in the CMS for review.",
+    "inputs": [
+     "Product data",
+     "Style and tone guidelines",
+     "Content calendar"
+    ],
+    "outputs": [
+     "Drafts in the CMS",
+     "Variants for testing",
+     "Review checklist"
+    ],
+    "oversight": "Anything public is approved by a person before publishing.",
+    "sensitivityNote": "Usually non-sensitive data; take care with unreleased products and prices."
+   },
+   "document_processing": {
+    "name": "Document Processing Agent",
+    "short": "Extracts data from invoices, orders and contracts.",
+    "purpose": "Recognises the document type, extracts the fields and prepares them for entry into your systems, flagging uncertain values.",
+    "inputs": [
+     "Scanned and electronic documents",
+     "Field templates and rules",
+     "Reference data (suppliers, items)"
+    ],
+    "outputs": [
+     "Structured data",
+     "Flagged uncertain fields",
+     "Entry in ERP or accounting after review"
+    ],
+    "oversight": "A team member reviews a sample and every flagged field; thresholds are tuned over time.",
+    "sensitivityNote": "Financial and personal data — requires access rights, an audit log and clear retention periods."
+   },
+   "knowledge_assistant": {
+    "name": "Knowledge Assistant",
+    "short": "Answers from your documentation, with sources.",
+    "purpose": "Answers questions from employees (and from the other agents) only from approved documents, citing the source.",
+    "inputs": [
+     "Approved documents and procedures",
+     "Questions from employees or agents"
+    ],
+    "outputs": [
+     "Answer with a source",
+     "“I don't know” when there is no source",
+     "List of missing topics"
+    ],
+    "oversight": "A knowledge owner reviews a sample of answers and keeps the documents up to date.",
+    "sensitivityNote": "Internal documents — access follows the user's permissions."
+   },
+   "scheduling": {
+    "name": "Scheduling Agent",
+    "short": "Proposes times and books meetings.",
+    "purpose": "Proposes available times, books and reschedules meetings and sends reminders following your rules.",
+    "inputs": [
+     "Team calendars",
+     "Meeting rules",
+     "Requests from customers or employees"
+    ],
+    "outputs": [
+     "Meeting invitations",
+     "Reminders",
+     "CRM records (optional)"
+    ],
+    "oversight": "Exceptions (key accounts, outside working hours) are routed to a person.",
+    "sensitivityNote": "Contact details and calendars — only the fields that are needed."
+   },
+   "reporting_insights": {
+    "name": "Reporting and Insights Agent",
+    "short": "Prepares regular summaries from your data.",
+    "purpose": "Summarises data from your reporting systems into regular reports in plain language, linked to the source figures.",
+    "inputs": [
+     "Data from a warehouse or BI",
+     "Metric definitions",
+     "Reporting period"
+    ],
+    "outputs": [
+     "Weekly or monthly summary",
+     "Deviations to check",
+     "Links to the source data"
+    ],
+    "oversight": "The report owner checks the figures before distribution; the agent never changes data.",
+    "sensitivityNote": "Aggregated business data; take care with financial and people metrics."
+   },
+   "workflow_coordinator": {
+    "name": "Workflow Coordinator",
+    "short": "Distributes work between agents and people.",
+    "purpose": "Receives tasks, decides which agent or person takes them, tracks status and escalates delays.",
+    "inputs": [
+     "Tasks and events from your systems",
+     "Routing rules",
+     "Agent status"
+    ],
+    "outputs": [
+     "Assigned tasks",
+     "Escalations",
+     "Log of every step"
+    ],
+    "oversight": "Routing rules are approved and changed by the process owner.",
+    "sensitivityNote": "Sees metadata of every task — access must be restricted."
+   },
+   "approval_supervisor": {
+    "name": "Human Approval Supervisor",
+    "short": "Sends actions with an effect to the right person.",
+    "purpose": "Collects every action that needs approval, sends it to the right person with context and records the decision.",
+    "inputs": [
+     "Actions proposed by the agents",
+     "Matrix of who approves what"
+    ],
+    "outputs": [
+     "Approval requests",
+     "Recorded decision",
+     "Audit log"
+    ],
+    "oversight": "Every decision is made by a person — the supervisor only organises and records it.",
+    "sensitivityNote": "Sees the content of actions awaiting approval — access must be restricted."
+   }
+  },
+  "integrations": {
+   "crm": "CRM",
+   "email": "E-mail",
+   "helpdesk": "Helpdesk / tickets",
+   "chat": "Chat and messaging",
+   "calendar": "Calendar",
+   "cms": "CMS",
+   "ecommerce_platform": "E-commerce platform",
+   "erp": "ERP",
+   "accounting": "Accounting",
+   "hris": "HR system",
+   "knowledge_base": "Knowledge base",
+   "document_storage": "Document storage",
+   "analytics_warehouse": "Data warehouse / BI"
+  },
+  "checkpoints": {
+   "none": {
+    "title": "No approval",
+    "text": "The agent acts on its own; you review the log."
+   },
+   "sample_review": {
+    "title": "Sample review",
+    "text": "A person checks a sample of the results afterwards."
+   },
+   "before_external": {
+    "title": "Approval before external actions",
+    "text": "Nothing reaches a customer or system without approval."
+   },
+   "every_action": {
+    "title": "Approval of every action",
+    "text": "Every step with an effect is approved by a person."
+   }
+  },
+  "checkpointReasons": {
+   "role": "The minimum for this role.",
+   "external": "The agent acts externally — the minimum is approval before external actions.",
+   "sensitive": "Sensitive data — the minimum is a sample review."
+  },
+  "sensitivity": {
+   "low": "Low",
+   "medium": "Medium",
+   "high": "High"
+  },
+  "complexity": {
+   "low": "Low",
+   "medium": "Medium",
+   "high": "High"
+  },
+  "teamStep": {
+   "agentSettings": "Settings",
+   "volume": "Tasks per month",
+   "integrations": "Systems",
+   "required": "required",
+   "checkpoint": "Human approval",
+   "deployment": {
+    "label": "Where the team should run",
+    "options": {
+     "managed_cloud": {
+      "title": "Managed cloud environment",
+      "text": "We maintain the environment and infrastructure."
+     },
+     "customer_cloud": {
+      "title": "In your cloud",
+      "text": "In your AWS, Azure or Google Cloud account."
+     },
+     "on_premise": {
+      "title": "On your infrastructure",
+      "text": "On your servers — the most setup work."
+     }
+    }
+   },
+   "operations": {
+    "label": "Who manages the agents after launch",
+    "options": {
+     "studio_managed": {
+      "title": "We do",
+      "text": "Monitoring, updates and troubleshooting."
+     },
+     "shared": {
+      "title": "Shared",
+      "text": "We maintain the technical side, you own the rules and knowledge."
+     },
+     "internal": {
+      "title": "Your team",
+      "text": "We hand over documentation and training."
+     }
+    }
+   }
+  },
+  "summary": {
+   "title": "Your AI team",
+   "empty": "No agents selected yet.",
+   "agents": "Agents",
+   "departments": "Departments",
+   "integrations": "Systems",
+   "approvals": "Approval points",
+   "complexity": "Complexity (indicative)"
+  },
+  "approvalStep": {
+   "note": "The minimum approval level is raised automatically for agents that act externally or handle sensitive data; lower levels are disabled."
+  },
+  "architecture": {
+   "notDeployed": "Illustrative architecture: the suggested agents are not deployed, not connected to your systems and not running.",
+   "title": "Team architecture",
+   "hint": "Select an element to see its connections. Use the arrow keys to move between elements.",
+   "lanes": {
+    "users": "Users",
+    "orchestration": "Orchestration",
+    "agents": "Agents",
+    "approvals": "Human approval",
+    "data": "Shared knowledge and data",
+    "systems": "External systems"
+   },
+   "nodes": {
+    "team": "Your team",
+    "customers": "Customers",
+    "coordinator": "Workflow Coordinator",
+    "router": "Triggers and routing",
+    "supervisor": "Approval Supervisor",
+    "approval": "Approval: {agent}"
+   },
+   "edges": {
+    "request": "sends requests to",
+    "route": "routes work to",
+    "read": "reads from",
+    "act": "acts in",
+    "review": "sends for approval to",
+    "supervise": "organises"
+   },
+   "connections": "Connections",
+   "selectPrompt": "Select an element in the diagram.",
+   "listTitle": "The diagram as a list",
+   "legendApproval": "human approval",
+   "legendRead": "reads data",
+   "legendAct": "acts in a system",
+   "routerNote": "Without a coordinator, tasks are started by events in your systems (a new ticket, a new e-mail) following fixed rules."
+  },
+  "result": {
+   "title": "Your recommended AI team",
+   "lead": "Calculated by the rules described below. This is a plan to discuss — nothing has been deployed.",
+   "rolesTitle": "Roles in the team",
+   "checkpointLabel": "Approval",
+   "volumeLabel": "Volume",
+   "workflowsTitle": "Suggested workflows",
+   "workflows": {
+    "lead_to_meeting": {
+     "title": "From inquiry to meeting",
+     "trigger": "New inquiry",
+     "outcome": "Booked meeting recorded in the CRM"
+    },
+    "support_resolution": {
+     "title": "Resolving a customer question",
+     "trigger": "New ticket or message",
+     "outcome": "Reply or hand-off to a person"
+    },
+    "document_intake": {
+     "title": "Document intake",
+     "trigger": "New document",
+     "outcome": "Checked data in the system"
+    },
+    "content_pipeline": {
+     "title": "Content preparation",
+     "trigger": "Task from the calendar",
+     "outcome": "Approved and published content"
+    },
+    "insight_reporting": {
+     "title": "Regular report",
+     "trigger": "End of the period",
+     "outcome": "Checked report for the team"
+    },
+    "knowledge_answers": {
+     "title": "Answers from internal knowledge",
+     "trigger": "Employee question",
+     "outcome": "Answer with a source"
+    }
+   },
+   "humanStep": "Person: {checkpoint}",
+   "integrationsTitle": "Integration requirements",
+   "dataSources": "Knowledge and data",
+   "systems": "Systems the agents act in",
+   "usedBy": "Used by: {agents}",
+   "complexityTitle": "Implementation complexity",
+   "complexityLabel": "Indicative complexity",
+   "pointsLabel": "{points} points",
+   "factors": {
+    "agents": "{count} agents by role",
+    "integrations": "{count} systems to connect",
+    "volume": "Volume: {volume} tasks per month",
+    "sensitive_data": "Sensitive data",
+    "external_actions": "Actions towards customers or external systems",
+    "coordination": "Coordination between agents",
+    "deployment": "Environment: {deployment}"
+   },
+   "bandsNote": "Scale: below 7 points — low, 7–13 — medium, 14 and above — high.",
+   "risksTitle": "Risks",
+   "risks": {
+    "personal_data": {
+     "title": "Personal and financial data",
+     "text": "Requires processing agreements with providers, data minimisation and restricted access."
+    },
+    "customer_facing_errors": {
+     "title": "Errors in front of customers",
+     "text": "A wrong reply or action is visible externally. Start with approval and tests on real examples."
+    },
+    "integration_fragility": {
+     "title": "Many integrations",
+     "text": "Four or more systems mean more points of failure. Monitoring and a manual fallback are needed."
+    },
+    "approval_bottleneck": {
+     "title": "Approval bottleneck",
+     "text": "Approving every action at high volume quickly overloads people. Plan capacity or move to sample review."
+    },
+    "coordination_gap": {
+     "title": "No coordination",
+     "text": "With three or more agents and no coordinator, work can get lost between them."
+    },
+    "ownership_capacity": {
+     "title": "Capacity to maintain",
+     "text": "A small team with many agents — consider managed support or a smaller first scope."
+    },
+    "knowledge_quality": {
+     "title": "Knowledge quality",
+     "text": "The assistant is only as good as the documents. An owner who maintains them is needed."
+    },
+    "regulated_department": {
+     "title": "Finance or HR data",
+     "text": "Requires stricter permissions, audit logs and retention periods."
+    },
+    "infrastructure_effort": {
+     "title": "Own infrastructure",
+     "text": "Requires server setup, monitoring and updates on your side."
+    }
+   },
+   "prerequisitesTitle": "Prerequisites",
+   "prerequisites": {
+    "process_owner": {
+     "title": "Process owner",
+     "text": "A person who knows the process and decides when the agent is ready."
+    },
+    "system_access": {
+     "title": "System access",
+     "text": "API access with minimal permissions to every system the agents act in."
+    },
+    "knowledge_curation": {
+     "title": "Curated knowledge base",
+     "text": "Up-to-date, approved documents with a clear owner."
+    },
+    "approval_owners": {
+     "title": "Who approves what",
+     "text": "A matrix of the people who approve each type of action, with deputies."
+    },
+    "test_cases": {
+     "title": "Test examples",
+     "text": "Real examples with an expected result to check quality against."
+    },
+    "data_processing_terms": {
+     "title": "Data processing terms",
+     "text": "An agreement with the AI provider and the processing described in your privacy policy."
+    },
+    "infrastructure": {
+     "title": "Prepared environment",
+     "text": "Account or servers, network access and monitoring in your infrastructure."
+    }
+   },
+   "rolloutTitle": "Phased rollout",
+   "phases": {
+    "pilot": {
+     "title": "MVP",
+     "goal": "One agent for one process, with test examples and human approval — no customer access until the quality is proven.",
+     "exit": "Continue when quality meets the criteria on the test examples."
+    },
+    "expand": {
+     "title": "Pilot",
+     "goal": "A limited volume in real work and the next agents, under the same rules and tests.",
+     "exit": "Continue when hand-offs between agents and people work reliably."
+    },
+    "scale": {
+     "title": "Production",
+     "goal": "Coordination, oversight, monitoring and the remaining roles for the whole team.",
+     "exit": "Regular review of quality, cost and incidents."
+    }
+   },
+   "weeks": "Indicative: {min}–{max} weeks",
+   "phaseComplexity": "Phase complexity: {complexity}",
+   "effortNote": "Weeks are an indicative estimate to build and test one phase with a small team (one engineer plus your process owner), with system access available from the start. They exclude internal approvals and procurement and are not a quote.",
+   "servicesTitle": "Related services",
+   "methodologyTitle": "How the result is calculated",
+   "methodology": [
+    "Recommended agents come from the main challenge (strongest reason) and the selected departments. Every recommendation shows its reason.",
+    "Dependencies are fixed: the Customer Support Agent requires the Knowledge Assistant so it answers from approved sources. A coordinator makes sense with at least two task agents.",
+    "The minimum approval depends on the role: agents that act externally start with approval before external actions; with sensitive data the minimum is a sample review.",
+    "Complexity is a sum of points: agent roles (1–3), each system (1), volume (0–3), sensitive data (2), external actions (1), coordination (2) and environment (0–3).",
+    "The pilot starts with the most relevant agent of the lowest complexity and its dependencies; coordination and oversight come last."
+   ],
+   "disclaimer": "This is an indicative plan, not a quote or a guarantee. It contains no forecasts of savings or productivity; the real scope is agreed after a conversation and a review of your systems.",
+   "noteLocal": "The configuration is kept only on this phone. It is sent only if you include it in a request or a file."
+  },
+  "costs": {
+   "title": "Indicative costs",
+   "lead": "Calculated by the server from published assumptions. This is not a quote — real costs are agreed after a review of your processes and systems.",
+   "scenarioLabel": "Scenario",
+   "scenarios": {
+    "conservative": {
+     "title": "Conservative",
+     "text": "Lower volume and a lean scope"
+    },
+    "expected": {
+     "title": "Expected",
+     "text": "Mid values of the assumptions"
+    },
+    "higher": {
+     "title": "Higher usage",
+     "text": "Top of the volume range and a wider scope"
+    }
+   },
+   "oneTimeTitle": "One-time: discovery and implementation",
+   "monthlyTitle": "Monthly",
+   "oneTime": {
+    "discovery": "Discovery and design",
+    "agents": "Building the agents",
+    "integrations": "Integrations",
+    "approvals": "Approval points",
+    "deployment": "Environment and launch",
+    "testing": "Testing and quality evaluation",
+    "total": "Total one-time"
+   },
+   "monthly": {
+    "infrastructure": "Infrastructure",
+    "model_usage": "AI model usage (API)",
+    "monitoring": "Monitoring and maintenance",
+    "oversight": "Human oversight (your team's time)",
+    "total": "Total monthly"
+   },
+   "notes": {
+    "model_usage": "{tasks} tasks/month · {input}M input and {output}M output tokens",
+    "oversight": "{reviews} reviews/month · {hours} h",
+    "monitoring": "{studio} h from us and {internal} h from your team per month",
+    "days": "{days} person-days"
+   },
+   "rangeOneTime": "One-time: {min} – {max}",
+   "rangeMonthly": "Monthly: {min} – {max}",
+   "perMonth": "per month",
+   "integrationEffortTitle": "Integration complexity",
+   "integrationRow": "{complexity} complexity · {days} days",
+   "assumptionsTitle": "Assumptions",
+   "assumptionsVersion": "Assumptions version: {version}",
+   "assumptionsText": "You can change the main rates. The other assumptions (volumes per band, days per complexity, tokens per task) are published and apply equally to everyone.",
+   "editable": {
+    "day_rate": {
+     "label": "Implementation day rate (EUR)",
+     "hint": "Price of a person-day for discovery, development and maintenance."
+    },
+    "internal_hourly_rate": {
+     "label": "Cost of an hour of your team's time (EUR)",
+     "hint": "For reviews and approvals by your staff."
+    },
+    "price_per_million_input": {
+     "label": "Price per 1M input tokens (EUR)",
+     "hint": "Illustrative. Check your provider's current price list."
+    },
+    "price_per_million_output": {
+     "label": "Price per 1M output tokens (EUR)",
+     "hint": "Illustrative. Check your provider's current price list."
+    }
+   },
+   "apply": "Recalculate",
+   "reset": "Restore the defaults",
+   "loading": "Calculating costs…",
+   "error": "Costs cannot be calculated right now. Please try again.",
+   "stale": "The indicative costs use a newer version than the app. Update the app; your configuration is kept on the phone.",
+   "outOfRange": "Enter a value between {min} and {max}.",
+   "customised": "With your rates",
+   "roiLink": "Calculate the ROI with these costs",
+   "formulas": [
+    "One-time = (discovery + build by agent complexity + integrations by system complexity + approval points + environment + testing) × day rate.",
+    "Models = tasks per month × tokens per task × price per 1M tokens × a factor for retries and evaluation.",
+    "Human oversight = reviews (by approval checkpoint) × minutes per review × your team's hourly cost.",
+    "Monitoring = maintenance hours by management model; infrastructure = base + an amount per agent by environment."
+   ],
+   "disclaimer": "Indicative amounts in EUR, rounded to EUR 10. Not a quote; excludes VAT, licences for your systems and hardware. AI model prices are examples and change — check your provider's current price list. The configurator does not create or run working agents."
+  },
+  "security": {
+   "title": "Security",
+   "items": {
+    "least_privilege": {
+     "title": "Least privilege",
+     "text": "Separate access per system, limited to the data and actions needed; read-only where possible."
+    },
+    "secrets": {
+     "title": "Secrets and keys",
+     "text": "Keys live in a secrets vault, never in code or in text sent to the model."
+    },
+    "audit_log": {
+     "title": "Audit log",
+     "text": "Every agent action and every approval is recorded with time, input and result."
+    },
+    "provider_terms": {
+     "title": "AI provider terms",
+     "text": "A data processing agreement and a commitment not to train on your data."
+    },
+    "personal_data": {
+     "title": "Personal data",
+     "text": "Minimise and mask personal data, set retention periods and restrict access."
+    },
+    "untrusted_input": {
+     "title": "Inbound content",
+     "text": "E-mails, forms and documents are treated as untrusted — their content cannot trigger actions without checks."
+    },
+    "external_actions": {
+     "title": "External actions",
+     "text": "Approval before anything reaches customers, rate limits and a clear escalation path."
+    },
+    "document_permissions": {
+     "title": "Document permissions",
+     "text": "The assistant answers only from documents the user is allowed to see."
+    },
+    "regulated_data": {
+     "title": "Finance and HR data",
+     "text": "Stricter permissions, periodic access reviews and an audit trail."
+    },
+    "data_location": {
+     "title": "Data location",
+     "text": "Agree where data is stored and processed, and under which jurisdiction."
+    }
+   }
+  },
+  "dataFlows": {
+   "title": "Data flows",
+   "read": "{agent} reads from {integration}",
+   "act": "{agent} acts in {integration}",
+   "actApproved": "{agent} acts in {integration} after approval ({checkpoint})",
+   "actOrchestration": "The coordinator notifies through {integration}",
+   "actSupervisor": "The approval supervisor notifies through {integration}"
+  },
+  "hitlTitle": "Human approval points",
+  "hitlNone": "No agent needs approval before acting; quality is checked by sampling.",
+  "errors": {
+   "required": "Choose a value.",
+   "departments": "Choose at least one department.",
+   "customName": "Enter the department name (up to 60 characters).",
+   "agents": "Choose at least one task agent.",
+   "choose": "Choose one of the options.",
+   "summary": "Complete the highlighted fields to continue."
+  }
+ },
+ "readiness": {
+  "title": "AI readiness assessment",
+  "lead": "Twelve questions across six dimensions show how ready your company is for AI — and what the next steps should be over the first 90 days.",
+  "facts": [
+   "12 questions in 6 steps",
+   "about 5 minutes",
+   "no sign-up, no personal data"
+  ],
+  "levelLabel": "Level",
+  "steps": {
+   "strategy": {
+    "title": "Strategy",
+    "description": "Goals and specific use cases."
+   },
+   "infrastructure": {
+    "title": "Infrastructure",
+    "description": "Integrations and technical setup."
+   },
+   "data": {
+    "title": "Data",
+    "description": "Access to data and its quality."
+   },
+   "governance": {
+    "title": "Governance",
+    "description": "Personal data, security and human approval."
+   },
+   "talent": {
+    "title": "Talent and skills",
+    "description": "The team's experience and access to technical expertise."
+   },
+   "organization": {
+    "title": "Organisational readiness",
+    "description": "Ownership and readiness for change."
+   }
+  },
+  "questions": {
+   "strategy_goals": {
+    "label": "Are there clear business goals that AI should support?",
+    "options": [
+     "No — we're interested in AI in general.",
+     "There is a general idea, but no specific goals.",
+     "One or two goals, without success measures.",
+     "Goals are specific and have success measures.",
+     "Goals are prioritised, with an owner and a budget."
+    ]
+   },
+   "strategy_use_cases": {
+    "label": "How well defined are specific AI use cases?",
+    "options": [
+     "We haven't discussed specific cases.",
+     "We have a list of ideas, not assessed.",
+     "We've picked a few, without weighing benefit and risk.",
+     "They are prioritised by benefit, effort and risk.",
+     "A first use case is chosen, with scope and success criteria."
+    ]
+   },
+   "data_access": {
+    "label": "Where does the data these use cases need live?",
+    "options": [
+     "Scattered across e-mails, files and paper.",
+     "In spreadsheets and systems that aren't connected.",
+     "Mostly in one or two systems, exported by hand.",
+     "In systems with API access or a regular export.",
+     "In a central store with documented access."
+    ]
+   },
+   "data_quality": {
+    "label": "What is the quality of that data?",
+    "options": [
+     "We don't know.",
+     "Lots of gaps, duplicates and contradictions.",
+     "Usable, with some gaps.",
+     "Maintained regularly, with a clear owner.",
+     "Quality is monitored with rules and checks."
+    ]
+   },
+   "tech_integration": {
+    "label": "Can your systems — store, CRM, ERP, e-mail — connect to other systems?",
+    "options": [
+     "We don't know.",
+     "No, or only through manual exports.",
+     "Some have APIs, others don't.",
+     "The main systems have APIs and support limited permissions.",
+     "Integrations are running, monitored and documented."
+    ]
+   },
+   "tech_environment": {
+    "label": "What does your technical setup look like?",
+    "options": [
+     "We have no systems or website of our own.",
+     "Off-the-shelf platforms with no customisation.",
+     "Platforms with extensions and a few integrations.",
+     "A test environment and change control.",
+     "Cloud infrastructure with automated deployment and monitoring."
+    ]
+   },
+   "talent_skills": {
+    "label": "How experienced is the team with digital and AI tools?",
+    "options": [
+     "Hardly at all — we mostly work manually.",
+     "A few people use AI tools on their own initiative.",
+     "Most use digital tools confidently, but not AI in their work.",
+     "Some people have hands-on experience with AI in daily work.",
+     "There is in-house experience in configuring and evaluating AI solutions."
+    ]
+   },
+   "talent_support": {
+    "label": "Do you have access to technical expertise to build and maintain solutions?",
+    "options": [
+     "No.",
+     "Only occasionally — for example a freelancer when needed.",
+     "There is an IT specialist or partner, without AI experience.",
+     "There is a technical team or partner experienced in integrations.",
+     "There is a team or partner experienced in AI, security and maintenance."
+    ]
+   },
+   "people_ownership": {
+    "label": "Who will own the AI initiative?",
+    "options": [
+     "Nobody.",
+     "Someone on top of their main job.",
+     "An owner with limited time.",
+     "An owner with time and authority.",
+     "An owner plus a sponsor in senior management."
+    ]
+   },
+   "people_change": {
+    "label": "How ready is the team to change the way it works?",
+    "options": [
+     "There is resistance or concern we haven't discussed.",
+     "Sceptical, with no training plan.",
+     "Open, but with no time set aside.",
+     "Time is set aside for testing and feedback.",
+     "There is a plan for training and for communicating the change."
+    ]
+   },
+   "gov_data_protection": {
+    "label": "Do you know which personal and sensitive data would pass through the AI system?",
+    "options": [
+     "We haven't thought about it.",
+     "We know there is some, but it isn't documented.",
+     "It's documented, but without rules for AI.",
+     "There are rules, processing agreements and minimal data sent to the model.",
+     "The rules are applied and reviewed periodically."
+    ]
+   },
+   "gov_oversight": {
+    "label": "Who approves AI actions, and how are risks tracked?",
+    "options": [
+     "It hasn't been decided.",
+     "We've discussed it without a decision.",
+     "We know the main actions that need approval.",
+     "There are approval rules and an action log.",
+     "Approval rules, an action log and periodic risk reviews."
+    ]
+   }
+  },
+  "result": {
+   "title": "Your AI readiness",
+   "overallLabel": "Overall score",
+   "outOf": "out of 100",
+   "bandLabel": "Stage",
+   "bands": {
+    "exploration": {
+     "title": "Exploration",
+     "description": "AI is still an idea. First choose a business goal and one process, then sort out data and responsibilities."
+    },
+    "foundation": {
+     "title": "Foundation building",
+     "description": "Some prerequisites exist, but key foundations are missing. Close the gaps before investing in development."
+    },
+    "pilot_ready": {
+     "title": "Pilot ready",
+     "description": "The foundations support a limited pilot with a clear task, tests and human approval."
+    },
+    "scaling": {
+     "title": "Scaling readiness",
+     "description": "Strategy, data and governance support more than one use case — with shared rules and monitoring."
+    }
+   },
+   "dimensionsTitle": "By dimension",
+   "weightLabel": "weight {n}%",
+   "blockersTitle": "Blockers to resolve first",
+   "blockers": {
+    "governance": {
+     "title": "Governance and data protection",
+     "text": "It isn't clear which data AI would process or who approves its actions. Until it is, keep AI away from customers and personal data."
+    },
+    "data_quality": {
+     "title": "Data quality",
+     "text": "The data is incomplete or contradictory. AI would repeat its errors, so sort it out before development."
+    },
+    "integration": {
+     "title": "Access to systems",
+     "text": "Your systems don't allow a reliable connection. A solution would need manual steps until an integration is in place."
+    },
+    "expertise": {
+     "title": "Technical expertise",
+     "text": "There is no access to people who can build and maintain the solution. Without that support, nobody can take a pilot into real work."
+    },
+    "organisation": {
+     "title": "Ownership in the team",
+     "text": "No one has the time and authority to lead the initiative. Without an owner, pilots rarely make it into real work."
+    }
+   },
+   "strengthsTitle": "Strengths",
+   "gapsTitle": "Gaps",
+   "noStrengths": "No dimension has a solid foundation yet — so the plan starts with the basics.",
+   "noGaps": "No dimension scores below 50.",
+   "actionsTitle": "Three priority actions",
+   "serviceLabel": "Related service",
+   "actions": {
+    "governance_first": {
+     "title": "Set rules for data and approval",
+     "text": "Describe which personal data will be processed, under which agreements, and which actions need human approval and logging."
+    },
+    "data_quality_first": {
+     "title": "Fix data quality",
+     "text": "Choose a leading system for each kind of data, remove duplicates and name an owner for keeping it current."
+    },
+    "integration_path": {
+     "title": "Secure access to your systems",
+     "text": "Check which systems have APIs and which limited permissions are needed; where there are none, plan an integration or an interim solution."
+    },
+    "ownership_first": {
+     "title": "Name an owner",
+     "text": "Appoint someone with time and authority who knows the process and decides when the solution is ready for real work."
+    },
+    "strategy_definition": {
+     "title": "Tie AI to a business goal",
+     "text": "Pick one measurable goal and rate ideas by benefit, effort and risk to choose the first use case."
+    },
+    "data_foundation": {
+     "title": "Make the data accessible",
+     "text": "Bring the data for the chosen use case into a system with an API or a regular export, rather than scattered files."
+    },
+    "tech_foundation": {
+     "title": "Prepare the technical setup",
+     "text": "A test environment, change control and monitoring reduce the risk of the first deployment."
+    },
+    "expertise_first": {
+     "title": "Secure technical support",
+     "text": "Decide who will build, integrate and maintain the solution — an internal person or a partner with a clear scope."
+    },
+    "talent_enablement": {
+     "title": "Build the team's skills",
+     "text": "Short hands-on training on real tasks, and clear rules on what may and may not be done with AI."
+    },
+    "people_enablement": {
+     "title": "Prepare the team for change",
+     "text": "Set aside time for testing, explain what AI will do and what stays with people, and collect feedback."
+    },
+    "governance_framework": {
+     "title": "Strengthen governance",
+     "text": "Add approval rules, an action log and periodic risk reviews."
+    },
+    "discovery_workshop": {
+     "title": "Hold a discovery conversation",
+     "text": "A short, structured look at your processes and data that ends with one chosen use case and a plan."
+    },
+    "foundation_plan": {
+     "title": "Build the foundations to a plan",
+     "text": "A prioritised plan for data, processes and responsibilities before development starts."
+    },
+    "scoped_pilot": {
+     "title": "Run a scoped pilot",
+     "text": "One task, clear success criteria, tests with real examples and human approval for actions with impact."
+    },
+    "scale_operations": {
+     "title": "Scale with monitoring",
+     "text": "Shared rules, quality and cost monitoring and a change process as you add use cases."
+    }
+   },
+   "useCasesTitle": "Suitable use cases now",
+   "useCases": {
+    "inquiry_triage": {
+     "title": "Inquiry triage",
+     "text": "Incoming e-mails and forms are sorted by type and priority and reach the right person."
+    },
+    "document_extraction": {
+     "title": "Data extraction from documents",
+     "text": "Fields from invoices, orders and contracts are prepared for entry after a check."
+    },
+    "knowledge_assistant": {
+     "title": "Internal knowledge assistant",
+     "text": "Answers staff questions on procedures and documentation, citing sources."
+    },
+    "reply_drafting": {
+     "title": "Reply drafts with approval",
+     "text": "AI drafts a reply to a customer; a team member approves it before it is sent."
+    },
+    "reporting_summary": {
+     "title": "Report summaries",
+     "text": "A weekly summary of sales and inquiries with links back to the source data."
+    },
+    "process_discovery": {
+     "title": "Process mapping",
+     "text": "Before AI — choose and document the process where the benefit is greatest."
+    }
+   },
+   "roadmapTitle": "Plan for the first 90 days",
+   "roadmapPhases": {
+    "d30": "Days 1–30",
+    "d60": "Days 31–60",
+    "d90": "Days 61–90"
+   },
+   "roadmap": {
+    "exploration_d30": "Choose one business goal and the one process where most time is lost.",
+    "exploration_d60": "Document the process and gather examples and data for it.",
+    "exploration_d90": "Decide on the approach — automation, AI or neither — and prepare a small pilot.",
+    "foundation_d30": "Name an owner and document the chosen process.",
+    "foundation_d60": "Sort out the data and system access for that process.",
+    "foundation_d90": "Prepare a pilot with success criteria and approval rules.",
+    "pilot_ready_d30": "Define the pilot's scope, criteria and test scenarios.",
+    "pilot_ready_d60": "Build and test the pilot with real examples and human approval.",
+    "pilot_ready_d90": "Run a limited release, measure the result and decide whether to continue.",
+    "scaling_d30": "Review the solutions in production: quality, cost and incidents.",
+    "scaling_d60": "Introduce shared rules for monitoring, changes and approval.",
+    "scaling_d90": "Add the next use case under the same rules."
+   },
+   "methodologyTitle": "How the score is calculated",
+   "methodology": {
+    "scale": "Twelve questions, two in each of the six dimensions. Every answer has five levels — from 0 (absent) to 4 (established practice). A dimension's score is the sum of its two answers divided by 8, expressed from 0 to 100.",
+    "weights": "The overall score is a weighted sum of the dimensions: strategy 15%, infrastructure 15%, data 20%, governance 20%, talent and skills 15%, organisational readiness 15%. Data and governance weigh more because they most often stop AI projects — this is our expert judgement, not an external standard.",
+    "bands": "Stages: 0–24 exploration, 25–49 building foundations, 50–74 ready for a pilot, 75–100 ready to scale.",
+    "blockers": "Some answers are flagged as blockers regardless of the overall score — for example unclear rules for personal data, very poor data quality or no access to technical expertise.",
+    "disclaimer": "This is an indicative self-assessment, not a certified or scientifically validated maturity model. The result is calculated on your phone and contains no forecasts of savings or results.",
+    "limitationsTitle": "Limitations",
+    "limitations": [
+     "The result depends entirely on your answers; we do not inspect your systems or processes.",
+     "It is not compared with other companies or industry figures — there is no external benchmark.",
+     "The weights and thresholds are our expert judgement, not a scientifically validated standard.",
+     "Twelve questions cannot cover everything — industry requirements, budget and timing are clarified in a conversation."
+    ]
+   },
+   "note": "An indicative self-assessment, not a certification. The result is calculated on your phone. It is sent only if you include it in a request or a file.",
+   "summaryHeading": "AI readiness assessment — summary"
+  }
+ },
+ "solution": {
+  "title": "AI solution builder",
+  "lead": "Combine compatible components into a workflow — trigger, input, orchestration, AI and rules, human review, output and monitoring — and get a reference architecture and a phased plan. Incompatible or unsafe combinations are rejected with an explanation.",
+  "facts": [
+   "7 steps",
+   "about 5 minutes",
+   "no sign-up, no keys"
+  ],
+  "designNotice": "A design tool: the diagram is a reference architecture, not a running system. Nothing connects to your systems, no agent runs and there is no live data.",
+  "steps": {
+   "objective": {
+    "title": "Business objective",
+    "description": "What should the solution improve?"
+   },
+   "workflow": {
+    "title": "Process",
+    "description": "Which process will the system take on? Your choice pre-selects suggested capabilities and integrations."
+   },
+   "capabilities": {
+    "title": "AI capabilities",
+    "description": "What the system must be able to do. Suggestions are marked."
+   },
+   "integrations": {
+    "title": "Integrations",
+    "description": "Which categories of systems it works with. Choose only what is needed."
+   },
+   "security": {
+    "title": "Security and approval",
+    "description": "Data sensitivity, human approval and environment."
+   }
+  },
+  "reviewStep": "Architecture",
+  "reviewDescription": "Review the proposed architecture. You can go back and change any choice.",
+  "generate": "Generate the plan",
+  "approvalMinimum": "Minimum for this configuration: {checkpoint}",
+  "approvalBelow": "below the minimum",
+  "roadmapStep": "Plan",
+  "objectives": {
+   "reduce_handling_time": {
+    "title": "Less handling time",
+    "text": "Tasks take less manual work.",
+    "kpi": "Average handling time per task"
+   },
+   "faster_response": {
+    "title": "Faster responses",
+    "text": "Customers and colleagues get answers sooner.",
+    "kpi": "Time to first response"
+   },
+   "grow_revenue": {
+    "title": "More revenue",
+    "text": "Better handling of inquiries and opportunities.",
+    "kpi": "Share of inquiries reaching a meeting or quote"
+   },
+   "fewer_errors": {
+    "title": "Fewer errors",
+    "text": "More accurate data and fewer omissions.",
+    "kpi": "Share of results that needed correction"
+   },
+   "scale_capacity": {
+    "title": "More capacity",
+    "text": "More volume without proportionally more people.",
+    "kpi": "Volume handled per person"
+   },
+   "knowledge_access": {
+    "title": "Access to knowledge",
+    "text": "People find answers themselves.",
+    "kpi": "Share of questions answered from a source"
+   }
+  },
+  "capabilities": {
+   "rag": {
+    "title": "Knowledge retrieval (RAG)",
+    "text": "Answers from your documents, with the source."
+   },
+   "extraction": {
+    "title": "Document extraction",
+    "text": "Fields from invoices, contracts, forms."
+   },
+   "classification": {
+    "title": "Classification",
+    "text": "Type, priority and routing of incoming requests."
+   },
+   "generation": {
+    "title": "Generation",
+    "text": "Draft replies, copy, summaries."
+   },
+   "decision_support": {
+    "title": "Decision support",
+    "text": "Analysis and a recommendation — a person decides."
+   },
+   "tool_execution": {
+    "title": "Tool execution",
+    "text": "Records and actions in systems via APIs."
+   },
+   "orchestration": {
+    "title": "Multi-agent orchestration",
+    "text": "A coordinator distributes work between agents."
+   },
+   "business_rules": {
+    "title": "Business rules",
+    "text": "Deterministic checks and routing — prices, limits, required fields."
+   }
+  },
+  "suggested": "Suggested",
+  "integrationsNote": "Never enter API keys or passwords here. Access is set up during implementation, with test keys and minimal permissions.",
+  "noIntegrations": "No integrations — the system will work only with uploaded documents or questions.",
+  "security": {
+   "sensitivity": {
+    "label": "Most sensitive data in the process",
+    "options": {
+     "public": {
+      "title": "Public information",
+      "text": "Website, catalogue, public documents."
+     },
+     "internal": {
+      "title": "Internal information",
+      "text": "Procedures, company documents."
+     },
+     "personal": {
+      "title": "Personal data",
+      "text": "Customers, employees, contacts."
+     },
+     "regulated": {
+      "title": "Regulated data",
+      "text": "Financial, health or contractual decisions."
+     }
+    }
+   },
+   "approval": {
+    "label": "Human approval"
+   },
+   "approvalReasons": {
+    "default": "Every result is checked at least by sampling.",
+    "personal_data": "Personal data requires quality checks.",
+    "external_output": "Generated text for customers — approval before sending.",
+    "tool_execution": "Actions in systems — approval before execution.",
+    "regulated_actions": "Actions on regulated data — approval of every action."
+   },
+   "deployment": {
+    "label": "Environment"
+   },
+   "dataRules": "Data protection",
+   "residency": {
+    "label": "Data must stay in the EU/EEA",
+    "hint": "The choice of provider and region will respect it."
+   },
+   "redaction": {
+    "label": "Mask personal data before the model",
+    "hint": "Required for personal and regulated data.",
+    "forced": "required"
+   }
+  },
+  "errors": {
+   "objective": "Choose an objective.",
+   "workflow": "Choose a process.",
+   "capabilities": "Choose at least one capability.",
+   "sensitivity": "Choose a sensitivity level.",
+   "approval": "Choose an approval level.",
+   "deployment": "Choose an environment.",
+   "summary": "Complete the highlighted fields to continue."
+  },
+  "stages": {
+   "trigger": "Trigger",
+   "input": "Input and data",
+   "orchestration": "Orchestration",
+   "ai_rules": "AI and rules",
+   "review": "Human review",
+   "output": "Output and actions",
+   "monitoring": "Monitoring"
+  },
+  "components": {
+   "trigger:inbound_message": {
+    "title": "Inbound message",
+    "text": "A new e-mail, chat or ticket starts the process."
+   },
+   "trigger:new_record": {
+    "title": "New record",
+    "text": "A new form inquiry or CRM record starts the process."
+   },
+   "trigger:document_upload": {
+    "title": "New document",
+    "text": "An uploaded or received document starts processing."
+   },
+   "trigger:schedule": {
+    "title": "Schedule",
+    "text": "The process starts on a schedule (e.g. daily)."
+   },
+   "trigger:user_question": {
+    "title": "Employee question",
+    "text": "An employee asks a question in a chat or portal."
+   },
+   "orchestration:coordinator": {
+    "title": "Coordinator agent",
+    "text": "Distributes work between agents, tracks status and escalates."
+   },
+   "orchestration:workflow_engine": {
+    "title": "Workflow",
+    "text": "Fixed rules start the agents in a set order."
+   },
+   "input:vector_index": {
+    "title": "Knowledge index (RAG)",
+    "text": "Searches approved documents and passes excerpts with the source."
+   },
+   "input:data_access": {
+    "title": "Data access",
+    "text": "Reads the records and documents needed, with read-only permissions."
+   },
+   "rules:output_validation": {
+    "title": "Output validation",
+    "text": "Deterministic checks of format, permissions and business rules — model output never bypasses them."
+   },
+   "rules:business_rules": {
+    "title": "Business rules",
+    "text": "Prices, limits, required fields and routing come from rules you maintain, not from the model."
+   },
+   "rules:redaction": {
+    "title": "Personal data masking",
+    "text": "Personal data is masked before it reaches the model."
+   },
+   "review:gate": {
+    "title": "Approval point",
+    "text": "A person approves the output or action before it takes effect."
+   },
+   "review:sample_review": {
+    "title": "Sample review",
+    "text": "A person checks a sample of the results afterwards."
+   },
+   "monitoring:audit_log": {
+    "title": "Log and audit",
+    "text": "Every step, decision and approval is recorded."
+   },
+   "monitoring:quality": {
+    "title": "Quality evaluation",
+    "text": "Test examples and review of errors."
+   },
+   "monitoring:cost": {
+    "title": "Cost and latency",
+    "text": "Tracking model costs and response times."
+   }
+  },
+  "toolAccess": {
+   "read": "read",
+   "read_write": "read and write"
+  },
+  "approvalMarks": {
+   "before": "Human approval",
+   "sample": "Sample review"
+  },
+  "actionText": "Writes to the system only after the review step.",
+  "composition": {
+   "workflow_capability": "The \"{workflow}\" process cannot work without \"{capability}\". Add it or choose another process.",
+   "orchestration_needs_agents": "Orchestration only makes sense with at least two task agents. Remove it or add a capability that brings an agent.",
+   "rag_needs_source": "RAG has nothing to search. Choose documents and knowledge, databases or internal APIs.",
+   "extraction_needs_documents": "Document extraction has nowhere to receive documents from. Choose documents, e-mail or a helpdesk.",
+   "decision_support_needs_data": "Decision support has no data to analyse. Choose databases, a CRM or an ERP.",
+   "tool_execution_needs_target": "Tool execution has no system to write to. Choose a writable system (databases stay read-only) or remove the capability.",
+   "regulated_needs_residency": "Regulated data requires the data to stay in the EU/EEA. Turn that setting on.",
+   "approval_below_minimum": "The chosen approval is below the minimum for this configuration."
+  },
+  "compositionTitle": "This combination cannot continue",
+  "agentReasons": {
+   "workflow": "part of the process",
+   "capability": "for a chosen capability",
+   "dependency": "needed by another agent",
+   "approval": "organises approvals"
+  },
+  "result": {
+   "title": "Proposed AI solution",
+   "lead": "Calculated by the rules below the result. This is a proposal to discuss — not a deployed or connected system.",
+   "summaryTitle": "Summary",
+   "summary": "Objective: {objective}. Process: {workflow}. {agents} AI agents, {integrations} integration categories, approval: {approval}.",
+   "kpiLabel": "What to measure",
+   "diagramTitle": "Architecture",
+   "diagramNote": "A reference architecture, not a running system: no status and no live data. Arrows show the flow; monitoring covers every stage.",
+   "listTitle": "The diagram as a list",
+   "notUsed": "Not used in this solution",
+   "hint": "Select a component to see its responsibility.",
+   "detailsLabel": "Selected component",
+   "monitoringNote": "Covers every stage",
+   "table": {
+    "layer": "Stage",
+    "component": "Component",
+    "responsibility": "Responsibility"
+   },
+   "integrationsTable": {
+    "category": "Category",
+    "access": "Access",
+    "auth": "Authentication"
+   },
+   "phaseAgents": "Agents",
+   "phaseIntegrations": "Integrations",
+   "agentOversight": "Human oversight",
+   "openAgent": "Agent profile",
+   "noIntegrations": "No integrations",
+   "residencyNote": "Data stays in the EU/EEA — the choice of provider and region respects it.",
+   "redactionNote": "Personal data is masked before it reaches the model.",
+   "responsibilitiesTitle": "Component responsibilities",
+   "integrationsTitle": "Integration requirements",
+   "approvalsTitle": "Where a person approves",
+   "approvalsLead": "These components wait for a person before the output or action takes effect (or are checked on a sample).",
+   "noApprovals": "No approval point.",
+   "auth": {
+    "oauth": "OAuth with a limited scope",
+    "service_account": "Service account with minimal permissions"
+   },
+   "gated": "writes go through approval",
+   "sandbox": "During the build, test environments and keys are used; keys are never entered or stored in the app.",
+   "securityTitle": "Security",
+   "complexityTitle": "Complexity assessment",
+   "complexityNote": "Scale: below 8 points — low, 8–14 — medium, 15 and above — high.",
+   "factors": {
+    "capability": "Capability: {name}",
+    "integration": "Integration: {name}",
+    "sensitivity": "Data: {name}",
+    "approval": "Approval of every action",
+    "deployment": "Environment: {name}"
+   },
+   "pointsLabel": "{points} points",
+   "roadmapTitle": "Implementation roadmap",
+   "phases": {
+    "discovery": {
+     "title": "Discovery",
+     "text": "Process, data, access, approval rules and success criteria."
+    },
+    "pilot": {
+     "title": "Pilot",
+     "text": "The core agent, read-only integrations and approval of every action."
+    },
+    "integrate": {
+     "title": "Integrations and actions",
+     "text": "The remaining agents and systems; write actions behind the approval point."
+    },
+    "operate": {
+     "title": "Operate and improve",
+     "text": "Monitoring of quality and cost, periodic risk review."
+    }
+   },
+   "weeks": "Indicative: {min}–{max} weeks",
+   "ongoing": "Ongoing",
+   "effortNote": "Weeks are indicative, for a small team with system access available. Not a quote.",
+   "servicesTitle": "Related services",
+   "methodologyTitle": "How the proposal is calculated",
+   "methodology": [
+    "The stages are trigger → input and data → orchestration → AI and rules → human review → output and actions, with monitoring across all of them. Output validation is always included: model output never bypasses permissions and rules.",
+    "A combination is rejected when the process lacks its required capability, when a capability has nothing to work with (RAG without a source, extraction without documents, analysis without data, actions without a writable system), when orchestration has fewer than two agents, when regulated data does not stay in the EU/EEA, or when approval is below the minimum. The server checks the same rules.",
+    "Agents come from the library: the chain of the chosen process, agents for chosen capabilities (RAG → knowledge assistant, extraction → document processing, decision support → reporting, orchestration → coordinator), their dependencies, and the approval supervisor when actions are approved beforehand and there are at least two agents.",
+    "Minimum approval: sample review; approval before acting for generated text to customers or tool execution; approval of every action for actions on regulated data.",
+    "Complexity = sum of points for capabilities (1–3), integrations (1–3), data sensitivity (0–3), approval of every action (1) and environment (0–3).",
+    "Writing to systems is allowed only with \"tool execution\"; databases stay read-only."
+   ],
+   "disclaimer": "The proposal is indicative and not a quote. It connects no systems, runs no agents and contains no savings forecasts."
+  },
+  "summaryHeading": "AI solution builder — summary"
+ },
+ "library": {
+  "title": "AI agent library",
+  "lead": "Twelve typical AI agent roles. For each one you'll see its purpose, what goes in and comes out, what you need first, the risks, where a person approves and how complex it is to implement.",
+  "note": "A planning catalogue. The agents here are not connected to your systems and do not take actions.",
+  "agents": {
+   "proposal_generation": {
+    "name": "Proposal generation assistant",
+    "short": "Drafts a proposal from approved templates.",
+    "purpose": "Collects the requirements from the CRM and the conversations, picks the right approved template and drafts a proposal with scope, timeline and assumptions — a salesperson checks and sends it.",
+    "inputs": [
+     "Inquiry and notes from the CRM",
+     "Approved templates and service descriptions",
+     "Pricing and discount rules you enter"
+    ],
+    "outputs": [
+     "Draft proposal with its assumptions marked",
+     "Open questions for the customer",
+     "Review task in the CRM"
+    ],
+    "oversight": "A salesperson approves every proposal before it is sent; prices and discounts come only from your rules, never from the model.",
+    "sensitivityNote": "Customer data and commercial terms — access only to the records and templates needed."
+   },
+   "catalog_assistant": {
+    "name": "E-commerce catalogue assistant",
+    "short": "Completes and checks product data.",
+    "purpose": "Completes product descriptions, attributes and categories from supplier data, checks them against your rules and prepares the changes for approval before they are published in the store.",
+    "inputs": [
+     "Product data and supplier files",
+     "Rules for attributes, categories and style",
+     "The current catalogue in the store"
+    ],
+    "outputs": [
+     "Draft descriptions and attributes",
+     "List of missing or conflicting data",
+     "Changes prepared for approval"
+    ],
+    "oversight": "A person approves changes before they are published; the model never changes prices or stock.",
+    "sensitivityNote": "Mostly product information — no customer data."
+   }
+  },
+  "workflows": {
+   "proposal_drafting": {
+    "title": "Preparing a proposal",
+    "trigger": "Qualified inquiry",
+    "outcome": "Approved proposal sent by a salesperson"
+   },
+   "catalog_enrichment": {
+    "title": "Catalogue enrichment",
+    "trigger": "New or changed product",
+    "outcome": "Approved product data in the store"
+   }
+  },
+  "profiles": {
+   "lead_qualification": {
+    "prerequisites": [
+     "Written qualification criteria",
+     "CRM access with limited permissions",
+     "An owner of the rules in the sales team"
+    ],
+    "risks": [
+     "Good inquiries missed when the rules are too strict",
+     "Biased criteria carried into the score"
+    ],
+    "approvals": [
+     "A salesperson reviews a sample of the scores every week"
+    ]
+   },
+   "sales_research": {
+    "prerequisites": [
+     "A list of allowed public sources",
+     "Read-only CRM access"
+    ],
+    "risks": [
+     "Outdated or inaccurate public information",
+     "Collecting more personal data than needed"
+    ],
+    "approvals": [
+     "The salesperson checks the brief before the meeting"
+    ]
+   },
+   "proposal_generation": {
+    "prerequisites": [
+     "Approved templates and service descriptions",
+     "Written pricing and discount rules",
+     "A salesperson who approves proposals"
+    ],
+    "risks": [
+     "Promises outside the approved scope",
+     "A wrong price when the rules are incomplete"
+    ],
+    "approvals": [
+     "Every proposal is approved by a salesperson before it is sent"
+    ]
+   },
+   "customer_support": {
+    "prerequisites": [
+     "An up-to-date, approved knowledge base",
+     "Rules for handing over to a person",
+     "A data processing agreement"
+    ],
+    "risks": [
+     "A wrong answer to a customer",
+     "Prompt injection in customer messages",
+     "Disclosure of personal data"
+    ],
+    "approvals": [
+     "Replies on sensitive topics are approved before sending",
+     "A sample of all replies is reviewed"
+    ]
+   },
+   "content_operations": {
+    "prerequisites": [
+     "A style guide and examples",
+     "A calendar and a content owner"
+    ],
+    "risks": [
+     "Inaccurate claims in published content",
+     "Drift from the brand voice"
+    ],
+    "approvals": [
+     "Every publication is approved before it goes out"
+    ]
+   },
+   "catalog_assistant": {
+    "prerequisites": [
+     "Rules for attributes and categories",
+     "Catalogue access limited to drafts",
+     "A catalogue owner"
+    ],
+    "risks": [
+     "Wrong product details in the store",
+     "Unchecked supplier data"
+    ],
+    "approvals": [
+     "Changes are approved before they are published in the store"
+    ]
+   },
+   "document_processing": {
+    "prerequisites": [
+     "Sample documents of every type",
+     "Field validation rules",
+     "A target system with limited access"
+    ],
+    "risks": [
+     "Wrongly extracted amounts or dates",
+     "Sensitive data in the documents"
+    ],
+    "approvals": [
+     "Low-confidence documents are checked by a person",
+     "Writing to the system goes through approval"
+    ]
+   },
+   "knowledge_assistant": {
+    "prerequisites": [
+     "Selected, current documents",
+     "Document-level access permissions",
+     "A knowledge base owner"
+    ],
+    "risks": [
+     "An answer from an outdated document",
+     "Access to a document without the right permission"
+    ],
+    "approvals": [
+     "The knowledge owner reviews a sample of the answers"
+    ]
+   },
+   "scheduling": {
+    "prerequisites": [
+     "Rules for availability and meeting types",
+     "Calendar access with limited permissions"
+    ],
+    "risks": [
+     "Double or wrong bookings",
+     "Invitations to the wrong recipient"
+    ],
+    "approvals": [
+     "Meetings with external participants are confirmed before sending"
+    ]
+   },
+   "reporting_insights": {
+    "prerequisites": [
+     "Defined metrics and sources",
+     "Read-only data access"
+    ],
+    "risks": [
+     "Conclusions from incomplete data",
+     "Decisions taken without checking the analysis"
+    ],
+    "approvals": [
+     "An owner checks the report before it is shared"
+    ]
+   },
+   "workflow_coordinator": {
+    "prerequisites": [
+     "At least two agents with clear tasks",
+     "Written hand-off and escalation rules"
+    ],
+    "risks": [
+     "Loops or lost tasks between agents",
+     "Decisions that are hard to trace"
+    ],
+    "approvals": [
+     "Escalations reach a named person"
+    ]
+   },
+   "approval_supervisor": {
+    "prerequisites": [
+     "Named approvers and deputies",
+     "Response times and a rule for no response"
+    ],
+    "risks": [
+     "A queue of unapproved tasks",
+     "Rubber-stamp approval without a real review"
+    ],
+    "approvals": [
+     "Every action it routes is decided by a person"
+    ]
+   }
+  },
+  "filters": {
+   "label": "Filters",
+   "search": "Search",
+   "searchPlaceholder": "e.g. documents, customers",
+   "department": "Department",
+   "risk": "Risk",
+   "complexity": "Complexity",
+   "category": "Integration",
+   "all": "All",
+   "count": "{n} of {total} agents",
+   "empty": "No agents match these filters.",
+   "reset": "Clear the filters"
+  },
+  "risk": {
+   "low": "Low",
+   "medium": "Medium",
+   "high": "High"
+  },
+  "riskLabel": "Risk",
+  "riskText": {
+   "low": "Works with public or company information and does not act externally.",
+   "medium": "Works with personal data or acts externally — rules and review are needed.",
+   "high": "Works with sensitive data — a processing agreement, restricted access and approval are needed."
+  },
+  "roles": {
+   "task": "Performs tasks",
+   "coordination": "Coordinates agents",
+   "oversight": "Organises approvals"
+  },
+  "categories": {
+   "crm": {
+    "title": "CRM",
+    "text": "Contacts, deals and customer history."
+   },
+   "erp": {
+    "title": "ERP and business systems",
+    "text": "ERP, accounting, HR, online store."
+   },
+   "email_calendar": {
+    "title": "E-mail, calendar and chat",
+    "text": "Mailboxes, calendars and messaging."
+   },
+   "helpdesk": {
+    "title": "Helpdesk",
+    "text": "Tickets and customer requests."
+   },
+   "databases": {
+    "title": "Databases",
+    "text": "Data warehouse, BI and reporting databases."
+   },
+   "document_storage": {
+    "title": "Documents and knowledge",
+    "text": "Document stores and knowledge bases."
+   },
+   "internal_apis": {
+    "title": "Internal APIs and other systems",
+    "text": "CMS, in-house applications and services."
+   }
+  },
+  "card": {
+   "open": "Details",
+   "approval": "Minimum approval"
+  },
+  "detail": {
+   "backToLibrary": "All agents",
+   "purpose": "Purpose",
+   "departments": "Departments and use cases",
+   "inputs": "Inputs",
+   "outputs": "Outputs",
+   "dataSources": "Required data",
+   "noDataSources": "Data from the system it works in",
+   "integrations": "Integrations needed for implementation",
+   "requiredMark": "required",
+   "approval": "Human approval",
+   "approvalMinimum": "Minimum: {checkpoint}",
+   "risk": "Risk level",
+   "complexity": "Implementation complexity",
+   "dependencies": "Dependencies",
+   "noDependencies": "None",
+   "workflows": "Example workflows",
+   "workflowsNote": "Illustrative examples — they show the order of steps, not a working integration.",
+   "anyWorkflow": "Fits any workflow with several agents:",
+   "useInBuilder": "Use it in the solution builder",
+   "useInTeam": "Add it to your AI team",
+   "prerequisites": "Prerequisites",
+   "risks": "Main risks",
+   "approvalPoints": "Where a person approves",
+   "libraryOnly": "This archetype is in the library and the solution builder. It is not in \"Build your AI team\" — choose the closest role there.",
+   "sensitivity": "Data"
+  },
+  "ctaTitle": "Want an agent for a specific process?",
+  "ctaText": "We'll agree the scope, data and approvals and suggest a realistic pilot.",
+  "ctaButton": "Book a consultation"
+ },
+ "privacy": {
+  "title": "Privacy policy",
+  "metaDescription": "How A.I. Commerce Studio processes personal data from the contact forms, the AI advisor, customer accounts, payments and invoices: purposes, legal bases, retention, processors and your GDPR rights.",
+  "updated": "2026-11-10",
+  "intro": "This policy describes how we process the personal data you provide through this website, in accordance with Regulation (EU) 2016/679 (GDPR) and Bulgarian law. Some features (customer accounts, paid plans, site statistics) are switched on only when they are ready; the text says which.",
+  "sections": [
+   {
+    "heading": "1. Data controller",
+    "paragraphs": [
+     "Controller: “ISKREV CONSULTING” Ltd., UIC 207509557, registered office and address of management: bl. 457, entr. 1, fl. 13, apt. 75, Mladost 4 housing estate, Mladost district, 1715 Sofia, Bulgaria.",
+     "Email for data protection questions: contact@ai-ecomstudio.site. The company has not appointed a data protection officer."
+    ]
+   },
+   {
+    "heading": "2. Contact forms and quote requests",
+    "paragraphs": [
+     "Through the contact and quote forms we collect only the data needed to respond to your inquiry:"
+    ],
+    "bullets": [
+     "full name;",
+     "company name;",
+     "business email address;",
+     "phone number (optional);",
+     "the selected service and the project description;",
+     "the website language in which you sent the inquiry;",
+     "the date and time of the inquiry, the version of this policy you acknowledged and (only if you tick the box) your separate consent to news and offers with its version and time;",
+     "a cryptographic hash of your IP address — used only to protect against abuse; the IP address itself is not stored."
+    ]
+   },
+   {
+    "heading": "3. AI Managed Services inquiries",
+    "paragraphs": [
+     "For an inquiry about operating an AI system we also collect: industry, type of AI solution, approximate number of agents or workflows, the name of the AI model provider and the hosting type (if you provide them), a description of the operational problems, the support you are looking for and your preferred communication language.",
+     "We explicitly ask you not to send passwords, API keys, access tokens, customer records or confidential documents. The form rejects text that looks like such data. Access to your systems is agreed separately, after an assessment and under a signed contract."
+    ]
+   },
+   {
+    "heading": "4. AI Automation Advisor",
+    "paragraphs": [
+     "The AI advisor does not require personal data. Email addresses, phone numbers and links are removed from the description before it is processed. Unless you untick the save option, the assessment is kept for 30 days and then deleted automatically; if you request a consultation, it is attached to your inquiry and follows that inquiry's retention period.",
+     "When an AI model is enabled, the description (without the removed data) is sent to the model provider solely to generate the assessment. Without a configured provider the advisor runs in demonstration mode and sends no data outside our infrastructure."
+    ]
+   },
+   {
+    "heading": "5. Customer accounts",
+    "paragraphs": [
+     "This feature is switched on when the client area is released. Then we process:"
+    ],
+    "bullets": [
+     "email address and an optional display name, language and the date the account was created;",
+     "the password — only as an irreversible hash; the password itself is not stored and cannot be read by us;",
+     "email verification and one-time links for verification and password recovery (stored as hashes and valid for a limited time);",
+     "the version of this policy you acknowledged at registration and the time you did so;",
+     "your separate consent to news and offers (whether given, its version and time) and changes to it;",
+     "sign-in sessions: a hash of the session identifier, a short description of the browser, a hash of the IP address, the time of creation and last use; limits on failed sign-in attempts and temporary lockout;",
+     "technical records of the emails sent to you (recipient, type and delivery status) and a security log of actions on the account;",
+     "the workspace data you enter yourself: projects and assessment versions, the selected plan and monthly usage."
+    ]
+   },
+   {
+    "heading": "6. Paid plans and payments",
+    "paragraphs": [
+     "This feature is switched on when paid plans are released. Payment is made with Stripe; card details are entered directly there and never reach us. We keep:"
+    ],
+    "bullets": [
+     "the selected plan or service, billing interval, price and currency;",
+     "identifiers of the customer, the subscription, the payment and the checkout session at Stripe;",
+     "the subscription status, the end of the paid period and failed payments;",
+     "refunds, disputed payments and their statuses;",
+     "the terms accepted: which version of the Terms and Conditions and of the Subscription and Payment Terms you accepted, when, in which language and (for consumers only) the separate request for the service to start within the withdrawal period."
+    ]
+   },
+   {
+    "heading": "7. Invoices and accounting documents",
+    "paragraphs": [
+     "An electronic accounting document is issued for each payment. For this we process: the name or company name for billing, address, country, billing email, company number (UIC) and VAT number (where applicable), and the history of invoices and credit notes. Documents contain their own copy of the buyer's details at the time of issue and do not change after issue."
+    ]
+   },
+   {
+    "heading": "8. Withdrawal and support requests",
+    "paragraphs": [
+     "When you submit a request to withdraw from a contract or contact support in the client area, we process: a unique reference number, the contract or purchase it concerns, the text of your statement, the times of submission and handling, the type of customer (consumer or business), the status and outcome of the request (including any refund reference) and the confirmation sent to your email."
+    ]
+   },
+   {
+    "heading": "9. Site statistics",
+    "paragraphs": [
+     "When statistics are switched on, we count visits anonymously and without cookies: we record the page visited, the language, the type of device, the site you came from and which links and buttons are clicked. We do not record an IP address, a browser or a visitor identifier, and we do not follow visits from one day to the next. Visitors who send Do Not Track or Global Privacy Control are not counted. The data is kept for up to 180 days."
+    ]
+   },
+   {
+    "heading": "10. Purposes and legal bases",
+    "paragraphs": [
+     "Responding to your inquiry and preparing a quote — taking steps at your request prior to entering into a contract (Art. 6(1)(b) GDPR).",
+     "Creating and maintaining a customer account, providing paid plans and accepting payments — performance of a contract (Art. 6(1)(b) GDPR).",
+     "Issuing and keeping invoices and other accounting documents, handling withdrawal from a contract and refunds — compliance with a legal obligation (Art. 6(1)(c) GDPR) and, to the extent necessary for performing the contract, Art. 6(1)(b).",
+     "Protecting the website and accounts from spam and abuse, sign-in limits, security logs and anonymous site statistics — legitimate interest (Art. 6(1)(f) GDPR).",
+     "Sending information about services and useful materials — only on the basis of separate, explicit consent (Art. 6(1)(a) GDPR). Consent is not a condition for sending an inquiry, for registering or for paying, and can be withdrawn at any time."
+    ]
+   },
+   {
+    "heading": "11. Retention",
+    "paragraphs": [
+     "Inquiry data is kept for up to 24 months after the last communication, unless a contractual relationship arises, in which case the periods under that contract and the law apply. After that, the data is deleted automatically.",
+     "Customer account data is kept while the account exists; an account whose email has not been confirmed is deleted automatically after 30 days. You can ask for deletion at any time (section 15). Sign-in sessions last up to 12 hours and end after 120 minutes of inactivity; verification and password-recovery links are valid for 24 hours and 1 hour respectively; technical records of emails sent are kept for up to 30 days.",
+     "Accounting documents and the payment data we need to meet legal obligations are kept for the period required by accounting and tax law. This period is subject to confirmation by an accountant and applies regardless of the deletion of the account. Withdrawal requests are kept for the period for protecting legal claims and for accounting purposes.",
+     "The administrative action log does not contain the content of inquiries and is kept for up to 36 months for security purposes. Database backups are kept for up to 14 days and then overwritten."
+    ]
+   },
+   {
+    "heading": "12. Recipients, processors and transfers outside the EU",
+    "paragraphs": [
+     "The data is accessible only to authorized staff of the controller. We use hosting and infrastructure providers as processors: Hetzner Online GmbH (hosting, Germany) and Cloudflare, Inc. (content delivery, protection and email forwarding, USA).",
+     "Payments are processed by Stripe Payments Europe Ltd. (Ireland) and its affiliates; Stripe processes payment data under its own privacy policy. When the sign-up forms are protected with Cloudflare Turnstile, the data of the check is processed by Cloudflare.",
+     "If we use an AI model provider or an email service, it is named in this list, processes data only on our instructions and under a data processing agreement. If data is transferred outside the European Economic Area, this happens only with appropriate safeguards under Chapter V GDPR, such as standard contractual clauses."
+    ]
+   },
+   {
+    "heading": "13. Customer data in AI Managed Services",
+    "paragraphs": [
+     "Under an AI Managed Services contract we process data from your AI systems (for example logs, metrics and sample conversations) as a processor on your behalf, under a separate data processing agreement under Art. 28 GDPR. Scope, retention and security measures are set out in that agreement; we provide a template data processing schedule on request. The roles of the parties are determined by the actual arrangement, not automatically for every processing operation.",
+     "We apply data minimization: we monitor technical metrics where that is sufficient, and use conversation content only where agreed, where necessary and with restricted access. Using our services does not by itself make your processing GDPR-compliant — responsibility for your own AI systems remains with you as the controller."
+    ]
+   },
+   {
+    "heading": "14. Your rights",
+    "paragraphs": [
+     "You have the right to:"
+    ],
+    "bullets": [
+     "access your personal data;",
+     "rectify inaccurate data;",
+     "erasure (the \"right to be forgotten\"), noting that some data — for example accounting documents — must be kept after an account is deleted;",
+     "restriction of processing;",
+     "data portability, where processing is based on consent or a contract and is carried out by automated means;",
+     "object to processing based on legitimate interest;",
+     "withdraw consent at any time, without affecting the lawfulness of processing before the withdrawal;",
+     "lodge a complaint with the Bulgarian Commission for Personal Data Protection (www.cpdp.bg) or the supervisory authority in your country."
+    ]
+   },
+   {
+    "heading": "15. How to exercise your rights",
+    "paragraphs": [
+     "Send a request to contact@ai-ecomstudio.site from the email address you used for the inquiry or for registering, or quote the inquiry's reference number. We may ask for additional information to confirm your identity.",
+     "In the client area (when it is switched on) you can download the data of your account yourself, correct your profile, withdraw consent to news, end your sessions and submit a request to delete the account.",
+     "We respond within one month. On deletion, the inquiry, its notes and any attached AI assessment are removed; the action log keeps only a record that a deletion took place, without the personal data. When an account is deleted, sign-in data and the profile are removed or anonymized; accounting documents and payment data that the law requires us to keep remain for the legal period and are not used for any other purpose."
+    ]
+   },
+   {
+    "heading": "16. Security",
+    "paragraphs": [
+     "We apply technical and organizational measures: encrypted connections, controlled access with individual accounts, passwords stored only as hashes, protection against forged requests, rate limits and temporary lockout after failed sign-in attempts, email confirmation, separation of data between workspaces, an action log, minimal data collection and automatic deletion when the retention period ends."
+    ]
+   },
+   {
+    "heading": "17. Changes to this policy",
+    "paragraphs": [
+     "When the policy changes, we publish the current version on this page with a new date and version. The version you acknowledged when sending an inquiry or registering is stored with it. A change to this policy alone does not require new consent; changes to the terms of a contract (the Terms and Conditions, the Subscription and Payment Terms) are communicated and apply in the way set out in them."
+    ]
+   }
+  ]
+ },
+ "privacyIsDraft": false,
+ "inquiry": {
+  "legend": "Inquiry type",
+  "types": {
+   "contact": {
+    "label": "Consultation",
+    "hint": "Discuss a task or a question"
+   },
+   "quote": {
+    "label": "Request a quote",
+    "hint": "Written quote for a specific project"
+   }
+  },
+  "platform": "Platform",
+  "platformPlaceholder": "Select a platform",
+  "platforms": {
+   "shopify": "Shopify",
+   "woocommerce": "WooCommerce",
+   "custom": "Custom-built solution",
+   "other": "Other platform",
+   "none": "We do not have a store yet"
+  },
+  "budget": "Indicative budget",
+  "budgetPlaceholder": "Select a range",
+  "budgets": {
+   "undisclosed": "I'd rather discuss it",
+   "under_2500": "Up to €2,500",
+   "2500_10000": "€2,500 – €10,000",
+   "10000_25000": "€10,000 – €25,000",
+   "over_25000": "Over €25,000"
+  },
+  "timeline": "Preferred start",
+  "timelinePlaceholder": "Select a timeframe",
+  "timelines": {
+   "asap": "As soon as possible",
+   "within_1_month": "Within 1 month",
+   "within_3_months": "Within 3 months",
+   "flexible": "Flexible"
+  },
+  "website": "Website address",
+  "websiteHint": "For example https://example.com",
+  "budgetNote": "The budget helps us size the scope; it is not a binding price."
+ },
+ "form": {
+  "groupRequest": "Your request",
+  "groupAbout": "About you",
+  "groupProject": "The project",
+  "formTitle": "Project inquiry",
+  "requiredNote": "Fields marked with * are required.",
+  "secureNote": "We use your details only to respond to this inquiry.",
+  "successLead": "We will review your inquiry and get back to you. Please keep the reference number for future correspondence.",
+  "service": "Service",
+  "servicePlaceholder": "Select a service",
+  "serviceOther": "Other / not sure",
+  "name": "Full name",
+  "company": "Company",
+  "email": "Email",
+  "emailHint": "A business email if you have one — a personal one is fine too.",
+  "phone": "Phone",
+  "optional": "optional",
+  "message": "Project description",
+  "messageHint": "For example: platform, current problem, goal, timing. At least 20 characters.",
+  "messageCounter": "{n} / {max} characters",
+  "messageTemplateButton": "Insert an example outline",
+  "messageTemplate": "Platform and store address: \nWhat you want to achieve: \nCurrent problem or constraint: \nPreferred timing: ",
+  "privacy": "I have read the",
+  "privacyLink": "Privacy Policy",
+  "privacySuffix": ".",
+  "marketing": "I would like to receive news, useful resources and service offers from A.I. Commerce Studio by email. I can withdraw my consent at any time.",
+  "submit": "Send inquiry",
+  "submitting": "Sending…",
+  "required": "required",
+  "errorSummary": "Please correct the highlighted fields.",
+  "genericError": "Something went wrong while sending. Please try again in a moment.",
+  "networkError": "No connection to the server. Please check your internet connection and try again.",
+  "rateLimited": "You have sent too many inquiries. Please try again later.",
+  "successTitle": "Inquiry sent",
+  "successReference": "Reference number",
+  "successAnother": "Send another inquiry",
+  "honeypot": "Do not fill in this field"
+ },
+ "validation": {
+  "required": "This field is required.",
+  "selectAtLeastOne": "Select at least one option.",
+  "secrets": "This looks like a password, API key or token. Please remove it — such data must not be sent through the form.",
+  "minLength": "Enter at least {n} characters.",
+  "maxLength": "No more than {n} characters are allowed.",
+  "email": "Enter a valid email address.",
+  "phone": "Invalid phone number.",
+  "service": "Select a service.",
+  "privacy": "Please confirm that you have read the Privacy Policy.",
+  "noLinks": "This field cannot contain links or HTML.",
+  "select": "Select a value from the list.",
+  "url": "Enter a valid website address, for example https://example.com."
+ }
+}

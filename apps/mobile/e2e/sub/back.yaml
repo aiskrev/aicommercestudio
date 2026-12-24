@@ -1,0 +1,5 @@
+# One screen back: the system button on Android, the edge swipe on iPhone.
+appId: com.aicommercestudio.mobile.preview
+---
+- runFlow: { when: { platform: Android }, commands: [back] }
+- runFlow: { when: { platform: iOS }, commands: [{ swipe: { start: "0%,50%", end: "90%,50%", duration: 300 } }] }

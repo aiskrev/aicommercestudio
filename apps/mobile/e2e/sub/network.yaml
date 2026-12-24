@@ -1,0 +1,5 @@
+# The simulator has no airplane mode: on iOS the offline check needs a real iPhone.
+appId: com.aicommercestudio.mobile.preview
+---
+- runFlow: { when: { platform: Android, true: "${OFFLINE == 'yes'}" }, commands: [{ setAirplaneMode: enabled }] }
+- runFlow: { when: { platform: Android, true: "${OFFLINE == 'no'}" }, commands: [{ setAirplaneMode: disabled }] }

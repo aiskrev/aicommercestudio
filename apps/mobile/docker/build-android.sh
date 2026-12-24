@@ -1,0 +1,31 @@
+#!/bin/sh
+# Runs inside the Android image: build-android.sh <development|preview|production> <apk|aab> [debug]
+# The sources are copied to a Linux volume, so android/ and node_modules never appear in the Windows folder.
+set -eu
+variant=$1; kind=$2; mode=${3:-release}
+if [ "$variant" = production ]; then node /repo/apps/mobile/scripts/check-release.mjs production; fi
+mkdir -p /work/app
+cd /work/app
+for item in app src assets config docker app.config.ts package.json package-lock.json tsconfig.json babel.config.js; do rm -rf "./$item"; cp -r "/repo/apps/mobile/$item" .; done
+rm -rf src/__tests__ src/test-app.tsx src/test-db.ts
+sum=$(sha256sum package-lock.json | cut -c1-64)
+if [ "$(cat node_modules/.lock 2>/dev/null || true)" != "$sum" ]; then npm ci --no-audit --no-fund; echo "$sum" > node_modules/.lock; fi
+export APP_VARIANT=$variant CI=1 NODE_ENV=production
+[ "$mode" = debug ] && export NODE_ENV=development
+npx expo prebuild --platform android --no-install --clean
+cd android
+abis=arm64-v8a,armeabi-v7a,x86_64
+case "$kind-$mode" in
+  apk-release) task=:app:assembleRelease; out=app/build/outputs/apk/release/app-release.apk ;;
+  apk-debug) task=:app:assembleDebug; out=app/build/outputs/apk/debug/app-debug.apk ;;
+  aab-release) task=:app:bundleRelease; out=app/build/outputs/bundle/release/app-release.aab ;;
+  *) echo "Unknown combination: $kind $mode"; exit 2 ;;
+esac
+./gradlew "$task" --no-daemon --max-workers="${WORKERS:-4}" -PreactNativeArchitectures=$abis -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+version=$(node -p "require('../package.json').version")
+code=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle)
+mkdir -p /repo/apps/mobile/artifacts
+name="aics-$variant-$version-$code-$mode.$kind"
+cp "$out" "/repo/apps/mobile/artifacts/$name"
+cp app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml "/repo/apps/mobile/artifacts/$name.manifest.xml" 2>/dev/null || true
+echo "ARTIFACT $name $(stat -c %s "$out") $(sha256sum "$out" | cut -c1-64)"

@@ -1,0 +1,19 @@
+# Isolated API and database for the mobile app (scripts/mobile/api-up.ps1). Own volumes, own port, own settings
+# file, e-mail and AI providers off. It never reads the main .env and never touches the main stack.
+services:
+  db:
+    restart: "no"
+    ports: !override []
+  api:
+    restart: "no"
+    env_file: !override
+      - apps/mobile/.env.local-api
+    ports: !override
+      - "127.0.0.1:${MOBILE_API_PORT:-8400}:8000"
+  # Only for scripts/mobile/regression.ps1: the unchanged API and web suites on this isolated stack.
+  api-tests:
+    env_file: !override
+      - apps/mobile/.env.local-api
+    cpus: 3
+  web-tests:
+    cpus: 4

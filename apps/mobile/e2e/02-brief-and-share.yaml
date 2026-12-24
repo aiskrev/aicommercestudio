@@ -1,0 +1,29 @@
+# A website project from questions to the system share sheet, then cancelling the share.
+appId: com.aicommercestudio.mobile.preview
+name: Brief and share
+---
+- clearState
+- launchApp
+- tapOn: { id: "home-kind-website" }
+- tapOn: { id: "project-name" }
+- inputText: "New company site"
+- hideKeyboard
+- tapOn: { id: "create-project" }
+- tapOn: { id: "open-brief" }
+- tapOn: { id: "wizard-next" }
+- tapOn: { id: "wizard-back" }
+- tapOn: { id: "wizard-next" }
+- tapOn: { id: "wizard-next" }
+- tapOn: { id: "wizard-next" }
+- assertVisible: { id: "summary" }
+- takeScreenshot: 06-summary
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "home-continue" }
+- scrollUntilVisible: { element: { id: "open-export" } }
+- tapOn: { id: "open-export" }
+- tapOn: { id: "share-pdf" }
+- waitForAnimationToEnd
+- takeScreenshot: 07-share-sheet
+- runFlow: { when: { platform: Android }, commands: [back] }
+- runFlow: { when: { platform: iOS }, commands: [{ swipe: { start: "50%,55%", end: "50%,98%", duration: 300 } }] }
+- assertVisible: { id: "export" }

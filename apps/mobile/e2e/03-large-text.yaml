@@ -1,0 +1,13 @@
+# Run after: adb shell settings put system font_scale 1.3 (scripts/mobile/e2e.ps1 -Flow 03-large-text)
+appId: com.aicommercestudio.mobile.preview
+name: Every tab with enlarged text
+---
+- launchApp
+- tapOn: { id: "tab-tools" }
+- takeScreenshot: 08-tools-large
+- tapOn: { id: "tab-projects" }
+- takeScreenshot: 09-projects-large
+- tapOn: { id: "tab-studio" }
+- takeScreenshot: 10-studio-large
+- tapOn: { id: "tab-home" }
+- assertVisible: { id: "home" }
