@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AccountLinks } from "@/components/layout/AccountEntry";
+import { AppBand } from "@/components/layout/AppBand";
 import { Logo } from "@/components/layout/Logo";
 import { ContactDetails } from "@/components/sections/ContactDetails";
 import { ButtonLink, Container } from "@/components/ui/primitives";
@@ -81,6 +82,9 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </div>
             <ContactDetails labels={dict.contactDetails} align="end" />
           </div>
+        </div>
+        <div className="mt-10 empty:hidden">
+          <AppBand locale={locale} />
         </div>
       </Container>
 

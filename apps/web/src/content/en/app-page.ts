@@ -6,6 +6,22 @@ export const appPage: typeof bgAppPage = {
   metaDescription:
     "The free A.I. Commerce Studio app for Android: project briefs, ROI scenarios and comparison, with no account and no internet connection. How to add the site to an iPhone.",
   navLabel: "Mobile app",
+  band: {
+    title: "The studio on your phone",
+    lead: "Point your phone’s camera at the code or use the button.",
+    android: {
+      title: "For Android",
+      text: "A free app. The main tools also work offline. You download it from this site, not from Google Play.",
+      button: "Download for Android",
+      qr: "QR code to the download page of the Android app",
+    },
+    iphone: {
+      title: "For iPhone",
+      text: "Add the site as an icon on your home screen. There is nothing to download and no App Store needed.",
+      button: "Add to iPhone",
+      qr: "QR code to the instructions for iPhone",
+    },
+  },
   eyebrow: "Mobile app",
   title: "Plan your project from your phone",
   lead: "Describe a project, calculate its return in three scenarios and share the result as a PDF. Free, with no account and no advertising.",
