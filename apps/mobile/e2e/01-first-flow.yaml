@@ -6,7 +6,7 @@ name: First flow, offline
 - runFlow: { file: "sub/network.yaml", env: { OFFLINE: "yes" } }
 - clearState
 - launchApp
-- assertVisible: { id: "home" }
+- extendedWaitUntil: { visible: { id: "home" }, timeout: 60000 } # the very first start on a cold simulator took 25 s
 - tapOn: { id: "home-new" }
 - tapOn: { id: "project-name" }
 - inputText: "Order processing"
