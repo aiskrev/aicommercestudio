@@ -1,0 +1,40 @@
+# Test build only (com…mobile.dev, isolated API): a request filled in up to the last button. MARK is unique per run.
+appId: com.aicommercestudio.mobile.dev
+name: Request, filled in
+---
+- clearState
+- launchApp
+- tapOn: { id: "home-new" }
+- tapOn: { id: "project-name" }
+- inputText: "Request ${MARK}"
+- runFlow: { file: "../sub/hide.yaml" }
+- tapOn: { id: "kind-automation" }
+- tapOn: { id: "create-project" }
+- scrollUntilVisible: { element: { id: "open-quote" }, centerElement: true }
+- tapOn: { id: "open-quote" }
+- scrollUntilVisible: { element: { id: "quote-message" }, centerElement: true }
+- tapOn: { id: "quote-message" }
+- inputText: " Synthetic test ${MARK}, please ignore."
+- runFlow: { file: "../sub/hide.yaml" }
+- tapOn: { id: "wizard-next" }
+- scrollUntilVisible: { element: { id: "quote-service-automation" }, centerElement: true }
+- tapOn: { id: "quote-service-automation" }
+- scrollUntilVisible: { element: { id: "quote-platform-custom" }, centerElement: true }
+- tapOn: { id: "quote-platform-custom" }
+- scrollUntilVisible: { element: { id: "quote-budget-undisclosed" }, centerElement: true }
+- tapOn: { id: "quote-budget-undisclosed" }
+- scrollUntilVisible: { element: { id: "quote-timeline-flexible" }, centerElement: true }
+- tapOn: { id: "quote-timeline-flexible" }
+- tapOn: { id: "wizard-next" }
+- tapOn: { id: "quote-name" }
+- inputText: "Test Person"
+- tapOn: { id: "quote-company" }
+- inputText: "Test Company"
+- tapOn: { id: "quote-email" }
+- inputText: "mobile-test@example.com"
+- runFlow: { file: "../sub/hide.yaml" }
+- scrollUntilVisible: { element: { id: "quote-privacy-yes" }, centerElement: true }
+- tapOn: { id: "quote-privacy-yes" }
+- tapOn: { id: "wizard-next" }
+- assertVisible: "mobile-test@example.com"
+- takeScreenshot: request-check

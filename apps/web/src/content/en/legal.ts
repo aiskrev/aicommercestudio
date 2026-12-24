@@ -169,6 +169,20 @@ export const privacyPolicy: LegalDocument = {
         "When the policy changes, we publish the current version on this page with a new date and version. The version you acknowledged when sending an inquiry or registering is stored with it. A change to this policy alone does not require new consent; changes to the terms of a contract (the Terms and Conditions, the Subscription and Payment Terms) are communicated and apply in the way set out in them.",
       ],
     },
+    {
+      heading: "18. Mobile application",
+      paragraphs: [
+        "The A.I. Commerce Studio mobile app works without an account. Your projects, answers, calculations and notes are kept only on your device, in an encrypted file. We have no access to them. You delete them in Settings in the app or by removing the app.",
+        "When the app connects to our server, the server receives your IP address. With an inquiry we keep only a cryptographic hash of it, to protect against abuse.",
+        "The app contains no advertising, behavioural analytics or tracking. To have a sent inquiry deleted, write to the address in section 1 and give the reference number.",
+        "Data leaves the device only when you ask for it:",
+      ],
+      bullets: [
+        "“Send the request” sends us the text you see on the screen, the chosen service, platform, budget and timeline, your name, company, email and, if you fill them in, phone and website address. We process them like inquiries from the website, with the same retention period. Contact details are not stored on the device;",
+        "“Calculate costs online” sends only the options chosen from lists, without names, contacts or free text;",
+        "“Share” passes the document you selected to the app you choose.",
+      ],
+    },
   ],
 };
 

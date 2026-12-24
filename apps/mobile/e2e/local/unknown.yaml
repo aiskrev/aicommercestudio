@@ -1,0 +1,13 @@
+# The server accepts the connection and does not answer: the app must not claim success and must not send again.
+appId: com.aicommercestudio.mobile.dev
+name: Request, no answer
+---
+- tapOn: { id: "wizard-next" }
+- extendedWaitUntil: { visible: { id: "quote-again" }, timeout: 60000 }
+- assertNotVisible: { id: "quote-reference" }
+- takeScreenshot: request-unknown
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "home-continue" }
+- scrollUntilVisible: { element: { id: "open-quote" }, centerElement: true }
+- tapOn: { id: "open-quote" }
+- assertVisible: { id: "quote-again" }
