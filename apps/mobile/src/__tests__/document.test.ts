@@ -6,7 +6,7 @@ import { compareRoi } from "@/features/roi/compare";
 import type { Project } from "@/data/projects";
 import { buildSections, defaultSelection, fileName, toHtml, toText } from "@/features/export/document";
 
-const project: Project = { id: "p", kind: "automation", name: `<script>alert("х")</script> & 'Поръчки'`, archived: false, createdAt: 0, updatedAt: 0, brief: { answers: {}, edited: { goals: "<img src=x onerror=alert(1)>\nВтора цел" } }, notes: "само за мен", services: ["automation"], copiedFrom: null };
+const project: Project = { id: "p", kind: "automation", name: `<script>alert("х")</script> & 'Поръчки'`, archived: false, createdAt: 0, updatedAt: 0, brief: { answers: {}, edited: { goals: "<img src=x onerror=alert(1)>\n<SCRIPT>alert(2)</SCRIPT>\nВтора цел" } }, notes: "само за мен", services: ["automation"], copiedFrom: null };
 const inputs: RoiInputs = { volume: 400, minutes: 12, hourlyCost: 18, coverage: 70, timeReduction: 60, reviewMinutes: 1, exceptionRate: 5, implementationCost: 3000, runCost: 60, maintenanceCost: 90, horizon: 12, realization: 50 };
 const meta = { project, locale: "bg" as const, appVersion: "0.1.0", now: 0 };
 const roi = { tool: "roi" as const, draft: { values: {} }, inputs, result: calculateScenarios(inputs), modelVersion: "2026-11.1", savedAt: 1 };
@@ -14,8 +14,9 @@ const roi = { tool: "roi" as const, draft: { values: {} }, inputs, result: calcu
 test("the document escapes everything the user typed and loads nothing", () => {
   const sections = buildSections(project, { roi }, "bg");
   const html = toHtml(sections, meta);
-  expect(html).not.toMatch(/<script|<img|<[^>]*\bsrc=|https?:/);
+  expect(html).not.toMatch(/<script|<img|<[^>]*\bsrc=|https?:/i);
   expect(html).toContain("&lt;script&gt;");
+  expect(html).toContain("&lt;SCRIPT&gt;");
   expect(html).toContain("Втора цел");
   expect(html).toContain("default-src 'none'");
 });
