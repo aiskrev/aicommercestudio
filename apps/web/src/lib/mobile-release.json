@@ -1,1 +1,8 @@
-null
+{
+  "version": "0.1.0",
+  "url": "https://github.com/aiskrev/aicommercestudio/releases/download/app-v0.1.0/aics-0.1.0.apk",
+  "bytes": 60848984,
+  "sha256": "69819c97f7c294a19fea36ca4e922e81f61b73db0624db58a8c1e28cd5e09f5d",
+  "certificateSha256": "c942511ba40fd4a92a839f9a7108ebf7c27800a84586592edafaf69dc0732e33",
+  "date": "2026-12-24"
+}

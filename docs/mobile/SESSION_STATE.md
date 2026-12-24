@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | Папка | `.claude/worktrees/mobile-app` |
-| Клон | `feature/mobile-app` от `9753f883bcc6a8db07f25c33531c5dbf1b555a84`, качен в GitHub. PR няма |
+| Клон | `feature/mobile-app` от `9753f883bcc6a8db07f25c33531c5dbf1b555a84`, качен в GitHub |
 | Решение | Без магазини и без такси: `release/mobile/DIRECT_RELEASE_BG.md` |
-| Чака | Разрешение от собственика за публичното качване на подписания файл |
+| Чака | Сливане на PR и пускане на сайта от собственика |
 
 ## Фази
 
@@ -23,13 +23,13 @@
 | 08 Build и CI | Android в Docker, iPhone на GitHub |
 | 09 Тестове | `QA_MATRIX.csv` |
 | 10 Магазини | Спряно по решение на собственика. Материалите остават в `release/mobile` |
-| 11 Разпространение | Страницата `/bg/prilozhenie` е готова и скрита, докато няма публикуван файл |
+| 11 Разпространение | Файлът е публикуван. Страницата `/bg/prilozhenie` се показва след пускането на сайта |
 | 12 Предаване | `FINAL_BG.md` |
 
 ## Какво остава
 
 1. Файлът е подписан на 24.12.2026 г. и проверен с `scripts/mobile/test-signed.ps1`.
-2. След изрично „да“: качване в GitHub Releases и попълване на `apps/web/src/lib/mobile-release.json`.
+2. Файлът е публичен от 24.12.2026 г.: https://github.com/aiskrev/aicommercestudio/releases/tag/app-v0.1.0. `apps/web/src/lib/mobile-release.json` е попълнен.
 3. PR към `main` и пускане на сайта от собственика, заедно с раздел 18 от политиката.
 
 ## Да не се забравя
