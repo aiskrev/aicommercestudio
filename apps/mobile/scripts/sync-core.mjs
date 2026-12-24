@@ -182,6 +182,7 @@ files["public.json"] = `${JSON.stringify(
       privacy: localized(data.routes.privacy),
       terms: localized(data.routes.terms),
       founder: localized(data.routes.founder),
+      app: localized(data.routes.app),
     },
     services: Object.fromEntries(serviceKeys.map((key) => [key, Object.fromEntries(LOCALES.map((l) => [l, data.localizePath(l, data.routes.service(slug(l, key)))]))])),
     packages: data.PROJECT_PACKAGES.map((p) => pick(p, ["key", "service", "delivery"])),

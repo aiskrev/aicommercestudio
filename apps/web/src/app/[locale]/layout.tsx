@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.name}` },
   applicationName: site.name,
   formatDetection: { telephone: false, email: false, address: false },
+  appleWebApp: { capable: true, title: "A.I. Commerce", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

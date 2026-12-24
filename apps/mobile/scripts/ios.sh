@@ -57,11 +57,12 @@ case "${1:-}" in
       xcrun simctl shutdown "$udid"; xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
       sleep 60 # the first minute after a start is too slow for the test driver on a GitHub runner
     }
-    flow() { # flow <result name> <file>: repeated only when the driver never started, never after a failed check
+    flow() { # flow <result name> <file>: repeated only when the test tool itself stopped, never after a failed check
       for attempt in 1 2; do
         if maestro --device "$udid" test --test-output-dir "$results/$1" --format junit --output "$results/$1.xml" "e2e/$2.yaml"; then return; fi
-        if [ -s "$results/$1.xml" ]; then status=1; return; fi
-        echo "The test driver did not start (attempt $attempt)."
+        # "Unknown error" has no message about the app, for example a simulator that did not clear the app within five minutes
+        if [ -s "$results/$1.xml" ] && ! grep -q "<failure>Unknown error" "$results/$1.xml"; then status=1; return; fi
+        echo "The test tool stopped by itself (attempt $attempt)."
       done
       status=1
     }

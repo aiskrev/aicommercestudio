@@ -1,5 +1,5 @@
 import { screen } from "expo-router/testing-library";
-import { Alert } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
 
 import { serviceKeys } from "@/core/content";
 import { LIBRARY_KEYS } from "@/core/generated/agent-library";
@@ -65,4 +65,19 @@ test("a service can be added to a project", async () => {
   await press("service-add");
   await press("pick-project");
   expect(app.store.get(id)?.services).toEqual([serviceKeys[1]]);
+});
+
+test("on Android the Studio screen opens the download page for a new version; on an iPhone there is no such row", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  await start("/studio");
+  expect(open).not.toHaveBeenCalled();
+  await press("check-update");
+  expect(open.mock.calls).toEqual([["https://ai-commercestudio.com/bg/prilozhenie"]]);
+  await screen.unmount();
+  const os = jest.replaceProperty(Platform, "OS", "ios");
+  await start("/studio");
+  expect(screen.getByTestId("open-privacy")).toBeTruthy();
+  expect(screen.queryByTestId("check-update")).toBeNull();
+  os.restore();
+  open.mockRestore();
 });

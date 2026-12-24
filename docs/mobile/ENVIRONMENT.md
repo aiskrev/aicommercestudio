@@ -31,17 +31,19 @@ The emulator needs `-gpu host`; with software drawing the system interface stops
 | | development | preview | production |
 |---|---|---|---|
 | Name | AICS Dev | AICS Preview | A.I. Commerce Studio |
-| Identifier | `com.aicommercestudio.mobile.dev` | `com.aicommercestudio.mobile.preview` | `com.aicommercestudio.mobile` (proposal) |
+| Identifier | `com.aicommercestudio.mobile.dev` | `com.aicommercestudio.mobile.preview` | `com.aicommercestudio.mobile` |
 | API | local, port 8400 | public site | public site |
-| Requests | sent to the local API | text is copied, official form opens | in the app, after approval |
+| Requests | sent to the local API | text is copied, official form opens | sent in the app |
 | Unencrypted HTTP | allowed | blocked | blocked |
+| Signed with | public Android debug key | public Android debug key | nothing; the owner signs it with `sign-release.ps1` |
+| New version row (Android) | yes | yes | yes; must be off for Google Play |
 
 All values are public. No key or password belongs in the app. `BUILD_NUMBER` in `app.config.ts` goes up for every file that leaves the computer.
 
 ## Known vulnerabilities in packages
 
-`npm audit` on 2026-12-23: 40 findings (19 high, 21 moderate, 0 critical).
+`npm audit` on 2026-12-24: 28 findings (6 high, 22 moderate, 0 critical).
 
-- **Where they are:** `domutils`, `css-what`, `glob`, `minimatch`, `plist` and `parse5`. They come with Expo, React Native SVG, Jest and their build tools.
+- **Where they are:** `domutils`, `css-what`, `glob`, `minimatch` and `parse5`. They come with Expo, React Native SVG, Jest and their build tools.
 - **In the app itself:** a search for known strings of `domutils` and `css-what` in the Android bundle found none. The app does not parse CSS or HTML from outside.
 - **Why not fixed:** npm offers only a downgrade to Expo 52 or React Native SVG 10. Check again at the next Expo update.

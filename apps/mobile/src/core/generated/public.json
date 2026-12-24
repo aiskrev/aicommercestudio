@@ -29,6 +29,10 @@
   "founder": {
    "bg": "/bg/za-nas/osnovatel",
    "en": "/en/about/founder"
+  },
+  "app": {
+   "bg": "/bg/prilozhenie",
+   "en": "/en/app"
   }
  },
  "services": {

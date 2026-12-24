@@ -1,5 +1,6 @@
 import { advisor } from "@/content/bg/advisor";
 import { aiManaged } from "@/content/bg/ai-managed";
+import { appPage } from "@/content/bg/app-page";
 import { articles, insightsPage } from "@/content/bg/articles";
 import { domains } from "@/content/bg/domains";
 import { editorialCategories, publishableCaseStudies } from "@/content/bg/editorial";
@@ -62,6 +63,7 @@ import {
   servicesPage as enServicesPage,
   toolsPage as enToolsPage,
 } from "@/content/en/pages";
+import { appPage as enAppPage } from "@/content/en/app-page";
 import { keywordMap as enKeywordMap } from "@/content/en/seo";
 import { carePlans as enCarePlans, demoCentre as enDemoCentre } from "@/content/en/offer-pages";
 import { configurator as enConfigurator } from "@/content/en/configurator";
@@ -104,6 +106,7 @@ const bg = {
   industries,
   about,
   processPage,
+  appPage,
   aiSolutions,
   aiManaged,
   advisor,
@@ -158,6 +161,7 @@ const en: SiteContent = {
   industries: enIndustries,
   about: enAbout,
   processPage: enProcessPage,
+  appPage: enAppPage,
   aiSolutions: enAiSolutions,
   aiManaged: enAiManaged,
   advisor: enAdvisor,

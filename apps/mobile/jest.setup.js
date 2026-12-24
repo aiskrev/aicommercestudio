@@ -11,7 +11,7 @@ jest.mock("expo-file-system", () => {
 });
 jest.mock("expo-constants", () => {
   const actual = jest.requireActual("expo-constants");
-  const { name, siteUrl, apiUrl, nativeRequests, onlineCosts, contactDomain } = require("./config/variants.json").development;
-  const expoConfig = { ...actual.default.expoConfig, name, version: "0.1.0", extra: { variant: "development", build: 1, siteUrl, apiUrl, nativeRequests, onlineCosts, contactDomain } };
+  const { name, siteUrl, apiUrl, nativeRequests, onlineCosts, siteDownload, contactDomain } = require("./config/variants.json").development;
+  const expoConfig = { ...actual.default.expoConfig, name, version: "0.1.0", extra: { variant: "development", build: 1, siteUrl, apiUrl, nativeRequests, onlineCosts, siteDownload, contactDomain } };
   return { ...actual, __esModule: true, default: new Proxy(actual.default, { get: (target, key) => (key === "expoConfig" ? expoConfig : target[key]) }) };
 });

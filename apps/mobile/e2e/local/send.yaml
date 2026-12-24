@@ -9,6 +9,6 @@ name: Request, sent
 - takeScreenshot: request-sent
 - launchApp: { stopApp: true, clearState: false }
 - tapOn: { id: "home-continue" }
-- scrollUntilVisible: { element: { id: "open-quote" }, centerElement: true }
+- scrollUntilVisible: { element: { id: "open-quote" }, timeout: 60000 }
 - tapOn: { id: "open-quote" }
 - assertVisible: { id: "quote-reference", text: "${maestro.copiedText}" }

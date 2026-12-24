@@ -63,6 +63,7 @@ const config: ExpoConfig = {
     apiUrl,
     nativeRequests: variant.nativeRequests,
     onlineCosts: variant.onlineCosts,
+    siteDownload: variant.siteDownload,
     contactDomain: variant.contactDomain,
   },
 };

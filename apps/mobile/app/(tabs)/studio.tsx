@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { Platform } from "react-native";
 
 import { fill, publicData, service, serviceKeys } from "@/core/content";
 import { appConfig } from "@/data/config";
@@ -29,6 +30,7 @@ export default function Studio() {
         <LinkRow icon="settings" title={t.settings.title} onPress={() => router.push("/settings")} testID="open-settings" />
         <LinkRow icon="shield" title={s.privacy} onPress={() => router.push("/privacy")} testID="open-privacy" />
         <LinkRow icon="globe" title={s.website} external onPress={() => void openExternal(siteUrl("home", locale))} />
+        {appConfig.siteDownload && Platform.OS === "android" ? <LinkRow icon="refresh" title={s.update} external onPress={() => void openExternal(siteUrl("app", locale))} testID="check-update" /> : null}
       </Section>
       {appConfig.variant === "production" ? null : <Notice tone="warning">{`${s.testBuild}: ${appConfig.variant}`}</Notice>}
       <Txt v="small" tone="muted">{fill(s.version, { version: appConfig.version, build: appConfig.build })}</Txt>

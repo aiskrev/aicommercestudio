@@ -7,6 +7,7 @@
     "apiUrl": "http://10.0.2.2:8400",
     "nativeRequests": true,
     "onlineCosts": true,
+    "siteDownload": true,
     "contactDomain": "ai-commercestudio.com",
     "ownerConfirmed": { "contact": false, "nativeRequests": false, "identifiers": false, "privacy": false }
   },
@@ -18,6 +19,7 @@
     "apiUrl": "https://ai-commercestudio.com",
     "nativeRequests": false,
     "onlineCosts": true,
+    "siteDownload": true,
     "contactDomain": "ai-commercestudio.com",
     "ownerConfirmed": { "contact": false, "nativeRequests": false, "identifiers": false, "privacy": false }
   },
@@ -29,6 +31,7 @@
     "apiUrl": "https://ai-commercestudio.com",
     "nativeRequests": true,
     "onlineCosts": true,
+    "siteDownload": true,
     "contactDomain": "ai-commercestudio.com",
     "ownerConfirmed": { "contact": true, "nativeRequests": true, "identifiers": true, "privacy": true }
   }

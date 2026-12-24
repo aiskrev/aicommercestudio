@@ -76,7 +76,7 @@ export const en: UiText = {
     rules: "Results are calculated by fixed rules. No AI model writes them.",
   },
   studio: {
-    title: "Studio", services: "Services", packages: "Project packages", process: "How we work", about: "About the studio", contact: "Contact", app: "The app", privacy: "Privacy in the app", website: "Open the website", version: "Version {version} ({build})",
+    title: "Studio", services: "Services", packages: "Project packages", process: "How we work", about: "About the studio", contact: "Contact", app: "The app", privacy: "Privacy in the app", website: "Open the website", update: "Check for a new version", version: "Version {version} ({build})",
     catalogue: "The catalogue is part of the app, version {version}. Prices are given in a written quote.", addToProject: "Add to a project", prepareQuote: "Prepare a request", added: "The service is added.", includes: "What it includes", signals: "When it fits", deliverables: "What you get", inputs: "What we need from you", limits: "What it does not include", faq: "Questions", call: "Call us", email: "Write to us", form: "Official form on the website", testBuild: "Test version",
   },
   export: {

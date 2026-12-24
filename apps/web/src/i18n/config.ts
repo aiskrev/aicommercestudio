@@ -67,6 +67,7 @@ const EN_SEGMENTS: Record<string, string> = {
   zayavka: "quote-request",
   oferta: "quotation",
   "demo-tsentar": "demo-centre",
+  prilozhenie: "app",
 };
 /** Second-level segments (e.g. `/statii/tema/<topic>`). */
 const EN_SUBSEGMENTS: Record<string, Record<string, string>> = {

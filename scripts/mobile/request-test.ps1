@@ -13,7 +13,8 @@ $out = Join-Path $App "evidence\requests"; New-Item -ItemType Directory -Force $
 $api = "$ApiProject-api-1"; $script:failed = 0
 function Flow([string]$Name, [string]$Mark) {
     & "$AndroidHome\maestro\bin\maestro.bat" --device $Device test -e "MARK=$Mark" --test-output-dir "$out\$Name-$Mark" "$App\e2e\local\$Name.yaml" *> "$out\$Name-$Mark.txt"
-    Result "flow $Name ($Mark)" ($LASTEXITCODE -eq 0)
+    $ok = $LASTEXITCODE -eq 0; Result "flow $Name ($Mark)" $ok
+    if (-not $ok) { throw "The next steps need this one. See $out\$Name-$Mark.txt" }
 }
 function Rows([string]$Mark) { # reference, type, service, locale, name, company, e-mail, status of the consent
     @(docker exec "$ApiProject-db-1" sh -c "psql -U `$POSTGRES_USER -d `$POSTGRES_DB -At -c `"select upper(left(replace(id::text,'-',''),8)), inquiry_type, service, locale, name, company, email from leads where message like '%$Mark%'`"" | Where-Object { $_ })
@@ -27,16 +28,17 @@ Flow "fill" $one
 Flow "back" $one
 Result "nothing is recorded before Send" ((Rows $one).Count -eq 0)
 Flow "send" $one
-$rows = Rows $one; $rows | ForEach-Object { Write-Host "      row: $_" }
+$rows = @(Rows $one); $rows | ForEach-Object { Write-Host "      row: $_" }
 Result "two quick taps make exactly one row" ($rows.Count -eq 1)
-$shown = (Select-String -Path "$out\send-$one.txt", "$out\send-$one\*\maestro.log", "$out\send-$one\*\*\maestro.log" -Pattern "REFERENCE ([0-9A-F]{6,})" -ErrorAction SilentlyContinue | Select-Object -First 1).Matches.Groups[1].Value
+$log = Get-ChildItem "$out\send-$one" -Recurse -Filter maestro.log | Select-Object -First 1
+$shown = if ($log -and (Get-Content $log -Raw) -match "JsConsole: REFERENCE ([0-9A-F]{6,})") { $Matches[1] }
 Result "the number on the screen ($shown) is the number of the row" ($rows.Count -eq 1 -and $shown -and $rows[0].StartsWith($shown))
 
 Flow "fill" $two
 docker pause $api | Out-Null
 try { Flow "unknown" $two } finally { docker unpause $api | Out-Null }
 Start-Sleep 10
-$rows = Rows $two; Result "no answer: at most one row, no repeat ($($rows.Count))" ($rows.Count -le 1)
+$rows = @(Rows $two); Result "no answer: at most one row, no repeat ($($rows.Count))" ($rows.Count -le 1)
 $log = docker logs $api 2>&1 | Out-String
 Result "no contact details or text in the server log" (-not ($log -match "mobile-test@example.com|$one|$two|Test Person"))
 if ($failed) { throw "$failed check(s) failed. See $out." }

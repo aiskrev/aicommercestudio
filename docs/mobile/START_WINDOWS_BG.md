@@ -88,13 +88,35 @@ Play Protect може да предупреди, че приложението �
 
 Metro и API слушат само на този компютър. Телефонът ги достига през кабела.
 
-## 6. Проверки на сайта и API
+## 6. Публичен файл за сайта
+
+Създава два файла: неподписан за телефони и отделен, само за емулатора.
+
+```powershell
+.\scripts\mobile\build-apk.ps1 -Variant production -Kind apk
+```
+
+Подписва го само собственикът. Паролата се пише в прозореца и не се записва никъде. `-NewKey` се добавя само първия път.
+
+```powershell
+.\scripts\mobile\sign-release.ps1 -File apps\mobile\artifacts\aics-production-0.1.0-1-unsigned.apk -NewKey
+```
+
+Следващите стъпки са в `release/mobile/DIRECT_RELEASE_BG.md`.
+
+## 7. Проверки на сайта и API
 
 ```powershell
 .\scripts\mobile\regression.ps1
 ```
 
-## 7. Спиране
+Изпращане на запитвания от приложението до тестовия API. Нужен е APK `-Variant development`. Истинският сайт не участва.
+
+```powershell
+.\scripts\mobile\request-test.ps1
+```
+
+## 8. Спиране
 
 Спира само контейнерите и емулатора на мобилния проект. Данните остават.
 

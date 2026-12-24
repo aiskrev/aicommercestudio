@@ -1,6 +1,6 @@
 # Notes for the reviewers (App Store and Google Play), DRAFT
 
-No account, login or demo credentials are needed. The app starts in the phone's language (Bulgarian or English). To change it: Studio > Settings > Language.
+No account, login or demo credentials are needed. The app starts in the phone's language (Bulgarian or English). To change it: the settings icon at the top of Home > Language.
 
 Suggested route, about 4 minutes, also in airplane mode:
 
