@@ -7,7 +7,7 @@
 | Папка | `.claude/worktrees/mobile-app` |
 | Клон | `feature/mobile-app` от `9753f883bcc6a8db07f25c33531c5dbf1b555a84`, качен в GitHub. PR няма |
 | Решение | Без магазини и без такси: `release/mobile/DIRECT_RELEASE_BG.md` |
-| Чака | Подпис на Android файла от собственика |
+| Чака | Разрешение от собственика за публичното качване на подписания файл |
 
 ## Фази
 
@@ -28,8 +28,8 @@
 
 ## Какво остава
 
-1. Собственикът подписва файла (`release/mobile/DIRECT_RELEASE_BG.md`, стъпка 1).
-2. Проверка на подписания файл с `scripts/mobile/test-signed.ps1`, качване в GitHub Releases и попълване на `apps/web/src/lib/mobile-release.json`.
+1. Файлът е подписан на 24.12.2026 г. и проверен с `scripts/mobile/test-signed.ps1`.
+2. След изрично „да“: качване в GitHub Releases и попълване на `apps/web/src/lib/mobile-release.json`.
 3. PR към `main` и пускане на сайта от собственика, заедно с раздел 18 от политиката.
 
 ## Да не се забравя

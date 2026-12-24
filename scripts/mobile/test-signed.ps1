@@ -32,6 +32,8 @@ Result "the same contents as $(Split-Path $unsigned -Leaf)" ($unsigned -ne $File
 if ($failed) { throw "Do not publish this file." }
 
 # The app
+$until = (Get-Date).AddMinutes(5) # a busy computer: the system of the emulator may still be starting
+while (-not ("$(& $adb -s $Device shell pm path android 2>&1)" -match "package:")) { if ((Get-Date) -gt $until) { throw "The emulator does not answer. Start it again with emulator.ps1." }; Start-Sleep 5 }
 & $adb -s $Device uninstall $id | Out-Null # a file with another signature is not installed over it
 & $adb -s $Device install $File | Select-Object -Last 1
 if ($LASTEXITCODE -ne 0) { throw "The installation failed." }
@@ -50,9 +52,15 @@ Get-ChildItem "$out\e2e" -Recurse -Filter *.yaml | ForEach-Object { Set-Content 
 & $adb -s $Device logcat -b crash -c
 try {
     foreach ($flow in $Flows) {
-        & $adb -s $Device shell cmd connectivity airplane-mode enable
-        & "$AndroidHome\maestro\bin\maestro.bat" --device $Device test --test-output-dir "$out\$flow" "$out\e2e\$flow.yaml" *> "$out\$flow.txt"
-        Result "flow $flow" ($LASTEXITCODE -eq 0)
+        foreach ($attempt in 1..3) {
+            & $adb -s $Device shell cmd connectivity airplane-mode enable
+            & "$AndroidHome\maestro\bin\maestro.bat" --device $Device test --test-output-dir "$out\$flow-$attempt" "$out\e2e\$flow.yaml" *> "$out\$flow-$attempt.txt"
+            $ok = $LASTEXITCODE -eq 0
+            # Repeated only when the tool lost the emulator before a check could fail, never after a failed check
+            if ($ok -or (Select-String -Quiet -CaseSensitive "FAILED" "$out\$flow-$attempt.txt")) { break }
+            Write-Host "      the test tool stopped by itself (attempt $attempt)"
+        }
+        Result "flow $flow" $ok
     }
 } finally { & $adb -s $Device shell cmd connectivity airplane-mode disable }
 Result "no crash of the app" (-not (& $adb -s $Device logcat -d -b crash | Select-String $id -SimpleMatch))
