@@ -46,7 +46,7 @@ Play Protect може да предупреди, че приложението �
 
 ## 4. Емулатор
 
-Изтегля около 3 GB в `D:\Android`. Не променя PATH.
+Изтегля инструментите в `D:\Android` (около 6 GB на диска). Не променя PATH.
 
 ```powershell
 .\scripts\mobile\setup-android.ps1 -AcceptAndroidLicense
@@ -106,4 +106,6 @@ Metro и API слушат само на този компютър. Телефо�
 
 ## iPhone от Windows
 
-Windows не може да компилира iPhone приложение. `check.ps1` проверява само JavaScript частта за iOS. За истински тест е нужен Mac с Xcode 26 или облачният build на Expo (`eas.json` е подготвен). Двата пътя изискват Apple акаунт и ваше изрично одобрение.
+Windows не може да компилира iPhone приложение. Затова GitHub го прави на свой Mac, когато в клона `feature/mobile-app` се качи промяна в `apps/mobile` (`.github/workflows/mobile-ios.yml`). За публично хранилище това е безплатно и не иска Apple акаунт. Приложението се пуска на симулатор и екраните му се записват като снимки.
+
+За инсталиране на истински iPhone е нужно членство в Apple Developer Program и TestFlight.

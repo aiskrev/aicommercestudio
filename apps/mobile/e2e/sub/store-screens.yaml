@@ -3,6 +3,7 @@ appId: com.aicommercestudio.mobile.preview
 ---
 - clearState
 - launchApp
+- assertVisible: "${TITLE}" # the phone really is in this language
 - waitForAnimationToEnd
 - takeScreenshot: store-1-home
 - tapOn: { id: "home-new" }
@@ -15,6 +16,7 @@ appId: com.aicommercestudio.mobile.preview
 - runFlow: { file: "fill-roi.yaml" }
 - tapOn: { id: "roi-see" }
 - tapOn: { id: "roi-save" }
+- extendedWaitUntil: { visible: "short message is gone", timeout: 6000, optional: true } # Maestro has no plain wait
 - waitForAnimationToEnd
 - takeScreenshot: store-2-roi
 - tapOn: { id: "scenario-optimistic" }

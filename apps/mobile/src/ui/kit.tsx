@@ -273,13 +273,15 @@ export function Toast() {
   const { toast, colors, reduceMotion } = useApp();
   const insets = useSafeAreaInsets();
   const [opacity] = useState(() => new Animated.Value(0));
+  const [shown, setShown] = useState("");
+  if (toast && toast !== shown) setShown(toast); // the text stays while the box fades out
   useEffect(() => {
     if (reduceMotion) opacity.setValue(toast ? 1 : 0);
     else Animated.timing(opacity, { toValue: toast ? 1 : 0, duration: MOTION, useNativeDriver: true }).start();
   }, [toast, reduceMotion, opacity]);
   return (
     <Animated.View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[styles.toast, { bottom: insets.bottom + 88, opacity, backgroundColor: colors.text }]}>
-      <Text style={[TYPE.label, { color: colors.page, textAlign: "center" }]}>{toast ?? ""}</Text>
+      <Text style={[TYPE.label, { color: colors.page, textAlign: "center" }]}>{shown}</Text>
     </Animated.View>
   );
 }

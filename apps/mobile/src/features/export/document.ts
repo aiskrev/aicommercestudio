@@ -181,7 +181,8 @@ export function toHtml(sections: Section[], meta: DocumentMeta): string {
 <title>${escapeHtml(meta.project.name)}</title><style>
 @page { size: A4; margin: 18mm 16mm; }
 * { box-sizing: border-box; }
-body { font-family: Roboto, "Noto Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #0e1012; margin: 0; overflow-wrap: anywhere; }
+/* Not the iPhone system font: its Bulgarian letter forms cannot be copied or searched in a PDF. */
+body { font-family: Roboto, "Noto Sans", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #0e1012; margin: 0; overflow-wrap: anywhere; }
 header { border-bottom: 2pt solid #1d4ed8; padding-bottom: 8pt; margin-bottom: 14pt; }
 header small { color: #1d4ed8; font-weight: 600; }
 h1 { font-size: 20pt; line-height: 1.2; margin: 4pt 0; }

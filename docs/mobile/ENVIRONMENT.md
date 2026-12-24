@@ -1,6 +1,6 @@
 # Mobile app: environment
 
-Checked on 2026-12-23. Exact package versions: `apps/mobile/package-lock.json`.
+Checked on 2026-12-24. Exact package versions: `apps/mobile/package-lock.json`.
 
 | Component | Version | Note |
 |---|---|---|
@@ -13,12 +13,18 @@ Checked on 2026-12-23. Exact package versions: `apps/mobile/package-lock.json`.
 | Android | minSdk 24, targetSdk 36, compileSdk 37 | Google Play requires target 36 since 2026-08-31 |
 | Build tools / NDK | 37.0.0 / 27.1.12297006 | 16 KB pages are checked on the built APK |
 | Gradle / JDK | 9.4.1 / 17 | |
-| iOS | 16.4 or later | From Expo; not built |
-| Xcode | 26 or later is required by Apple | Not available on Windows |
+| iOS | 16.4 or later, iPhone only | Built on GitHub, `.github/workflows/mobile-ios.yml` |
+| Xcode | 26.6 on the GitHub `macos-26` runner | Apple requires 26 or later; not available on Windows |
 
 ## On this computer
 
-Windows 11, Docker Desktop, PowerShell 7. No Node, Java, Android SDK or Python on Windows. All JavaScript work runs in a container. The Android SDK is not installed yet.
+Windows 11, Docker Desktop, PowerShell 7. No Node or Python on Windows. All JavaScript work runs in a container. The Android SDK, emulator, JDK 17 and Maestro 2.14.0 are in `D:\Android` (about 6 GB). Only packages under the Android SDK License from the stable channel are used: platform-tools 37.0.3, emulator 37.3.10, system image Android 16 `google_apis` x86_64. Nothing is added to PATH.
+
+The emulator needs `-gpu host`; with software drawing the system interface stops responding.
+
+## Pinned packages
+
+`react-native-worklets` 0.13.3, `react-native-reanimated` 4.7.1 and `react-native-gesture-handler` 3.3 are direct dependencies on purpose. Without them npm takes newer versions that do not compile with React Native 0.88. Change them only with `npx expo install --check`.
 
 ## Variants
 

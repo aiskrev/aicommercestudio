@@ -99,3 +99,20 @@ test("delete asks first and removes the project", async () => {
   expect(alert).toHaveBeenCalled();
   expect(app.store.list()).toHaveLength(0);
 });
+
+test("ROI with a missing value: the result button lists what is missing at the top of the form", async () => {
+  await createProject();
+  await press("open-roi");
+  for (const [field, value] of Object.entries(VALUES)) if (field !== "hourlyCost") await type(`roi-${field}`, value);
+  await press("roi-horizon-12");
+  await press("roi-realization-50");
+  expect(screen.queryByTestId("roi-missing")).toBeNull();
+  await press("roi-see");
+  expect(screen.queryByTestId("roi-headline")).toBeNull();
+  expect(screen.getByTestId("roi-missing")).toHaveTextContent(/отбелязаните полета/);
+  expect(screen.getByTestId("roi-missing").children).toHaveLength(2);
+  await type("roi-hourlyCost", "18");
+  expect(screen.queryByTestId("roi-missing")).toBeNull();
+  await press("roi-see");
+  expect(screen.getByTestId("roi-headline")).toHaveTextContent(/85/);
+});

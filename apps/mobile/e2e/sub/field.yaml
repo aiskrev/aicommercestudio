@@ -3,4 +3,5 @@ appId: com.aicommercestudio.mobile.preview
 - scrollUntilVisible: { element: { id: "roi-${FIELD}" }, centerElement: true }
 - tapOn: { id: "roi-${FIELD}" }
 - inputText: "${VALUE}"
+- assertVisible: { id: "roi-${FIELD}", text: ".*${VALUE}.*" } # every digit arrived
 - runFlow: { file: "hide.yaml" }

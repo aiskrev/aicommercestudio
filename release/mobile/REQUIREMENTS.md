@@ -19,7 +19,7 @@
 
 | Изискване | Източник | За нас | Състояние |
 |---|---|---|---|
-| Xcode 26 или по-нов и iOS 26 SDK от 28.04.2026 г. | [Upcoming requirements](https://developer.apple.com/news/upcoming-requirements/) | Нужен е Mac или облачен build | Блокирано |
+| Xcode 26 или по-нов и iOS 26 SDK от 28.04.2026 г. | [Upcoming requirements](https://developer.apple.com/news/upcoming-requirements/) | Тестовият build на GitHub е с Xcode 26.6 | Изпълнено за тестовата версия |
 | Минимум iOS 13 от 9.09.2026 г. | [Upcoming requirements](https://developer.apple.com/news/upcoming-requirements/) | Минимум iOS 16.4 | Покрито в настройката |
 | 4.2: приложението да е повече от преопакован сайт | [Review guidelines](https://developer.apple.com/app-store/review/guidelines/) | Няма WebView, работи без интернет | Обяснено в бележките |
 | 5.1.1: политика за поверителност и изтриване на акаунт, ако има акаунти | [Review guidelines](https://developer.apple.com/app-store/review/guidelines/) | Няма акаунти | Мобилният текст трябва да се одобри и публикува |
@@ -28,7 +28,7 @@
 | App Privacy | [Privacy details](https://developer.apple.com/app-store/app-privacy-details/) | Запитването събира лични данни | Проект в `apple/privacy.md` |
 | Експортен контрол за шифроване | [Export compliance](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance) | Използва се SQLCipher (AES-256) извън системата | Отговаря собственикът |
 | Езици на страницата в магазина | [Localizations](https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations) | Няма български | Текстът е на английски; приложението е и на български |
-| TestFlight | [TestFlight](https://developer.apple.com/testflight/) | След първия подписан build | Блокирано |
+| TestFlight | [TestFlight](https://developer.apple.com/testflight/) | След първия подписан build | Чака Apple Developer Program |
 
 ## Expo
 

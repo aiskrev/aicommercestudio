@@ -13,12 +13,14 @@ name: Contacts
 - launchApp: { stopApp: true, clearState: false }
 - tapOn: { id: "tab-studio" }
 - scrollUntilVisible: { element: { id: "contact-form" }, centerElement: true }
+- waitForAnimationToEnd
 - tapOn: { id: "contact-form" }
 - waitForAnimationToEnd
 - assertNotVisible: { id: "contact-form" }
 - launchApp: { stopApp: true, clearState: false }
 - tapOn: { id: "tab-studio" }
 - scrollUntilVisible: { element: { id: "contact-email" }, centerElement: true }
+- waitForAnimationToEnd
 - tapOn: { id: "contact-email" }
 - waitForAnimationToEnd
 - takeScreenshot: 13-email

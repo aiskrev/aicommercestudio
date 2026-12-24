@@ -1,6 +1,6 @@
 import { Stack, useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
-import type { ScrollViewInstance } from "react-native";
+import { type ScrollViewInstance, View } from "react-native";
 
 import { fill } from "@/core/content";
 import { HORIZONS, REALIZATION_OPTIONS, ROI_BOUNDS, type RoiField, calculateScenarios } from "@/core/generated/roi";
@@ -8,7 +8,8 @@ import { RoiResultView } from "@/features/roi/ResultView";
 import { ROI_MODEL_VERSION, calculate, editField, sameInputs, savedRoi, toRoiForm } from "@/features/roi/model";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useApp } from "@/ui/app-context";
-import { Button, Choice, Field, Notice, Screen, Section, Segments, Txt } from "@/ui/kit";
+import { Bullets, Button, Choice, Field, Notice, Screen, Section, Segments, Txt } from "@/ui/kit";
+import { space } from "@/ui/theme";
 import { useDraft } from "@/ui/use-draft";
 import { withProject } from "@/ui/with-project";
 
@@ -17,7 +18,7 @@ const GROUPS: { key: "process" | "automation" | "costs"; fields: RoiField[] }[] 
   { key: "automation", fields: ["coverage", "timeReduction", "reviewMinutes", "exceptionRate"] },
   { key: "costs", fields: ["implementationCost", "runCost", "maintenanceCost"] },
 ];
-type View = "form" | "result" | "saved";
+type Tab = "form" | "result" | "saved";
 
 export default withProject(function Roi({ project, records }) {
   const { store, t, c, locale, say } = useApp();
@@ -26,7 +27,7 @@ export default withProject(function Roi({ project, records }) {
   const saved = savedRoi(records.roi);
   const { value: form, update, settle } = useDraft(() => toRoiForm(records.roi?.draft), (draft) => store.saveDraft(project.id, "roi", draft));
   const { inputs, errors, results } = useMemo(() => calculate(form), [form]);
-  const [view, setView] = useState<View>(inputs ? "result" : "form");
+  const [view, setView] = useState<Tab>(inputs ? "result" : "form");
   const [touched, setTouched] = useState<Partial<Record<RoiField, boolean>>>({});
   const [showAll, setShowAll] = useState(false);
 
@@ -36,10 +37,13 @@ export default withProject(function Roi({ project, records }) {
     const { min, max } = ROI_BOUNDS[field];
     return kind && (showAll || touched[field]) ? fill(c.roi.errors[kind], { min: formatNumber(min, locale), max: formatNumber(max, locale) }) : undefined;
   };
-  const show = (next: View) => {
+  const missing = (Object.keys(errors) as RoiField[]).filter((field) => errors[field]);
+  const show = (next: Tab) => {
     if (next === "result" && !inputs) {
       setShowAll(true);
+      setView("form");
       say(t.roi.fixFields);
+      scroll.current?.scrollTo({ y: 0, animated: false }); // the list of missing values is at the top
       return;
     }
     setView(next);
@@ -80,6 +84,12 @@ export default withProject(function Roi({ project, records }) {
 
       {view === "form" ? (
         <>
+          {showAll && !inputs ? (
+            <View testID="roi-missing" style={{ gap: space.s }}>
+              <Notice tone="warning">{t.roi.fixFields}</Notice>
+              <Bullets items={missing.map((field) => c.roi.fields[field].label)} />
+            </View>
+          ) : null}
           <Txt tone="muted">{c.roi.lead}</Txt>
           <Field label={c.roi.description.label} hint={t.common.optional} placeholder={c.roi.description.placeholder} note={origin("description")} value={form.description} maxLength={120} testID="roi-description" onChangeText={(text) => update((f) => ({ ...f, description: text, origin: { ...f.origin, description: undefined } }))} />
           {GROUPS.map((group) => (

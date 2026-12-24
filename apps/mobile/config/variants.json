@@ -30,6 +30,6 @@
     "nativeRequests": true,
     "onlineCosts": true,
     "contactDomain": "ai-commercestudio.com",
-    "ownerConfirmed": { "contact": false, "nativeRequests": false, "identifiers": false, "privacy": false }
+    "ownerConfirmed": { "contact": true, "nativeRequests": true, "identifiers": true, "privacy": false }
   }
 }

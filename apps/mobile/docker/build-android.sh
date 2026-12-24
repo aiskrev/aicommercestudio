@@ -14,6 +14,11 @@ export APP_VARIANT=$variant CI=1 NODE_ENV=production
 [ "$mode" = debug ] && export NODE_ENV=development
 npx expo prebuild --platform android --no-install --clean
 cd android
+# The template signs release builds with the public debug key. A store bundle leaves here unsigned: scripts/mobile/sign-aab.ps1
+if [ "$kind" = aab ]; then
+  sed -i "/^ *release {/,/^ *}/{/signingConfig signingConfigs.debug/d}" app/build.gradle
+  if sed -n "/buildTypes {/,/^    }/p" app/build.gradle | sed -n "/release {/,/}/p" | grep -q signingConfigs; then echo "The bundle would be signed with a test key"; exit 1; fi
+fi
 abis=arm64-v8a,armeabi-v7a,x86_64
 case "$kind-$mode" in
   apk-release) task=:app:assembleRelease; out=app/build/outputs/apk/release/app-release.apk ;;

@@ -17,7 +17,7 @@ export function clearExports(): void {
 
 export async function createPdf(html: string, name: string): Promise<string> {
   clearExports();
-  const printed = await Print.printToFileAsync({ html, width: 595, height: 842 });
+  const printed = await Print.printToFileAsync({ html, width: 595, height: 842, margins: { top: 51, bottom: 51, left: 45, right: 45 } }); // iPhone ignores the @page margins
   const directory = folder();
   directory.create({ intermediates: true, idempotent: true });
   const file = new File(directory, name);
