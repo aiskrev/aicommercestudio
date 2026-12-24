@@ -13,7 +13,7 @@ export const appPage: typeof bgAppPage = {
     title: "For Android",
     lead: "The app is downloaded directly from here, not from Google Play. The main tools also work offline, and projects are kept encrypted on the phone.",
     download: "Download for Android",
-    facts: { version: "Version", size: "Size", needs: "Requires", needsValue: "Android 7.0 or later", date: "Published" },
+    facts: { version: "Version", size: "Size", needs: "Requires", needsValue: "Phone or tablet with Android 7.0 or later", date: "Published" },
     stepsTitle: "How to install it",
     steps: [
       "Tap the download button on your phone and open the downloaded file.",

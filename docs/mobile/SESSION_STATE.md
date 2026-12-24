@@ -29,7 +29,7 @@
 ## Какво остава
 
 1. Собственикът подписва файла (`release/mobile/DIRECT_RELEASE_BG.md`, стъпка 1).
-2. Проверка на подписания файл, качване в GitHub Releases и попълване на `apps/web/src/lib/mobile-release.json`.
+2. Проверка на подписания файл с `scripts/mobile/test-signed.ps1`, качване в GitHub Releases и попълване на `apps/web/src/lib/mobile-release.json`.
 3. PR към `main` и пускане на сайта от собственика, заедно с раздел 18 от политиката.
 
 ## Да не се забравя
@@ -37,6 +37,7 @@
 - `dist/`, `artifacts/`, `evidence/` и `release-evidence/` са извън Git.
 - При промяна на сайта: `npm run sync` в `apps/mobile`, после тестовете.
 - Maestro не може да пише кирилица на Android, затова името в теста е на латиница.
+- Публичният файл е само за ARM процесори. На емулатора се пуска единствено чрез `test-signed.ps1`.
 - Публичната версия изпраща до истинския сайт. За тест на изпращането се ползва само `-Variant development` и `request-test.ps1`.
 - Качване в клона на промяна в `apps/mobile` спира текущата проверка на iPhone и започва нова.
 - Запитванията от приложението се записват в CRM като `website_contact_form`. Отделна отметка изисква промяна в API.

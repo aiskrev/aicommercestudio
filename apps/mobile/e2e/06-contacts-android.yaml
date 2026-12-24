@@ -26,7 +26,7 @@ name: Contacts
 - takeScreenshot: 13-email
 - launchApp: { stopApp: true, clearState: false }
 - tapOn: { id: "tab-studio" }
-- scrollUntilVisible: { element: { id: "check-update" } }
+- scrollUntilVisible: { element: { id: "check-update" }, speed: 70, timeout: 120000 } # at the end of a long page
 - waitForAnimationToEnd
 - tapOn: { id: "check-update" }
 - waitForAnimationToEnd
