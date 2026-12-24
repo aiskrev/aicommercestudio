@@ -13,6 +13,7 @@ import { AI_SERVICE_NAV, FOUNDATION_SERVICE_NAV } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { SELECTOR_ANCHOR } from "@/lib/site-nav";
 import { company } from "@/lib/company";
+import { mobileRelease } from "@/lib/mobile-release";
 import { site } from "@/lib/site";
 
 /**
@@ -27,7 +28,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       const service = serviceByKey(locale, key);
       return { href: href(routes.service(service.slug)), label: service.shortTitle };
     });
-  const { workshops, reference, demoCentre, carePlans, projectPackages, pricingPage, v5 } = getContent(locale);
+  const { workshops, reference, demoCentre, carePlans, projectPackages, pricingPage, v5, appPage } = getContent(locale);
   const websites = [{ href: href(routes.websites), label: v5.nav.websites }, ...serviceLinks(["business_websites", "portals_web_apps", "security_performance"])];
   const stores = [
     { href: href(routes.ecommerce), label: v5.nav.ecommerce },
@@ -48,6 +49,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
     { href: href(routes.workshops), label: workshops.page.title },
     { href: href(routes.scenarios), label: reference.scenarios.title },
     { href: href(routes.patterns), label: reference.patterns.title },
+    ...(mobileRelease ? [{ href: href(routes.app), label: appPage.navLabel }] : []),
     { href: href(routes.insights), label: dict.nav.insights },
     { href: href(routes.contact), label: dict.nav.contact },
   ];

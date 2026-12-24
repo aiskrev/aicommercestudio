@@ -7,6 +7,7 @@ import { PATTERN_KEYS, PATTERN_SLUGS, SCENARIO_KEYS, SCENARIO_SLUGS } from "@/li
 import { demoTexts } from "@/i18n/demos";
 import { DEMO_KEYS, DEMO_SLUGS } from "@/lib/demo-slugs";
 import { routes } from "@/lib/routes";
+import { mobileRelease } from "@/lib/mobile-release";
 import type { SearchEntry, SearchType } from "@/lib/search";
 import { isToolAvailable, TOOLS } from "@/lib/tools";
 import { WORKSHOP_KEYS, WORKSHOP_SLUGS } from "@/lib/workshops";
@@ -48,6 +49,7 @@ export async function buildSearchIndex(locale: Locale): Promise<SearchEntry[]> {
   for (const key of DEMO_KEYS) page(routes.demoScenario(DEMO_SLUGS[key].bg), demoTexts[locale].scenarios[key].title, demoTexts[locale].scenarios[key].lead);
   page(routes.industries, content.industries.title, content.industries.lead, content.industries.segments.map((s) => s.title));
   page(routes.process, content.processPage.title, content.processPage.lead, content.processPage.steps.map((s) => s.title));
+  if (mobileRelease) page(routes.app, content.appPage.title, content.appPage.lead, [content.appPage.navLabel, "Android iPhone APK"]);
   page(routes.about, content.about.title, content.about.lead);
   page(routes.founder, content.founder.profile.heading, content.founder.profile.subheading);
   page(routes.insights, content.insightsPage.title, content.insightsPage.lead);

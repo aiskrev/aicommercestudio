@@ -1,0 +1,14 @@
+# Two quick taps on "Send" must create one request.
+appId: com.aicommercestudio.mobile.dev
+name: Request, sent
+---
+- doubleTapOn: { id: "wizard-next", delay: 60 }
+- extendedWaitUntil: { visible: { id: "quote-reference" }, timeout: 30000 }
+- copyTextFrom: { id: "quote-reference" }
+- evalScript: ${console.log('REFERENCE ' + maestro.copiedText)}
+- takeScreenshot: request-sent
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "home-continue" }
+- scrollUntilVisible: { element: { id: "open-quote" }, timeout: 60000 }
+- tapOn: { id: "open-quote" }
+- assertVisible: { id: "quote-reference", text: "${maestro.copiedText}" }

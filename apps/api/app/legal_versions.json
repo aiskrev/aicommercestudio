@@ -2,18 +2,18 @@
   "_note": "Version ids of the legal texts and consent wordings (docs/LEGAL_CONTENT_RELEASE.md). status: draft (a working text; its hashes follow it under the same id) | approved (a lawyer signed this exact BG and EN text off; approved_content_sha256 freezes it, any change needs a new id) | published (approved and live). review: pending_lawyer_review | reviewed. A draft is never described as approved, and the API refuses to use a draft for a live contractual acceptance. content_sha256 covers both languages; content_sha256_bg and content_sha256_en are per language. Refresh the hashes of DRAFTS with UPDATE_LEGAL_VERSIONS=1 and copy this file to apps/api/app/legal_versions.json.",
   "documents": {
     "privacy": {
-      "version": "2026-11-10",
+      "version": "2026-12-24",
       "kind": "notice",
       "review": "pending_lawyer_review",
       "previous_reviewed_version": "2026-11-04",
-      "content_sha256": "2bd90fb6a96f5b416b1692c73ab892d32d9b1407e6ea48728ccec1199773800e",
+      "content_sha256": "557850d63ed13951803e1c6f18a6023f3c95bc5115349279251c10986c18afa3",
       "status": "draft",
       "languages": [
         "bg",
         "en"
       ],
-      "content_sha256_bg": "14b1bd81af544085f11ab753e770ec63176990ab4266e9ace952a33f4b392492",
-      "content_sha256_en": "a40e3d4c59eb896b8cc34243e70fac39023377546ac4cdda72b94b2cd065cb11",
+      "content_sha256_bg": "c44a1bcbf788f4ff79bf06a1f28c92019e2421abe84d238a4cd50e51ac69ac9e",
+      "content_sha256_en": "424b8302a2b8d66d7d7e03e52d1a816ad6324d6a4119b9189bf821daf7db3006",
       "approved_content_sha256": null
     },
     "cookies": {

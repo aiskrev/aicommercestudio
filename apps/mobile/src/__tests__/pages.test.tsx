@@ -1,0 +1,83 @@
+import { screen } from "expo-router/testing-library";
+import { Alert, Linking, Platform } from "react-native";
+
+import { serviceKeys } from "@/core/content";
+import { LIBRARY_KEYS } from "@/core/generated/agent-library";
+import { app, fresh, press, restart, start, type } from "@/test-app";
+
+jest.mock("@/data/open", () => ({ openStore: () => jest.requireActual("@/test-app").app.store, deleteLocalDatabase: jest.fn() }));
+beforeEach(fresh);
+
+type Node = { props?: Record<string, unknown>; children?: unknown[] | null } | string | null;
+/** Every text and label on the screen. */
+function visible(node: unknown): string[] {
+  if (typeof node === "string") return [node];
+  if (Array.isArray(node)) return node.flatMap(visible);
+  const { props, children } = (node ?? {}) as Exclude<Node, string | null>;
+  return [...["accessibilityLabel", "title", "placeholder"].map((k) => props?.[k]).filter((v): v is string => typeof v === "string"), ...visible(children ?? [])];
+}
+
+const PAGES = ["/", "/tools", "/projects", "/studio", "/project/new", "/compare", "/tool/roi", "/agents", "/settings", "/privacy", "/policy", "/studio/packages", "/studio/process", "/studio/about", `/service/${serviceKeys[0]}`, `/agents/${LIBRARY_KEYS[0]}`, "/service/none", "/agents/none", "/tool/none", "/nowhere"];
+
+test.each(["bg", "en"])("every page opens in %s without a missing text", async (locale) => {
+  const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  app.store.setSetting("locale", locale);
+  for (const page of PAGES) {
+    await start(page);
+    const text = visible(screen.toJSON()).join("\n");
+    expect({ page, bad: text.match(/undefined|\{(?:n|name|total|version|date)\}|NaN/)?.[0] }).toEqual({ page, bad: undefined });
+    await screen.unmount();
+  }
+  expect(error.mock.calls.map((c) => String(c[0]).slice(0, 200))).toEqual([]);
+  error.mockRestore();
+});
+
+test("projects: Cyrillic search, archive and restore", async () => {
+  app.store.create("website", "Нов сайт");
+  const other = app.store.create("store", "Магазин за чай");
+  await start("/projects");
+  await type("projects-search", "МАГАЗИН");
+  expect(screen.getAllByTestId("project-row")).toHaveLength(1);
+  await press("project-actions");
+  await press("action-archive");
+  expect(app.store.get(other)?.archived).toBe(true);
+  await press("projects-archived-archived");
+  expect(screen.getAllByTestId("project-row")).toHaveLength(1);
+});
+
+test("clear all asks first, removes every project and keeps the language", async () => {
+  app.store.setSetting("locale", "en");
+  app.store.create("website", "One");
+  await start("/settings");
+  const alert = jest.spyOn(Alert, "alert").mockImplementationOnce(() => undefined).mockImplementationOnce((_t, _m, buttons) => buttons?.[1].onPress?.());
+  await press("clear-all");
+  expect(app.store.list()).toHaveLength(1);
+  await press("clear-all");
+  expect(alert).toHaveBeenCalledTimes(2);
+  expect(app.store.list()).toHaveLength(0);
+  await restart("/settings");
+  expect(screen.getByText("Language")).toBeTruthy();
+});
+
+test("a service can be added to a project", async () => {
+  const id = app.store.create("website", "Сайт");
+  await start(`/service/${serviceKeys[1]}`);
+  await press("service-add");
+  await press("pick-project");
+  expect(app.store.get(id)?.services).toEqual([serviceKeys[1]]);
+});
+
+test("on Android the Studio screen opens the download page for a new version; on an iPhone there is no such row", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  await start("/studio");
+  expect(open).not.toHaveBeenCalled();
+  await press("check-update");
+  expect(open.mock.calls).toEqual([["https://ai-commercestudio.com/bg/prilozhenie"]]);
+  await screen.unmount();
+  const os = jest.replaceProperty(Platform, "OS", "ios");
+  await start("/studio");
+  expect(screen.getByTestId("open-privacy")).toBeTruthy();
+  expect(screen.queryByTestId("check-update")).toBeNull();
+  os.restore();
+  open.mockRestore();
+});

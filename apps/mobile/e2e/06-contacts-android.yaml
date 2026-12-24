@@ -1,0 +1,34 @@
+# Phone, email, the site form and the download page open in their own app. Nothing is called or sent. Android: the iPhone simulator has no dialler.
+appId: com.aicommercestudio.mobile.preview
+name: Contacts
+---
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "tab-studio" }
+- scrollUntilVisible: { element: { id: "contact-phone" }, centerElement: true }
+- takeScreenshot: 11-contacts
+- tapOn: { id: "contact-phone" }
+- waitForAnimationToEnd
+- assertNotVisible: { id: "contact-phone" }
+- takeScreenshot: 12-dialler
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "tab-studio" }
+- scrollUntilVisible: { element: { id: "contact-form" }, centerElement: true }
+- waitForAnimationToEnd
+- tapOn: { id: "contact-form" }
+- waitForAnimationToEnd
+- assertNotVisible: { id: "contact-form" }
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "tab-studio" }
+- scrollUntilVisible: { element: { id: "contact-email" }, centerElement: true }
+- waitForAnimationToEnd
+- tapOn: { id: "contact-email" }
+- waitForAnimationToEnd
+- takeScreenshot: 13-email
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "tab-studio" }
+- scrollUntilVisible: { element: { id: "check-update" }, speed: 70, timeout: 120000 } # at the end of a long page
+- waitForAnimationToEnd
+- tapOn: { id: "check-update" }
+- waitForAnimationToEnd
+- assertNotVisible: { id: "check-update" }
+- takeScreenshot: 14-new-version

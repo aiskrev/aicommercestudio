@@ -30,6 +30,8 @@ export const routes = {
   about: "/za-nas",
   founder: "/za-nas/osnovatel",
   process: "/proces",
+  /** The Android file and the iPhone icon; listed only while a file is published (lib/mobile-release.ts). */
+  app: "/prilozhenie",
   contact: "/kontakti",
   insights: "/statii",
   article: (slug: string) => `/statii/${slug}`,

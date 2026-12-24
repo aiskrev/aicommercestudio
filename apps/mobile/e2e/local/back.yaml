@@ -1,0 +1,8 @@
+# Leaves the last step without sending, then returns to it. Nothing may be recorded.
+appId: com.aicommercestudio.mobile.dev
+name: Request, not sent
+---
+- tapOn: { id: "wizard-back" }
+- assertVisible: { id: "quote-privacy-yes" }
+- tapOn: { id: "wizard-next" }
+- assertVisible: "mobile-test@example.com"

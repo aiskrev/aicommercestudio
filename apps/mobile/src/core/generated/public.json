@@ -1,0 +1,189 @@
+{
+ "company": {
+  "legalName": "Iskrev Consulting Ltd",
+  "legalNameBg": "„ИСКРЕВ КОНСУЛТИНГ“ ЕООД",
+  "legalNameEn": "“ISKREV CONSULTING” Ltd.",
+  "uic": "207509557",
+  "phoneDisplay": "+359 882 377 753",
+  "phoneE164": "+359882377753",
+  "plannedDomain": "ai-ecomstudio.site",
+  "contactEmail": "contact@ai-ecomstudio.site"
+ },
+ "paths": {
+  "home": {
+   "bg": "/bg",
+   "en": "/en"
+  },
+  "contact": {
+   "bg": "/bg/kontakti",
+   "en": "/en/contact"
+  },
+  "privacy": {
+   "bg": "/bg/poveritelnost",
+   "en": "/en/privacy"
+  },
+  "terms": {
+   "bg": "/bg/obshti-usloviya",
+   "en": "/en/terms"
+  },
+  "founder": {
+   "bg": "/bg/za-nas/osnovatel",
+   "en": "/en/about/founder"
+  },
+  "app": {
+   "bg": "/bg/prilozhenie",
+   "en": "/en/app"
+  }
+ },
+ "services": {
+  "ai_agents": {
+   "bg": "/bg/uslugi/razrabotka-na-ai-agenti",
+   "en": "/en/services/ai-agent-development"
+  },
+  "maintenance": {
+   "bg": "/bg/uslugi/poddrazhka-na-online-magazini",
+   "en": "/en/services/ecommerce-maintenance"
+  },
+  "seo": {
+   "bg": "/bg/uslugi/seo-optimizatsiya",
+   "en": "/en/services/seo-optimization"
+  },
+  "ai_tools": {
+   "bg": "/bg/uslugi/ai-instrumenti-za-biznesa",
+   "en": "/en/services/custom-ai-tools"
+  },
+  "automation": {
+   "bg": "/bg/uslugi/avtomatizatsiya-na-procesi",
+   "en": "/en/services/business-process-automation"
+  },
+  "analytics": {
+   "bg": "/bg/uslugi/analizi-i-konversii",
+   "en": "/en/services/analytics-and-conversion"
+  },
+  "integrations": {
+   "bg": "/bg/uslugi/api-integratsii-oblak-i-sigurnost",
+   "en": "/en/services/api-integrations-cloud-security"
+  },
+  "ai_managed": {
+   "bg": "/bg/uslugi/ai-managed-services",
+   "en": "/en/services/ai-managed-services"
+  },
+  "audit": {
+   "bg": "/bg/uslugi/tehnicheski-odit",
+   "en": "/en/services/technical-audit"
+  },
+  "business_websites": {
+   "bg": "/bg/uslugi/interaktivni-biznes-saytove",
+   "en": "/en/services/interactive-business-websites"
+  },
+  "store_development": {
+   "bg": "/bg/uslugi/izrabotka-na-online-magazini",
+   "en": "/en/services/online-store-development"
+  },
+  "portals_web_apps": {
+   "bg": "/bg/uslugi/klientski-portali-i-uebprilozheniya",
+   "en": "/en/services/customer-portals-and-web-applications"
+  },
+  "payments_subscriptions": {
+   "bg": "/bg/uslugi/abonamenti-i-online-plashtaniya",
+   "en": "/en/services/subscription-and-payment-integration"
+  },
+  "security_performance": {
+   "bg": "/bg/uslugi/zashtita-i-uskoryavane-na-saytove",
+   "en": "/en/services/website-security-and-performance"
+  },
+  "integration_care": {
+   "bg": "/bg/uslugi/poddrazhka-na-integratsii-i-avtomatizatsii",
+   "en": "/en/services/integration-and-automation-care"
+  }
+ },
+ "packages": [
+  {
+   "key": "landing_page",
+   "service": "business_websites",
+   "delivery": "fixed_scope"
+  },
+  {
+   "key": "business_website",
+   "service": "business_websites",
+   "delivery": "fixed_scope"
+  },
+  {
+   "key": "store_setup",
+   "service": "store_development",
+   "delivery": "fixed_scope"
+  },
+  {
+   "key": "store_complete",
+   "service": "store_development",
+   "delivery": "fixed_scope"
+  },
+  {
+   "key": "custom_web_app",
+   "service": "portals_web_apps",
+   "delivery": "staged"
+  }
+ ],
+ "tools": [
+  {
+   "key": "advisor",
+   "live": true
+  },
+  {
+   "key": "readiness",
+   "live": true
+  },
+  {
+   "key": "team",
+   "live": true
+  },
+  {
+   "key": "roi",
+   "live": true
+  },
+  {
+   "key": "finder",
+   "live": true
+  },
+  {
+   "key": "solution",
+   "live": true
+  },
+  {
+   "key": "agents",
+   "live": true
+  },
+  {
+   "key": "cloud_maturity",
+   "live": true
+  },
+  {
+   "key": "devops_maturity",
+   "live": true
+  },
+  {
+   "key": "observability",
+   "live": true
+  },
+  {
+   "key": "ecommerce_architecture",
+   "live": true
+  },
+  {
+   "key": "data_integration",
+   "live": true
+  },
+  {
+   "key": "ai_governance",
+   "live": true
+  },
+  {
+   "key": "ai_ops_readiness",
+   "live": true
+  },
+  {
+   "key": "finops",
+   "live": true
+  }
+ ]
+}

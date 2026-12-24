@@ -1,0 +1,16 @@
+appId: com.aicommercestudio.mobile.preview
+---
+- runFlow: { file: "field.yaml", env: { FIELD: "volume", VALUE: "400" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "minutes", VALUE: "12" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "hourlyCost", VALUE: "18" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "coverage", VALUE: "70" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "timeReduction", VALUE: "60" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "reviewMinutes", VALUE: "1" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "exceptionRate", VALUE: "5" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "implementationCost", VALUE: "3000" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "runCost", VALUE: "60" } }
+- runFlow: { file: "field.yaml", env: { FIELD: "maintenanceCost", VALUE: "90" } }
+- scrollUntilVisible: { element: { id: "roi-horizon-12" }, centerElement: true }
+- tapOn: { id: "roi-horizon-12" }
+- scrollUntilVisible: { element: { id: "roi-realization-50" }, centerElement: true }
+- tapOn: { id: "roi-realization-50" }

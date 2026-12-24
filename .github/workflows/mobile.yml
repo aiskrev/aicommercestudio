@@ -1,0 +1,62 @@
+# Mobile app (apps/mobile): shared code, lint, types, tests in both languages, Expo packages, JavaScript bundles for
+# Android and iOS. Nothing is signed, uploaded or sent to a paid build service here. A change of the shared site code
+# also runs the web suite, in ci.yml. The iOS bundle is JavaScript only and does not prove an iPhone build.
+name: Mobile
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/mobile/**", "apps/web/src/**", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["apps/mobile/**", "apps/web/src/**", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+env:
+  CI: "1"
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  check:
+    name: Checks and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: npm ci --no-audit --no-fund
+      - name: Shared formulas and texts match the site
+        run: npm run sync:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: The public-build gate works and still refuses the unconfirmed configuration
+        run: npm run check:scripts
+      - name: Expo packages fit the SDK
+        run: npx expo install --check
+
+  bundle:
+    name: JavaScript bundle (${{ matrix.platform }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo export --platform ${{ matrix.platform }} --output-dir dist/${{ matrix.platform }}
+        env:
+          APP_VARIANT: preview

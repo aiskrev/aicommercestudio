@@ -1,0 +1,43 @@
+# Test build only (com…mobile.dev, isolated API): a request filled in up to the last button. MARK is unique per run.
+appId: com.aicommercestudio.mobile.dev
+name: Request, filled in
+---
+- clearState
+- launchApp
+- tapOn: { id: "home-new" }
+- extendedWaitUntil: { visible: { id: "project-name" }, timeout: 60000 } # a busy test computer is slow
+- tapOn: { id: "project-name" }
+- inputText: "Request ${MARK}"
+- runFlow: { file: "../sub/hide.yaml" }
+- tapOn: { id: "kind-automation" }
+- tapOn: { id: "create-project" }
+- extendedWaitUntil: { visible: { id: "project-title" }, timeout: 60000 }
+- scrollUntilVisible: { element: { id: "open-quote" }, timeout: 60000 }
+- tapOn: { id: "open-quote" }
+- extendedWaitUntil: { visible: { id: "quote" }, timeout: 60000 }
+- scrollUntilVisible: { element: { id: "quote-message" }, centerElement: true, timeout: 60000 }
+- tapOn: { id: "quote-message" }
+- inputText: " Synthetic test ${MARK}, please ignore."
+- runFlow: { file: "../sub/hide.yaml" }
+- tapOn: { id: "wizard-next" }
+- scrollUntilVisible: { element: { id: "quote-service-automation" }, centerElement: true, timeout: 60000 }
+- tapOn: { id: "quote-service-automation" }
+- scrollUntilVisible: { element: { id: "quote-platform-custom" }, centerElement: true, timeout: 60000 }
+- tapOn: { id: "quote-platform-custom" }
+- scrollUntilVisible: { element: { id: "quote-budget-undisclosed" }, centerElement: true, timeout: 60000 }
+- tapOn: { id: "quote-budget-undisclosed" }
+- scrollUntilVisible: { element: { id: "quote-timeline-flexible" }, centerElement: true, timeout: 60000 }
+- tapOn: { id: "quote-timeline-flexible" }
+- tapOn: { id: "wizard-next" }
+- tapOn: { id: "quote-name" }
+- inputText: "Test Person"
+- tapOn: { id: "quote-company" }
+- inputText: "Test Company"
+- tapOn: { id: "quote-email" }
+- inputText: "mobile-test@example.com"
+- runFlow: { file: "../sub/hide.yaml" }
+- scrollUntilVisible: { element: { id: "quote-privacy-yes" }, centerElement: true, timeout: 60000 }
+- tapOn: { id: "quote-privacy-yes" }
+- tapOn: { id: "wizard-next" }
+- assertVisible: "mobile-test@example.com"
+- takeScreenshot: request-check

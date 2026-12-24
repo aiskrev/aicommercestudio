@@ -1,0 +1,66 @@
+# Clean install without network: project, ROI with three scenarios, save, force stop, reopen, duplicate, compare, English.
+# The typed name is Latin on purpose; the interface starts in Bulgarian (Cyrillic typing: 04-store-bg).
+appId: com.aicommercestudio.mobile.preview
+name: First flow, offline
+---
+- runFlow: { file: "sub/network.yaml", env: { OFFLINE: "yes" } }
+- clearState
+- launchApp
+- extendedWaitUntil: { visible: { id: "home" }, timeout: 60000 } # 21 s were not enough for the first start on a simulator in GitHub
+- tapOn: { id: "home-new" }
+- tapOn: { id: "project-name" }
+- inputText: "Order processing"
+- runFlow: { file: "sub/hide.yaml" }
+- tapOn: { id: "kind-automation" }
+- tapOn: { id: "create-project" }
+- assertVisible: { id: "project-title", text: "Order processing" }
+- takeScreenshot: 01-project
+- tapOn: { id: "open-roi" }
+- runFlow: { file: "sub/fill-roi.yaml" }
+- tapOn: { id: "roi-see" }
+- assertVisible: { id: "roi-headline" }
+- assertVisible: ".*85.€"
+- assertVisible: ".*35,2 месеца"
+- takeScreenshot: 02-base
+- tapOn: { id: "scenario-conservative" }
+- assertNotVisible: ".*35,2 месеца"
+- tapOn: { id: "scenario-optimistic" }
+- assertNotVisible: ".*35,2 месеца"
+- tapOn: { id: "roi-save" }
+- assertVisible: { id: "roi-share" }
+# Force stop and reopen, still in airplane mode
+- stopApp
+- launchApp: { clearState: false }
+- tapOn: { id: "home-continue" }
+- tapOn: { id: "open-roi" }
+- assertVisible: ".*85.€"
+- runFlow: { file: "sub/back.yaml" }
+# A changed copy does not change the original
+- tapOn: { id: "project-menu" }
+- tapOn: { id: "action-duplicate" }
+- assertVisible: { id: "project-title", text: ".*копие.*" }
+- tapOn: { id: "open-roi" }
+- tapOn: { id: "roi-view-form" }
+- scrollUntilVisible: { element: { id: "roi-coverage" }, centerElement: true }
+- tapOn: { id: "roi-coverage" }
+- eraseText: 5
+- inputText: "90"
+- runFlow: { file: "sub/hide.yaml" }
+- tapOn: { id: "roi-see" }
+- tapOn: { id: "roi-save" }
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "tab-projects" }
+- takeScreenshot: 03-projects
+- tapOn: { id: "projects-compare" }
+- tapOn: { id: "compare-pick-0" }
+- tapOn: { id: "compare-candidate", index: 0 }
+- tapOn: { id: "compare-pick-1" }
+- tapOn: { id: "compare-candidate", index: 0 }
+- assertVisible: { id: "compare-result" }
+- takeScreenshot: 04-compare
+- launchApp: { stopApp: true, clearState: false }
+- tapOn: { id: "header-settings" }
+- tapOn: { id: "language-en" }
+- assertVisible: "Settings"
+- takeScreenshot: 05-english
+- runFlow: { file: "sub/network.yaml", env: { OFFLINE: "no" } }

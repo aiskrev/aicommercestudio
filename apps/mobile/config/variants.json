@@ -1,0 +1,38 @@
+{
+  "development": {
+    "name": "AICS Dev",
+    "id": "com.aicommercestudio.mobile.dev",
+    "scheme": "aicsdev",
+    "siteUrl": "https://ai-commercestudio.com",
+    "apiUrl": "http://10.0.2.2:8400",
+    "nativeRequests": true,
+    "onlineCosts": true,
+    "siteDownload": true,
+    "contactDomain": "ai-commercestudio.com",
+    "ownerConfirmed": { "contact": false, "nativeRequests": false, "identifiers": false, "privacy": false }
+  },
+  "preview": {
+    "name": "AICS Preview",
+    "id": "com.aicommercestudio.mobile.preview",
+    "scheme": "aicspreview",
+    "siteUrl": "https://ai-commercestudio.com",
+    "apiUrl": "https://ai-commercestudio.com",
+    "nativeRequests": false,
+    "onlineCosts": true,
+    "siteDownload": true,
+    "contactDomain": "ai-commercestudio.com",
+    "ownerConfirmed": { "contact": false, "nativeRequests": false, "identifiers": false, "privacy": false }
+  },
+  "production": {
+    "name": "A.I. Commerce Studio",
+    "id": "com.aicommercestudio.mobile",
+    "scheme": "aicommercestudio",
+    "siteUrl": "https://ai-commercestudio.com",
+    "apiUrl": "https://ai-commercestudio.com",
+    "nativeRequests": true,
+    "onlineCosts": true,
+    "siteDownload": true,
+    "contactDomain": "ai-commercestudio.com",
+    "ownerConfirmed": { "contact": true, "nativeRequests": true, "identifiers": true, "privacy": true }
+  }
+}

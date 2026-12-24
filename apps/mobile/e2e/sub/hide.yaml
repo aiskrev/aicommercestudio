@@ -1,0 +1,8 @@
+# Closes the keyboard: the "Done" bar above an iPhone number pad, otherwise the return key.
+appId: com.aicommercestudio.mobile.preview
+---
+- runFlow: { when: { platform: Android }, commands: [hideKeyboard] }
+- runFlow:
+    when: { platform: iOS, visible: "Готово|Done" }
+    commands: [{ tapOn: "Готово|Done" }]
+- runFlow: { when: { platform: iOS, visible: "(?i)(return|въведете|enter|done|готово|нов ред)" }, commands: [{ pressKey: Enter }] }

@@ -19,6 +19,7 @@ import { routes } from "@/lib/routes";
 import { isToolAvailable, toolByKey, TOOLS } from "@/lib/tools";
 import { type LocalizedPaths, samePathEverywhere } from "@/lib/seo";
 import { projectConfiguratorEnabled } from "@/lib/configurator-flag";
+import { mobileRelease } from "@/lib/mobile-release";
 import { absoluteUrl } from "@/lib/site";
 
 /** Regenerated like the catalogue pages, so published catalogue-only entries are listed (lib/catalogue.ts). */
@@ -43,6 +44,7 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: Freq; leg
   { path: routes.advisor, priority: 0.8, changeFrequency: "monthly" },
   { path: routes.industries, priority: 0.6, changeFrequency: "monthly" },
   { path: routes.process, priority: 0.5, changeFrequency: "monthly" },
+  ...(mobileRelease ? [{ path: routes.app, priority: 0.6, changeFrequency: "monthly" as const }] : []),
   { path: routes.about, priority: 0.5, changeFrequency: "monthly" },
   { path: routes.founder, priority: 0.5, changeFrequency: "monthly" },
   { path: routes.contact, priority: 0.8, changeFrequency: "yearly" },
