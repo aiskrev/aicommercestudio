@@ -31,6 +31,8 @@ export const iconPaths = {
   close: "M6 6l12 12M18 6L6 18",
   mail: "M3 5h18v14H3zM3 6l9 7 9-7",
   phone: "M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z",
+  smartphone: "M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18.5h2",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
   chevronDown: "M6 9l6 6 6-6",
   chevronRight: "M9 6l6 6-6 6",
   logout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11",
