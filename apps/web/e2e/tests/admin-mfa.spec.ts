@@ -58,6 +58,9 @@ async function enterPassword(page: Page) {
 }
 
 async function logout(page: Page) {
+  // Leave the staff page first: a request it still has under way would get 401 after the logout, and the page would then
+  // open the login page by itself, interrupting the next page.goto (net::ERR_ABORTED).
+  await page.goto("about:blank");
   const csrf = (await page.context().cookies()).find((cookie) => cookie.name === "acs_csrf")?.value ?? "";
   expect((await page.request.post("/api/admin/auth/logout", { headers: { "X-CSRF-Token": csrf } })).status()).toBe(204);
 }
