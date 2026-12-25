@@ -13,7 +13,7 @@ export const appPage: typeof bgAppPage = {
       title: "For Android",
       text: "A free app. The main tools also work offline. You download it from this site, not from Google Play.",
       button: "Download for Android",
-      qr: "QR code to the download page of the Android app",
+      qr: "QR code that downloads the Android app",
     },
     iphone: {
       title: "For iPhone",

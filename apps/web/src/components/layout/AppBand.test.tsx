@@ -38,16 +38,32 @@ afterEach(() => {
 });
 
 describe("app band at the end of every page", () => {
-  it.each(locales)("has a button and a QR code to the same place for Android and iPhone (%s)", async (locale) => {
+  it.each(locales)("downloads the file for Android and opens the instructions for iPhone, by button and by QR code (%s)", async (locale) => {
     const html = await footer(release, locale);
     const { band } = getContent(locale).appPage;
-    for (const key of ["android", "iphone"] as const) {
-      const target = `${localizePath(locale, routes.app)}#${key}-title`;
+    const page = localizePath(locale, routes.app);
+    const expected = [
+      { key: "android", target: release.url, code: "/android.apk" },
+      { key: "iphone", target: `${page}#iphone-title`, code: `${page}#iphone-title` },
+    ] as const;
+    expect(html).toContain(`href="${page}#android-title"`); // the installation steps
+    for (const { key, target, code } of expected) {
       expect(html).toContain(`href="${target}"`);
       const link = new DOMParser().parseFromString(html, "text/html").querySelector(`a[href="${target}"]`);
       expect(link?.textContent).toBe(band[key].button);
       expect(html).toContain(`aria-label="${band[key].qr}"`);
-      expect(html).toContain(`d="${drawn(absoluteUrl(target))}"`);
+      expect(html).toContain(`d="${drawn(absoluteUrl(code))}"`);
+    }
+  });
+
+  it("the address in the Android code leads to the published file, and is unknown without one", async () => {
+    for (const [value, status, location] of [[release, 302, release.url], [null, 404, null]] as const) {
+      vi.resetModules();
+      vi.doMock("@/lib/mobile-release.json", () => ({ default: value }));
+      const { GET } = await import("@/app/android.apk/route");
+      const response = GET();
+      expect(response.status).toBe(status);
+      expect(response.headers.get("location")).toBe(location);
     }
   });
 
