@@ -5,10 +5,18 @@
 export interface SiteFlags {
   /** Tool results attached to an enquiry (docs/PROJECT_BRIEF.md). The API has the same switch. */
   projectBrief: boolean;
+  /** The three demonstrations with branches (docs/AI_DEMONSTRATIONS.md). The API has the same switch. */
+  demoFlows: boolean;
+  /** The studio's own projects at /proekti (docs/OWN_PROJECTS.md). */
+  ownProjects: boolean;
 }
 
-export const NO_FLAGS: SiteFlags = { projectBrief: false };
+export const NO_FLAGS: SiteFlags = { projectBrief: false, demoFlows: false, ownProjects: false };
 
 export function siteFlags(): SiteFlags {
-  return { projectBrief: process.env.PROJECT_BRIEF_ENABLED === "true" };
+  return {
+    projectBrief: process.env.PROJECT_BRIEF_ENABLED === "true",
+    demoFlows: process.env.DEMO_FLOWS_ENABLED === "true",
+    ownProjects: process.env.OWN_PROJECTS_ENABLED === "true",
+  };
 }

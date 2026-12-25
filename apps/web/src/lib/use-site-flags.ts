@@ -37,7 +37,7 @@ export function useSiteFlags(): SiteFlags {
 }
 
 /** Test helper: forget the answer between tests. */
-export function resetSiteFlags(value?: SiteFlags) {
-  cached = value;
+export function resetSiteFlags(value?: Partial<SiteFlags>) {
+  cached = value && { ...NO_FLAGS, ...value };
   pending = undefined;
 }
