@@ -226,6 +226,7 @@ class Lead(Base):
         CheckConstraint(_in_check("workshop_key", WorkshopKey, nullable=True), name="workshop_key"),
         Index("ix_leads_locale", "locale"),
         Index("uq_leads_marketing_token_hash", "marketing_token_hash", unique=True),
+        Index("uq_leads_submission_key_hash", "submission_key_hash", unique=True),
         Index("ix_leads_created_at", "created_at"),
         Index("ix_leads_status", "status"),
         Index("ix_leads_updated_at", "updated_at"),
@@ -253,10 +254,16 @@ class Lead(Base):
     # Validated service-specific details, e.g. {"kind": "ai_managed", ...} (see schemas.AiManagedDetails).
     service_details: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
-    company: Mapped[str] = mapped_column(String(160), nullable=False)
+    # Empty only for a consultation from someone without a company (CONTACT_COMPANY_OPTIONAL); never filled in for them.
+    company: Mapped[str | None] = mapped_column(String(160), nullable=True)
     email: Mapped[str] = mapped_column(String(254), nullable=False)
     phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    # Results the visitor chose to send (docs/PROJECT_BRIEF.md), validated against app/brief/spec.json.
+    project_brief: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    # Repeat protection: digest of the browser's operation id, and of the content sent with it.
+    submission_key_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    submission_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default=LeadStatus.NEW.value)
     source: Mapped[str] = mapped_column(String(40), nullable=False, default="website_contact_form")
     privacy_acknowledged_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False)

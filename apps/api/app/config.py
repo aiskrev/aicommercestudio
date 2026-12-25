@@ -176,6 +176,10 @@ class Settings(BaseSettings):
     configurator_review_rate_limit: int = Field(default=60, ge=1)
     configurator_global_rate_limit: int = Field(default=600, ge=1)
     configurator_rate_window_seconds: int = Field(default=600, ge=1)
+    # Project brief (docs/PROJECT_BRIEF.md): tool results attached to an enquiry. Off by default.
+    project_brief_enabled: bool = False
+    # A consultation without a company (roadmap A08). Off keeps the public behaviour until the owner decides.
+    contact_company_optional: bool = False
     # Quote basket (docs/QUOTE_BASKET.md): off by default; while off its routes answer 404. Drafts expire.
     quote_basket_enabled: bool = False
     quote_basket_days: int = Field(default=30, ge=1, le=180)
@@ -383,6 +387,7 @@ class Settings(BaseSettings):
                 customer_accounts_enabled=self.customer_accounts_enabled,
                 project_configurator_enabled=self.project_configurator_enabled,
                 quote_basket_enabled=self.quote_basket_enabled,
+                project_brief_enabled=self.project_brief_enabled,
                 quotations_enabled=self.quotations_enabled,
                 project_uploads_enabled=self.project_uploads_enabled,
             )

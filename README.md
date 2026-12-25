@@ -4,7 +4,7 @@ Bilingual (Bulgarian / English) marketing website and administration panel for a
 e-commerce engineering studio. It includes:
 
 * the AI Business Automation Advisor;
-* seven interactive tools (AI readiness assessment, Build your AI team, ROI calculator, Automation
+* fifteen interactive tools (AI readiness assessment, Build your AI team, ROI calculator, Automation
   Opportunity Finder, AI Solution Builder, AI Agent Library, plus the advisor);
 * the AI Managed Services offering;
 * a staff-only scaffold for the future AI Operations Portal (organisations, roles, agent registry).
@@ -84,6 +84,7 @@ Every file in `docs/` is listed here. `scripts/test.ps1` fails when one is missi
 | [COMMERCIAL_EXPANSION_PROGRESS.md](docs/COMMERCIAL_EXPANSION_PROGRESS.md) | Commercial expansion phase statuses and checkpoints |
 | [COMMERCIAL_EXPANSION_DECISIONS.md](docs/COMMERCIAL_EXPANSION_DECISIONS.md) | Commercial expansion decisions taken and decisions still pending with the owner |
 | [PROJECT_CONFIGURATOR.md](docs/PROJECT_CONFIGURATOR.md) | Project configurator (off by default): model, rules, prices, human review, security, tests |
+| [PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) | Project brief (off by default): tool results the visitor attaches to an enquiry, contract, recalculation, exactly-once sending, CRM panel |
 | [QUOTE_BASKET.md](docs/QUOTE_BASKET.md) | Quote basket (off by default): server-side draft request, ownership by token, concurrency, expiry, storage, tests |
 | [QUOTATIONS.md](docs/QUOTATIONS.md) | Quotations (off by default): configured enquiry to human-approved, client-facing offer; secret link, one answer, audit, gate |
 | [ACCOUNTS_HARDENING.md](docs/ACCOUNTS_HARDENING.md) | Customer accounts verified against the programme list: matrix, gaps closed, quote requests by verified ownership, go-live prerequisites tested |

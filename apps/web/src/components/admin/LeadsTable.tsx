@@ -290,7 +290,7 @@ export function LeadsTable() {
                         {lead.name}
                       </Link>
                       <p className="text-xs text-slate-400">
-                        {lead.company} · {lead.email}
+                        {lead.company ? `${lead.company} · ` : ""}{lead.email}
                       </p>
                       <p className="font-mono text-[11px] text-slate-400">
                         #{lead.reference}

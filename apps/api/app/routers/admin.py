@@ -16,6 +16,7 @@ from app.ai.base import AIProviderError, LeadTriageInput
 from app.ai.factory import get_ai_provider
 from app.ai.policy import ActionType, evaluate
 from app.assessments import service as assessment_service
+from app.brief.schemas import ProjectBriefOut
 from app.deps import Admin, AppSettings, DbSession
 from app.errors import ApiError
 from app.integrations import integration_status
@@ -186,6 +187,17 @@ def _quote_basket_details(lead: Lead) -> QuoteBasketDetailsOut | None:
         return None
 
 
+def _project_brief(lead: Lead) -> ProjectBriefOut | None:
+    """What the visitor attached. Read without the contract, so an old brief still opens after the lists change."""
+    if lead.project_brief is None:
+        return None
+    try:
+        return ProjectBriefOut.model_validate(lead.project_brief)
+    except ValidationError:
+        logger.warning("lead_project_brief_invalid", extra={"lead": lead.reference})
+        return None
+
+
 def _summary(db: DbSession, lead: Lead) -> LeadSummaryOut:
     out = LeadSummaryOut.model_validate(lead)
     if lead.owner_id:
@@ -221,6 +233,7 @@ def _lead_detail(db: DbSession, lead: Lead) -> LeadDetailOut:
         solution=_solution_details(lead),
         configurator=_configurator_details(lead),
         quote_basket=_quote_basket_details(lead),
+        project_brief=_project_brief(lead),
     )
 
 

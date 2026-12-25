@@ -17224,6 +17224,161 @@
         ],
         "title": "Branding"
       },
+      "BriefFactIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Key"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "entered",
+              "calculated",
+              "estimate",
+              "catalogue",
+              "demo"
+            ],
+            "title": "Origin"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "origin"
+        ],
+        "title": "BriefFactIn"
+      },
+      "BriefFactOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "origin"
+        ],
+        "title": "BriefFactOut"
+      },
+      "BriefItemIn": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Tool"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[0-9A-Za-z.\\-]+$",
+            "title": "Version"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/BriefFactIn"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tool",
+          "version",
+          "facts"
+        ],
+        "title": "BriefItemIn"
+      },
+      "BriefItemOut": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "check": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "differs",
+              "not_checked",
+              "other_version"
+            ],
+            "title": "Check"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/BriefFactOut"
+            },
+            "type": "array",
+            "title": "Facts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tool",
+          "version",
+          "check",
+          "facts"
+        ],
+        "title": "BriefItemOut"
+      },
       "BudgetIn": {
         "properties": {
           "name": {
@@ -20952,6 +21107,23 @@
           "token": {
             "type": "string",
             "title": "Token"
+          },
+          "company_required": {
+            "type": "boolean",
+            "title": "Company Required",
+            "default": true
+          },
+          "accepts": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "submission_key",
+                "project_brief"
+              ]
+            },
+            "type": "array",
+            "title": "Accepts",
+            "default": []
           }
         },
         "type": "object",
@@ -22099,9 +22271,16 @@
             "title": "Name"
           },
           "company": {
-            "type": "string",
-            "maxLength": 160,
-            "minLength": 2,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Company"
           },
           "email": {
@@ -22149,6 +22328,28 @@
             "title": "Form Token",
             "default": ""
           },
+          "submission_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submission Key"
+          },
+          "project_brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectBriefIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "advisor_assessment_id": {
             "anyOf": [
               {
@@ -22191,7 +22392,6 @@
         "required": [
           "service",
           "name",
-          "company",
           "email",
           "message",
           "privacy_acknowledged"
@@ -22246,7 +22446,14 @@
             "title": "Name"
           },
           "company": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Company"
           },
           "email": {
@@ -22532,6 +22739,16 @@
                 "type": "null"
               }
             ]
+          },
+          "project_brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -22688,7 +22905,14 @@
             "title": "Name"
           },
           "company": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Company"
           },
           "email": {
@@ -25120,6 +25344,145 @@
         ],
         "title": "ProfileOut"
       },
+      "ProjectBriefIn": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Schema Version"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "bg",
+              "en"
+            ],
+            "title": "Locale"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step"
+          },
+          "constraints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Constraints",
+            "default": []
+          },
+          "open_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Open Questions",
+            "default": []
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BriefItemIn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Items",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "locale"
+        ],
+        "title": "ProjectBriefIn"
+      },
+      "ProjectBriefOut": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "locale": {
+            "type": "string",
+            "title": "Locale"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step"
+          },
+          "constraints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Constraints",
+            "default": []
+          },
+          "open_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Questions",
+            "default": []
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BriefItemOut"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "locale"
+        ],
+        "title": "ProjectBriefOut"
+      },
       "ProjectCreate": {
         "properties": {
           "account_email": {
@@ -26641,6 +27004,28 @@
             "maxLength": 200,
             "title": "Form Token",
             "default": ""
+          },
+          "submission_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submission Key"
+          },
+          "project_brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectBriefIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "advisor_assessment_id": {
             "anyOf": [

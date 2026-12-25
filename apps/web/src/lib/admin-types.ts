@@ -30,7 +30,7 @@ export interface LeadSummary {
   reference: string;
   service: string;
   name: string;
-  company: string;
+  company: string | null;
   email: string;
   status: LeadStatus;
   source: string;
@@ -138,6 +138,23 @@ export interface LeadDetail extends LeadSummary {
   configurator?: ConfiguratorDetails | null;
   /** Quote basket sent as one quote request (source quote_basket): the view the server computed. */
   quote_basket?: { model_version: string; basket: import("@/lib/quote-basket").BasketView } | null;
+  /** Tool results the visitor attached to the enquiry (docs/PROJECT_BRIEF.md); null when nothing was attached. */
+  project_brief?: LeadProjectBrief | null;
+}
+
+export interface LeadProjectBrief {
+  schema_version: string;
+  locale: string;
+  goal: string | null;
+  next_step: string | null;
+  constraints: string[];
+  open_questions: string[];
+  items: {
+    tool: string;
+    version: string;
+    check: "confirmed" | "differs" | "not_checked" | "other_version";
+    facts: { key: string; origin: import("@/lib/project-brief-spec").Origin; value: import("@/lib/project-brief").FactValue }[];
+  }[];
 }
 
 export interface ConfiguratorDetails {

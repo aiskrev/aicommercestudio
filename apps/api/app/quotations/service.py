@@ -185,7 +185,7 @@ def public_out(db: Session, quotation: Quotation) -> QuotationPublicOut | None:
         status=status,  # type: ignore[arg-type]
         kind=proposal.kind,  # type: ignore[arg-type]
         title=proposal.title,
-        company=lead.company,
+        company=lead.company or lead.name,
         locale=quotation.locale,
         published_at=quotation.published_at,
         valid_until=quotation.valid_until,

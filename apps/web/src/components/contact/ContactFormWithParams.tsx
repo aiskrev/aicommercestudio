@@ -13,7 +13,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
 export function ContactFormWithParams({
   workshopTitles = {},
   ...props
-}: Omit<ComponentProps<typeof ContactForm>, "initialService" | "initialInquiry" | "initialWorkshop"> & {
+}: Omit<ComponentProps<typeof ContactForm>, "initialService" | "initialInquiry" | "initialWorkshop" | "attachBrief"> & {
   workshopTitles?: Record<string, string>;
 }) {
   const searchParams = useSearchParams();
@@ -21,5 +21,7 @@ export function ContactFormWithParams({
   const quote = searchParams.get("tip") === "oferta" || searchParams.get("type") === "quote";
   const workshopKey = searchParams.get("sreshta") ?? searchParams.get("workshop") ?? "";
   const workshop = Object.hasOwn(workshopTitles, workshopKey) ? { key: workshopKey, title: workshopTitles[workshopKey] } : undefined;
-  return <ContactForm {...props} initialService={service} initialInquiry={quote ? "quote" : "contact"} initialWorkshop={workshop} />;
+  // Only says that the visitor came from the project summary; the content itself never travels in an address.
+  const attachBrief = (searchParams.get("rezyume") ?? searchParams.get("summary")) === "1";
+  return <ContactForm {...props} initialService={service} initialInquiry={quote ? "quote" : "contact"} initialWorkshop={workshop} attachBrief={attachBrief} />;
 }

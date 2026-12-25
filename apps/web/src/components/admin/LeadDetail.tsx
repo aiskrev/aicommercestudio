@@ -9,6 +9,7 @@ import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { LeadCrm } from "@/components/admin/LeadCrm";
 import { OpportunityPanel, ProposalsPanel } from "@/components/admin/Opportunity";
+import { ProjectBriefPanel } from "@/components/admin/ProjectBriefPanel";
 import { EmptyState, ErrorState, LoadingState, Panel, Pill, StatusBadge } from "@/components/admin/ui";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClass, cx } from "@/components/ui/primitives";
@@ -72,7 +73,7 @@ export function LeadDetail({ id }: { id: string }) {
       </Link>
       <AdminPageHeader
         title={data.name}
-        description={`${data.company} · #${data.reference}`}
+        description={`${data.company ?? t.noCompany} · #${data.reference}`}
         actions={<StatusBadge status={data.status} />}
       />
 
@@ -139,6 +140,7 @@ export function LeadDetail({ id }: { id: string }) {
             </div>
           </Panel>
 
+          {data.project_brief && <ProjectBriefPanel brief={data.project_brief} />}
           {data.ai_managed && <AiManagedPanel details={data.ai_managed} />}
           {data.ai_managed_qualification && <QualificationPanel qualification={data.ai_managed_qualification} />}
           {data.solution && <SolutionPanel details={data.solution} />}

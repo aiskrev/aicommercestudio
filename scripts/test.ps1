@@ -70,6 +70,14 @@ if ($Suite -in @("api", "web", "all")) {
         }
         $global:LASTEXITCODE = $bad
     }
+    # Project brief contract: generated from the site content (project-brief-spec.test.ts); the API validates against the copy.
+    Invoke-Suite "Project brief contract and ROI vectors (API = web copy)" {
+        $bad = 0
+        foreach ($pair in @(@("apps/api/app/brief/spec.json", "apps/web/src/lib/project-brief-spec.json"), @("apps/api/tests/fixtures/roi.vectors.json", "apps/web/src/lib/roi.vectors.json"))) {
+            if ((Get-FileHash $pair[0]).Hash -ne (Get-FileHash $pair[1]).Hash) { Write-Host "$($pair[0]) differs from $($pair[1]) (copy the web file)" -ForegroundColor Red; $bad = 1 }
+        }
+        $global:LASTEXITCODE = $bad
+    }
     # Published price schedule: generated from lib/prices.ts (price-schedule.test.ts); the API reads the copy (app/pricing.py).
     Invoke-Suite "Price schedule (API = web copy)" {
         $api = (Get-FileHash "apps/api/app/price_schedule.json").Hash

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app import audit
 from app.advisor import service as advisor
+from app.brief import service as brief
 from app.models import (
     AdminUser,
     AIActionRequest,
@@ -44,6 +45,7 @@ def create_lead(
     ip_hash: str | None,
     source: str = "website_contact_form",
     marketing_consent_version: str | None = None,
+    submission_fingerprint: str | None = None,
 ) -> Lead:
     now = utcnow()
     is_quote = isinstance(data, QuoteRequestCreate)
@@ -71,6 +73,9 @@ def create_lead(
         marketing_consent_at=now if data.marketing_consent else None,
         marketing_consent_version=marketing_consent_version if data.marketing_consent else None,
         ip_hash=ip_hash,
+        project_brief=brief.stored(data.project_brief) if data.project_brief is not None else None,
+        submission_key_hash=brief.key_hash(str(data.submission_key)) if data.submission_key else None,
+        submission_fingerprint=submission_fingerprint if data.submission_key else None,
         created_at=now,
         updated_at=now,
     )
@@ -91,11 +96,17 @@ def create_lead(
             "marketing_consent": lead.marketing_consent,
             "locale": lead.locale,
             **({"advisor_assessment_linked": True} if advisor_linked else {}),
+            **({"brief_tools": [item.tool for item in data.project_brief.items]} if data.project_brief else {}),
         },
         ip_hash=ip_hash,
     )
     db.commit()
     return lead
+
+
+def submitted_before(db: Session, submission_key: uuid.UUID) -> Lead | None:
+    """The enquiry created by this press of "send", as long as the enquiry itself is kept."""
+    return db.scalar(select(Lead).where(Lead.submission_key_hash == brief.key_hash(str(submission_key))))
 
 
 @dataclass(frozen=True)

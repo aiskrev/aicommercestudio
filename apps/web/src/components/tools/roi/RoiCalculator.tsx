@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { LineChart, StackedBars } from "@/components/tools/charts/Charts";
 import { PillGroup, fill } from "@/components/tools/team/TeamControls";
 import { ToolActions } from "@/components/tools/ToolActions";
@@ -32,6 +33,8 @@ import {
   validateRoi,
   workedSteps,
 } from "@/lib/roi";
+
+import { roiFacts } from "@/lib/project-brief-adapters";
 
 type Content = typeof roiTool;
 type Ui = (typeof tools)["ui"];
@@ -359,6 +362,13 @@ export function RoiCalculator({
           summaryText={() => roiSummaryText(content, inputs, result, locale, description.trim())}
           shareUrl={shareUrl}
           onExport={(format) => track("export_requested", { format })}
+        />
+      )}
+      {result && inputs && (
+        <AddToBrief
+          locale={locale}
+          tool="roi"
+          facts={roiFacts(inputs, result, (Object.keys(prefill) as RoiField[]).filter((field) => fromTeam && draft[field] === prefill[field]))}
         />
       )}
       {result && inputs && <WorkedSteps content={content} inputs={inputs} result={result} locale={locale} />}

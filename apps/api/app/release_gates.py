@@ -41,11 +41,19 @@ QUOTATION_ACCEPTANCE_WORDING_APPROVED = False
 PROJECT_UPLOAD_REVIEW_APPROVED = False
 
 
+# BLOCKER-BRIEF-STORAGE-01 (docs/PROJECT_BRIEF.md, docs/COOKIE_AUDIT.md) - OPEN.
+# The project brief keeps the results the visitor chose in sessionStorage (`acs:brief:v1`) until the tab is closed. The
+# cookie policy lists every storage key, so the new one has to be added to section 2 (BG and EN) with the wording the
+# owner approves; docs/PROJECT_BRIEF.md holds the proposed text. Set to True in the change that adds it.
+PROJECT_BRIEF_STORAGE_DISCLOSED = False
+
+
 def open_blockers(
     *,
     customer_accounts_enabled: bool,
     project_configurator_enabled: bool = False,
     quote_basket_enabled: bool = False,
+    project_brief_enabled: bool = False,
     quotations_enabled: bool = False,
     project_uploads_enabled: bool = False,
 ) -> list[str]:
@@ -59,6 +67,11 @@ def open_blockers(
         blockers.append(
             "BLOCKER-COM-STORAGE-01: the cookie policy does not yet describe the browser storage of the project "
             "configurator and the quote basket (docs/COOKIE_AUDIT.md)"
+        )
+    if project_brief_enabled and not PROJECT_BRIEF_STORAGE_DISCLOSED:
+        blockers.append(
+            "BLOCKER-BRIEF-STORAGE-01: the cookie policy does not yet describe the browser storage of the project "
+            "brief (docs/PROJECT_BRIEF.md)"
         )
     if project_uploads_enabled and not PROJECT_UPLOAD_REVIEW_APPROVED:
         blockers.append(

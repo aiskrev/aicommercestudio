@@ -82,6 +82,13 @@ def _error_field(loc: tuple[Any, ...]) -> str | None:
 
 
 def _translate_error(error: dict[str, Any], locale: Locale = "bg") -> dict[str, str | None]:
+    if "project_brief" in error.get("loc", ()):
+        # The visitor cannot fix one line of the contract; the form offers to review or remove the whole brief.
+        return {
+            "field": "project_brief",
+            "message": validation_message("project_brief", locale),
+            "type": "project_brief",
+        }
     field = _error_field(tuple(error.get("loc", ())))
     err_type = error.get("type", "")
     ctx = error.get("ctx") or {}

@@ -22,6 +22,8 @@ export const routes = {
   pricing: "/tseni",
   configurator: "/konfigurator",
   quoteBasket: "/zayavka",
+  /** Tool results the visitor keeps together before an enquiry (docs/PROJECT_BRIEF.md). */
+  projectBrief: "/proektno-rezyume",
   quotation: "/oferta",
   demoCentre: "/demo-tsentar",
   demoScenario: (slug: string) => `/demo-tsentar/${slug}`,

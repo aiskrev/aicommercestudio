@@ -124,6 +124,7 @@ export const adminEn: AdminDictionary = {
     syntheticTag: "synthetic",
   },
   lead: {
+    noCompany: "No company stated",
     back: "← All inquiries",
     backToList: "← Back to inquiries",
     panel: "Inquiry",
@@ -645,6 +646,24 @@ export const adminEn: AdminDictionary = {
     sendYourself: "Send it to the client yourself. Anyone who has the link can see the quotation.",
     withdrawNote: "Reason for withdrawing",
     withdraw: "Withdraw the quotation",
+  },
+  projectBrief: {
+    title: "Project summary from the client",
+    note: "Only the lines the client approved for sending. The numbers inform the conversation; they are not an approved price.",
+    goal: "Goal",
+    nextStep: "Preferred next step",
+    constraints: "Constraints",
+    questions: "The client doesn't know yet",
+    notStated: "not stated",
+    version: "version {version}",
+    groups: { entered: "Entered by the client", system: "Calculated or from a catalogue" },
+    origins: { estimate: "indicative", catalogue: "from the catalogue", demo: "example" },
+    checks: {
+      confirmed: "Recalculated, matches",
+      differs: "Does not match the recalculation",
+      not_checked: "Not recalculated",
+      other_version: "Older version of the tool",
+    },
   },
   quoteBasket: {
     title: "Quote request (basket)",

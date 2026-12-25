@@ -65,6 +65,7 @@ const EN_SEGMENTS: Record<string, string> = {
   tseni: "pricing",
   konfigurator: "configurator",
   zayavka: "quote-request",
+  "proektno-rezyume": "project-summary",
   oferta: "quotation",
   "demo-tsentar": "demo-centre",
   prilozhenie: "app",
@@ -109,7 +110,7 @@ const BG_SUBSEGMENTS: Record<string, Record<string, string>> = Object.fromEntrie
 );
 
 /** Query parameter names used by internal links; English URLs use English names. */
-const EN_QUERY: Record<string, string> = { usluga: "service", tip: "type", sreshta: "workshop" };
+const EN_QUERY: Record<string, string> = { usluga: "service", tip: "type", sreshta: "workshop", rezyume: "summary" };
 const EN_QUERY_VALUES: Record<string, Record<string, string>> = { tip: { oferta: "quote" } };
 const BG_QUERY = Object.fromEntries(Object.entries(EN_QUERY).map(([bg, en]) => [en, bg]));
 const BG_QUERY_VALUES: Record<string, Record<string, string>> = Object.fromEntries(

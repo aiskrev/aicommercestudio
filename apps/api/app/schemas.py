@@ -17,6 +17,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, mo
 from pydantic_core import PydanticCustomError
 
 from app.advisor.schemas import AdvisorAssessmentSummary
+from app.brief.schemas import ProjectBriefIn, ProjectBriefOut
+from app.config import get_settings
 from app.models import BudgetRange, InquiryType, LeadLocale, LeadStatus, Platform, ServiceKey, Timeline, WorkshopKey
 
 _CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -66,6 +68,9 @@ class StrictModel(BaseModel):
 
 class FormTokenOut(BaseModel):
     token: str
+    # What this server accepts, so that a newer page never sends a field an older API would reject.
+    company_required: bool = True
+    accepts: list[Literal["submission_key", "project_brief"]] = []
 
 
 class AiSector(enum.StrEnum):
@@ -215,7 +220,8 @@ class AiManagedDetails(StrictModel):
 class LeadCreate(StrictModel):
     service: ServiceKey
     name: str = Field(min_length=2, max_length=120)
-    company: str = Field(min_length=2, max_length=160)
+    # Required unless CONTACT_COMPANY_OPTIONAL is on; a written quote always needs it.
+    company: str | None = Field(default=None, min_length=2, max_length=160, validate_default=True)
     email: EmailStr = Field(max_length=254)
     phone: str | None = Field(default=None, max_length=40)
     message: str = Field(min_length=20, max_length=5000)
@@ -224,6 +230,10 @@ class LeadCreate(StrictModel):
     # Honeypot: real users never see or fill this field.
     website: str = Field(default="", max_length=200)
     form_token: str = Field(default="", max_length=200)
+    # Random id of one press of "send": a repeat after a lost connection finds the first record.
+    submission_key: uuid.UUID | None = None
+    # Results of the tools the visitor chose to attach (docs/PROJECT_BRIEF.md).
+    project_brief: ProjectBriefIn | None = None
     # Set when the visitor requests a consultation from an AI advisor assessment.
     advisor_assessment_id: uuid.UUID | None = None
     # Website language the inquiry was sent from (allowlist; older clients default to Bulgarian).
@@ -233,9 +243,20 @@ class LeadCreate(StrictModel):
     # Catalogue workshop or assessment the enquiry is about (sent from a workshop page).
     workshop: WorkshopKey | None = None
 
+    @field_validator("company", mode="before")
+    @classmethod
+    def _company(cls, value: Any) -> Any:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            if get_settings().contact_company_optional:
+                return None
+            raise _error("company_required", "Въведете име на фирма.")
+        return value
+
     @field_validator("name", "company")
     @classmethod
-    def _no_links(cls, value: str) -> str:
+    def _no_links(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         value = _clean_text(value)
         if _URL_LIKE.search(value):
             raise _error("no_links", "Полето не може да съдържа връзки или HTML.")
@@ -281,6 +302,7 @@ class LeadCreate(StrictModel):
 class QuoteRequestCreate(LeadCreate):
     """Request for a written quote: the contact fields plus structured project information."""
 
+    company: str = Field(min_length=2, max_length=160)
     platform: Platform
     budget_range: BudgetRange
     timeline: Timeline
@@ -407,7 +429,7 @@ class LeadSummaryOut(BaseModel):
     reference: str
     service: str
     name: str
-    company: str
+    company: str | None
     email: str
     status: str
     source: str
@@ -534,6 +556,8 @@ class LeadDetailOut(LeadSummaryOut):
     configurator: ConfiguratorDetailsOut | None = None
     # Quote basket sent as one quote request (source quote_basket); None otherwise.
     quote_basket: QuoteBasketDetailsOut | None = None
+    # Tool results the visitor attached to the enquiry (docs/PROJECT_BRIEF.md); None when nothing was attached.
+    project_brief: ProjectBriefOut | None = None
 
 
 class LeadPage(BaseModel):

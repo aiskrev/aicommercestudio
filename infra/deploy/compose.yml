@@ -126,6 +126,7 @@ services:
       # the same names from .env; both must agree (the API also refuses a production start while a release gate is open).
       # They were missing here: with only the API flag on, the pages would have kept answering 404.
       PROJECT_CONFIGURATOR_ENABLED: ${PROJECT_CONFIGURATOR_ENABLED:-false}
+      PROJECT_BRIEF_ENABLED: ${PROJECT_BRIEF_ENABLED:-false}
       QUOTE_BASKET_ENABLED: ${QUOTE_BASKET_ENABLED:-false}
       QUOTATIONS_ENABLED: ${QUOTATIONS_ENABLED:-false}
       COMMERCIAL_PROJECTS_ENABLED: ${COMMERCIAL_PROJECTS_ENABLED:-false}

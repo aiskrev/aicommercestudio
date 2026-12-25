@@ -199,12 +199,16 @@ export function validateContact(
   values: ContactValues,
   m: ValidationMessages,
   allowedServices: readonly string[],
+  /** False only when the API accepts a consultation without a company; a quote always needs one. */
+  companyRequired = true,
 ): ContactErrors {
   const errors: ContactErrors = {};
+  const mayOmitCompany = !companyRequired && values.inquiry_type !== "quote";
 
   if (!allowedServices.includes(values.service)) errors.service = m.service;
 
   for (const field of ["name", "company"] as const) {
+    if (field === "company" && mayOmitCompany && !values.company.trim()) continue;
     const error = textRule(values[field], LIMITS[field].min, LIMITS[field].max, m);
     if (error) errors[field] = error;
     else if (LINK_RE.test(values[field])) errors[field] = m.noLinks;
@@ -295,7 +299,7 @@ export function toPayload(values: ContactValues, formToken: string, locale = "bg
     ...aiManaged,
     service: values.service,
     name: values.name.trim(),
-    company: values.company.trim(),
+    ...(values.company.trim() ? { company: values.company.trim() } : {}),
     email: values.email.trim(),
     phone: values.phone.trim() || null,
     message: values.message.trim(),

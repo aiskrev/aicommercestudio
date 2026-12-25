@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 import secrets
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
+from sqlalchemy.exc import IntegrityError
 
+from app.brief import service as brief
 from app.config import get_settings
 from app.deps import AppSettings, DbSession, client_ip, enforce_rate_limit
 from app.errors import ApiError
-from app.models import InquiryType
+from app.i18n import validation_message
+from app.models import InquiryType, Lead
 from app.notifications import notify_new_lead
 from app.schemas import FormTokenOut, LeadCreate, LeadCreated, QuoteRequestCreate
 from app.security import hash_ip
@@ -38,7 +42,11 @@ def contact_rate_limit(request: Request) -> None:
 @router.get("/form-token", response_model=FormTokenOut)
 def form_token(response: Response, settings: AppSettings) -> FormTokenOut:
     response.headers["Cache-Control"] = "no-store"
-    return FormTokenOut(token=issue_form_token(settings.secret_key))
+    return FormTokenOut(
+        token=issue_form_token(settings.secret_key),
+        company_required=not settings.contact_company_optional,
+        accepts=["submission_key", *(["project_brief"] if settings.project_brief_enabled else [])],
+    )
 
 
 @router.post(
@@ -95,6 +103,11 @@ def _accept_submission(
             inquiry_type=inquiry_type,
         )
 
+    fingerprint = _check_optional_parts(payload, settings)
+    # Before the form token: a repeat after a lost connection may come when the token is no longer fresh.
+    if earlier := _repeated(db, payload, fingerprint):
+        return _created(earlier, payload, inquiry_type)
+
     token_problem = check_form_token(
         payload.form_token,
         settings.secret_key,
@@ -115,13 +128,22 @@ def _accept_submission(
             "spam_suspected",
         )
 
-    lead = leads.create_lead(
-        db,
-        payload,
-        privacy_notice_version=settings.privacy_notice_version,
-        ip_hash=ip_hash,
-        marketing_consent_version=settings.marketing_consent_version,
-    )
+    try:
+        lead = leads.create_lead(
+            db,
+            payload,
+            privacy_notice_version=settings.privacy_notice_version,
+            ip_hash=ip_hash,
+            marketing_consent_version=settings.marketing_consent_version,
+            submission_fingerprint=fingerprint,
+        )
+    except IntegrityError:
+        # Two copies of the same press of "send" arrived together: the other one stored the enquiry.
+        db.rollback()
+        earlier = _repeated(db, payload, fingerprint)
+        if earlier is None:
+            raise
+        return _created(earlier, payload, inquiry_type)
     logger.info(
         "lead_created",
         extra={"lead": lead.reference, "service": lead.service, "inquiry_type": lead.inquiry_type},
@@ -129,6 +151,45 @@ def _accept_submission(
     background.add_task(
         notify_new_lead, settings, str(lead.id), lead.reference, lead.service, lead.inquiry_type, lead.locale
     )
+    return _created(lead, payload, inquiry_type)
+
+
+def _created(lead: Lead, payload: LeadCreate, inquiry_type: InquiryType) -> LeadCreated:
     return LeadCreated(
         reference=lead.reference, message=SUCCESS_MESSAGES[payload.locale.value], inquiry_type=inquiry_type
     )
+
+
+def _check_optional_parts(payload: LeadCreate, settings: AppSettings) -> str:
+    """A brief is refused while the feature is off; then the digest of what is being sent."""
+    if payload.project_brief is not None and not settings.project_brief_enabled:
+        raise ApiError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Моля, коригирайте маркираните полета.",
+            "validation_error",
+            errors=[
+                {
+                    "field": "project_brief",
+                    "message": validation_message("project_brief", payload.locale.value) or "",
+                    "type": "project_brief",
+                }
+            ],
+        )
+    return brief.fingerprint(
+        payload.model_dump(mode="json", exclude={"form_token", "website", "submission_key"}), settings.secret_key
+    )
+
+
+def _repeated(db: DbSession, payload: LeadCreate, fingerprint: str) -> Lead | None:
+    """The enquiry this operation already created. The same id with other content is refused, never merged."""
+    earlier = leads.submitted_before(db, payload.submission_key) if payload.submission_key else None
+    if earlier is None:
+        return None
+    if not hmac.compare_digest(earlier.submission_fingerprint or "", fingerprint):
+        raise ApiError(
+            status.HTTP_409_CONFLICT,
+            "Това запитване вече е изпратено с друго съдържание. Презаредете страницата, за да изпратите ново.",
+            "submission_conflict",
+        )
+    logger.info("lead_submission_repeated", extra={"lead": earlier.reference})
+    return earlier

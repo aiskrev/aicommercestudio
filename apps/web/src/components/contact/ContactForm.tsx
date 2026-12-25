@@ -22,7 +22,12 @@ import {
   validateContact,
 } from "@/lib/contact-validation";
 import { trackFunnelEvent } from "@/lib/analytics";
-import { fetchFormToken, submitLead } from "@/lib/public-api";
+import { BriefAttachment } from "@/components/contact/BriefAttachment";
+import { QUESTIONS_FOR, type ServiceAnswers, ServiceQuestions } from "@/components/contact/ServiceQuestions";
+import { briefTexts } from "@/i18n/brief";
+import { EMPTY_BRIEF, isEmptyBrief, toBriefPayload, toItem, withItem } from "@/lib/project-brief";
+import { clearBrief, loadBriefSpec, openBrief, useBrief } from "@/lib/project-brief-store";
+import { type FormAccess, fetchFormAccess, submitLead } from "@/lib/public-api";
 
 export interface ServiceOption {
   value: string;
@@ -50,6 +55,8 @@ interface Props {
   /** Workshop or assessment the enquiry is about (lib/workshops.ts); sent as `workshop`, removable. */
   initialWorkshop?: { key: string; title: string };
   workshopLabels?: { about: string; remove: string };
+  /** The visitor pressed "attach to an enquiry" on the project summary page. */
+  attachBrief?: boolean;
 }
 
 type Status = "idle" | "submitting" | "success";
@@ -92,6 +99,7 @@ export function ContactForm({
   aiLabels,
   initialWorkshop,
   workshopLabels,
+  attachBrief = false,
 }: Props) {
   const [workshop, setWorkshop] = useState(initialWorkshop);
   const allowed = services.map((s) => s.value);
@@ -105,16 +113,33 @@ export function ContactForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [reference, setReference] = useState("");
-  const [token, setToken] = useState("");
+  const [access, setAccess] = useState<FormAccess>({ token: "", companyRequired: true, accepts: [] });
+  const briefAccepted = access.accepts.includes("project_brief");
+  const briefState = useBrief(briefAccepted);
+  const hasBrief = briefState !== null && !isEmptyBrief(briefState.brief);
+  const [attached, setAttached] = useState(attachBrief);
+  const [sentBrief, setSentBrief] = useState(false);
+  const [answers, setAnswers] = useState<ServiceAnswers>({});
+  // The id of one press of "send": it is reused only while exactly the same content is sent again.
+  const operation = useRef<{ content: string; key: string } | null>(null);
+  const companyRequired = access.companyRequired || values.inquiry_type === "quote";
   const summaryRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
-    fetchFormToken().then((value) => active && setToken(value));
+    void fetchFormAccess().then(async (value) => {
+      if (active) setAccess(value);
+      if (!attachBrief || !value.accepts.includes("project_brief")) return;
+      // Arriving from the summary page: suggest the service of the first result, unless one is already chosen.
+      const [spec, brief] = await Promise.all([loadBriefSpec(), openBrief()]);
+      const suggested = spec.tools[brief.items[0]?.tool]?.service;
+      if (active && suggested && allowed.includes(suggested)) setValues((current) => (current.service ? current : { ...current, service: suggested }));
+    });
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened form
   }, []);
 
   useEffect(() => {
@@ -130,7 +155,7 @@ export function ContactForm({
   function validateOnBlur(field: ContactField) {
     const value = values[field];
     if (typeof value === "string" && !value.trim()) return;
-    const fieldError = validateContact(values, messages, allowed)[field];
+    const fieldError = validateContact(values, messages, allowed, access.companyRequired)[field];
     setErrors((current) => ({ ...current, [field]: fieldError }));
   }
 
@@ -149,7 +174,7 @@ export function ContactForm({
     if (status === "submitting") return;
     setFormError(null);
 
-    const clientErrors = validateContact(values, messages, allowed);
+    const clientErrors = validateContact(values, messages, allowed, access.companyRequired);
     // The outline alone is not a project description.
     if (values.message.trim() === labels.messageTemplate.trim()) clientErrors.message = messages.required;
     if (Object.keys(clientErrors).length > 0) {
@@ -158,15 +183,26 @@ export function ContactForm({
     }
 
     setStatus("submitting");
-    const payload = { ...toPayload(values, token, locale), ...(workshop ? { workshop: workshop.key } : {}) };
+    const brief = briefAccepted ? await approvedBrief() : null;
+    const { form_token, ...content } = {
+      ...toPayload(values, access.token, locale),
+      ...(workshop ? { workshop: workshop.key } : {}),
+      ...(advisorAssessmentId ? { advisor_assessment_id: advisorAssessmentId } : {}),
+      ...(brief ? { project_brief: brief } : {}),
+    };
     const result = await submitLead(
-      advisorAssessmentId ? { ...payload, advisor_assessment_id: advisorAssessmentId } : payload,
+      { ...content, form_token, ...(access.accepts.includes("submission_key") ? { submission_key: operationKey(JSON.stringify(content)) } : {}) },
       submissionEndpoint(values),
       locale,
     );
     if (result.ok) {
+      operation.current = null;
       setReference(result.reference);
       setStatus("success");
+      if (attached && hasBrief) {
+        setSentBrief(true);
+        void clearBrief();
+      }
       // A quote request and a consultation request are told apart by the kind the visitor chose; nothing else is read.
       trackFunnelEvent(values.inquiry_type === "quote" ? "quote_request_submitted" : "consultation_requested", locale);
       return;
@@ -174,26 +210,45 @@ export function ContactForm({
 
     setStatus("idle");
     if (result.kind === "validation") {
-      showErrors(result.fieldErrors as ContactErrors, result.message || labels.errorSummary);
+      showErrors(result.fieldErrors as ContactErrors, result.fieldErrors.project_brief || result.message || labels.errorSummary);
     } else if (result.kind === "rate_limited") {
       showErrors({}, labels.rateLimited);
     } else if (result.kind === "network") {
       showErrors({}, labels.networkError);
     } else if (result.kind === "rejected") {
-      setToken(await fetchFormToken());
+      setAccess(await fetchFormAccess());
       showErrors({}, result.message || labels.genericError);
     } else {
       showErrors({}, labels.genericError);
     }
   }
 
+  /** Only what the visitor attached, plus the optional answers for the chosen service. */
+  async function approvedBrief() {
+    const spec = await loadBriefSpec();
+    let brief = attached && briefState ? briefState.brief : EMPTY_BRIEF;
+    const asked = Object.fromEntries(Object.entries(answers).filter(([key]) => QUESTIONS_FOR[values.service]?.includes(key)));
+    const item = toItem(spec, "service_questions", asked);
+    if (item) brief = withItem(brief, item);
+    return toBriefPayload(brief, spec, locale);
+  }
+
+  function operationKey(content: string): string {
+    if (operation.current?.content !== content) operation.current = { content, key: newOperationKey() };
+    return operation.current.key;
+  }
+
   function reset() {
+    setAnswers({});
+    setAttached(false);
+    setSentBrief(false);
+    operation.current = null;
     setValues((current) => ({ ...emptyContactValues("", current.inquiry_type), ai_communication_language: locale }));
     setErrors({});
     setFormError(null);
     setReference("");
     setStatus("idle");
-    fetchFormToken().then(setToken);
+    fetchFormAccess().then(setAccess);
   }
 
   if (status === "success") {
@@ -213,6 +268,7 @@ export function ContactForm({
         <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-line-default bg-surface-page px-4 py-3 text-fg-secondary">
           {labels.successReference}: <strong className="font-mono text-lg tracking-wider text-fg">{reference}</strong>
         </p>
+        {sentBrief && <p className="mt-4 text-sm text-fg-muted">{briefTexts[locale].form.clearedAfter}</p>}
         {nextSteps && nextSteps.length > 0 && (
           <ol className="mt-6 grid gap-3">
             {nextSteps.map((step, index) => (
@@ -342,7 +398,7 @@ export function ContactForm({
             onBlur={() => validateOnBlur("name")}
           />
         </Field>
-        <Field id="company" label={labels.company} required requiredLabel={labels.required} error={errors.company}>
+        <Field id="company" label={companyRequired ? labels.company : `${labels.company} (${labels.optional})`} required={companyRequired} requiredLabel={labels.required} error={errors.company}>
           <input
             id="contact-company"
             name="company"
@@ -449,6 +505,9 @@ export function ContactForm({
           <p className="text-xs text-fg-muted">{inquiry.budgetNote}</p>
         </div>
       )}
+
+      {briefAccepted && <ServiceQuestions locale={locale} service={values.service} answers={answers} onChange={setAnswers} />}
+      {hasBrief && <BriefAttachment locale={locale} brief={briefState.brief} spec={briefState.spec} attached={attached} onChange={setAttached} />}
 
       {aiManaged && (
         <AiManagedFields
@@ -575,6 +634,13 @@ export function ContactForm({
       </div>
     </form>
   );
+}
+
+/** `randomUUID` needs a secure context; a plain-http preview still gets a random id. */
+function newOperationKey(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20)}`;
 }
 
 /** Numbered divider that groups related fields (visual only; fields keep their own labels). */
