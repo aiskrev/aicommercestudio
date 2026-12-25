@@ -44,8 +44,13 @@ export default async function AppPage({ params }: PageProps<"/[locale]/prilozhen
       />
       <PageHero eyebrow={page.eyebrow} title={page.title} lead={page.lead}>
         <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="#android-title" size="lg">{android.title}</ButtonLink>
-          <ButtonLink href="#iphone-title" size="lg" variant="secondary">{iphone.title}</ButtonLink>
+          {/* Plain links: next/link does not scroll again to a #section that is already in the address. */}
+          <a href="#android-title" className={buttonClass("primary", "lg")}>
+            <span className="btn-label">{android.title}</span>
+          </a>
+          <a href="#iphone-title" className={buttonClass("secondary", "lg")}>
+            <span className="btn-label">{iphone.title}</span>
+          </a>
         </div>
       </PageHero>
 

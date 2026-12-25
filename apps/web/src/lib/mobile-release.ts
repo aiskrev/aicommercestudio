@@ -35,3 +35,6 @@ export function parseMobileRelease(value: unknown): MobileRelease | null {
 
 /** `null` until there is a published file: the page answers 404 and nothing links to it. */
 export const mobileRelease = parseMobileRelease(release);
+
+/** Always leads to the current Android file (app/android.apk/route.ts). */
+export const androidFilePath = "/android.apk";

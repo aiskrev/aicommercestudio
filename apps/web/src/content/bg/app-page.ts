@@ -12,7 +12,7 @@ export const appPage = {
       title: "За Android",
       text: "Безплатно приложение. Основните инструменти работят и без интернет. Сваля се от този сайт, не от Google Play.",
       button: "Свалете за Android",
-      qr: "QR код към страницата за сваляне на приложението за Android",
+      qr: "QR код за сваляне на приложението за Android",
     },
     iphone: {
       title: "За iPhone",
