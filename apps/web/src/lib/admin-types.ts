@@ -578,3 +578,49 @@ export interface AnalyticsVisits {
   day: string;
   visits: AnalyticsVisit[];
 }
+
+/** The owner's control panel (docs/CONTROL_PANEL.md). */
+export interface ControlMetric {
+  key: string;
+  basis: "now" | "period";
+  unit: "count" | "minutes" | "eur";
+  value: number | null;
+  counted: number;
+  of: number;
+  status: "ok" | "empty" | "no_source";
+}
+
+export interface ControlBusiness {
+  period_from: string;
+  period_to: string;
+  timezone: string;
+  generated_at: string;
+  excluded_demo: number;
+  metrics: ControlMetric[];
+  cohort: { window_days: number; enquiries: number; accepted: number; mature: boolean; share: number | null };
+  quotations: {
+    lead_reference: string;
+    proposal_id: string;
+    version: number;
+    status: string;
+    published_at: string;
+    valid_until: string | null;
+    decided_at: string | null;
+  }[];
+  gaps: { key: string; count: number }[];
+}
+
+export interface ControlTechnical {
+  modules: { key: string; enabled: boolean }[];
+  last_check: {
+    finished_at: string;
+    age_hours: number;
+    stale: boolean;
+    host: string;
+    pages: number;
+    problems: number;
+    findings: Record<string, string[]>;
+  } | null;
+  failed_since: string | null;
+  stale_after_hours: number;
+}

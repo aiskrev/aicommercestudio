@@ -71,9 +71,9 @@ if ($Suite -in @("api", "web", "all")) {
         $global:LASTEXITCODE = $bad
     }
     # Project brief contract: generated from the site content (project-brief-spec.test.ts); the API validates against the copy.
-    Invoke-Suite "Project brief contract and ROI vectors (API = web copy)" {
+    Invoke-Suite "Project brief contract, ROI vectors and event dictionary (API = web copy)" {
         $bad = 0
-        foreach ($pair in @(@("apps/api/app/brief/spec.json", "apps/web/src/lib/project-brief-spec.json"), @("apps/api/tests/fixtures/roi.vectors.json", "apps/web/src/lib/roi.vectors.json"))) {
+        foreach ($pair in @(@("apps/api/app/brief/spec.json", "apps/web/src/lib/project-brief-spec.json"), @("apps/api/app/analytics/events.json", "apps/web/src/lib/analytics-events.json"), @("apps/api/tests/fixtures/roi.vectors.json", "apps/web/src/lib/roi.vectors.json"))) {
             if ((Get-FileHash $pair[0]).Hash -ne (Get-FileHash $pair[1]).Hash) { Write-Host "$($pair[0]) differs from $($pair[1]) (copy the web file)" -ForegroundColor Red; $bad = 1 }
         }
         $global:LASTEXITCODE = $bad

@@ -1,11 +1,12 @@
 import type { AdminDictionary } from "@/i18n/admin/bg";
+import { controlEn } from "@/i18n/admin/control";
 
 export const adminEn: AdminDictionary = {
-  meta: { title: "Administration", login: "Log in", dashboard: "Dashboard", leads: "Inquiries", lead: "Inquiry", ai: "AI approvals", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", operations: "AI operations", catalogue: "Service catalogue", staff: "Staff and roles", projects: "Projects", crm: "CRM" },
+  meta: { title: "Administration", login: "Log in", dashboard: "Dashboard", leads: "Inquiries", lead: "Inquiry", ai: "AI approvals", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", operations: "AI operations", catalogue: "Service catalogue", staff: "Staff and roles", projects: "Projects", crm: "CRM", control: "Control panel" },
   shell: {
     brand: "Administration",
     navLabel: "Administration",
-    nav: { dashboard: "Dashboard", leads: "Inquiries", ai: "AI approvals", operations: "AI operations", catalogue: "Catalogue", staff: "Staff and roles", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", projects: "Projects", crm: "CRM" },
+    nav: { dashboard: "Dashboard", leads: "Inquiries", ai: "AI approvals", operations: "AI operations", catalogue: "Catalogue", staff: "Staff and roles", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", projects: "Projects", crm: "CRM", control: "Control panel" },
     logout: "Log out",
     loggingOut: "Logging out…",
     toSite: "← Back to the website",
@@ -713,6 +714,7 @@ export const adminEn: AdminDictionary = {
     decidedBy: " by {name}",
     decidedAt: " on {date}",
   },
+  control: controlEn,
   analytics: {
     title: "Site statistics",
     description: "Anonymous visits and clicks, with no cookies and no IP address.",

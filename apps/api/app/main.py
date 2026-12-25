@@ -28,6 +28,7 @@ from app.routers import (
     admin_auth,
     admin_catalogue,
     admin_compliance,
+    admin_control,
     admin_crm,
     admin_opportunities,
     admin_project_documents,
@@ -222,6 +223,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(zone.router)
     app.include_router(analytics.router)
     app.include_router(admin_analytics.router)
+    app.include_router(admin_control.router)
     app.include_router(compliance.router)
     app.include_router(admin_compliance.router)
     app.include_router(marketing.router)

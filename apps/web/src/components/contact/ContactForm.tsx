@@ -112,6 +112,7 @@ export function ContactForm({
   const [errors, setErrors] = useState<ContactErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const started = useRef(false);
   const [reference, setReference] = useState("");
   const [access, setAccess] = useState<FormAccess>({ token: "", companyRequired: true, accepts: [] });
   const briefAccepted = access.accepts.includes("project_brief");
@@ -147,6 +148,10 @@ export function ContactForm({
   }, [status]);
 
   function update<K extends ContactField>(field: K, value: ContactValues[K]) {
+    if (!started.current) {
+      started.current = true;
+      trackFunnelEvent("contact_started", locale);
+    }
     setValues((current) => ({ ...current, [field]: value }));
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
   }

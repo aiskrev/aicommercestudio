@@ -826,3 +826,13 @@ Anonymous, cookieless page views and clicks (see [ANALYTICS.md](ANALYTICS.md)). 
 | POST | `/api/public/analytics` | Body `{"events": [{"type": "view" \| "click" \| "tool", "path", "locale", "label"?, "target"?, "referrer"?}]}` (1–20 events). Always answers `{"enabled": bool}`; nothing is stored while the feature is off, for Do Not Track / Global Privacy Control, robots, signed-in staff and paths that are not public pages. Rate limited per client (`ANALYTICS_RATE_LIMIT`) |
 | GET | `/api/admin/analytics/summary` | Administrators. Query `days` 1–180 (default 30, Sofia time). Views, visits, clicks, daily series, top pages, top clicks (page, label, target), referrers, devices, languages and tool events |
 | GET | `/api/admin/analytics/visits` | Administrators. Query `limit` ≤ 50. The latest visits of today as anonymous paths: the pages one visitor opened and what they clicked, in order |
+
+## Control panel
+
+What the owner needs to see, with the source of every figure (see [CONTROL_PANEL.md](CONTROL_PANEL.md)). Read only.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/admin/control/business` | Administrators. Query `from`, `to` (days in Sofia, at most 366; default the last 30). Figures with `basis`, `value`, `counted`, `of` and `status` (`no_source` when nothing can be counted), the cohort of the period, quotations by version, missing data |
+| GET | `/api/admin/control/business.csv` | Administrators. The same as CSV: no personal data, formula-safe, audited |
+| GET | `/api/admin/control/technical` | Every staff role. Optional parts (on or off) and the last stored report of `site-check` |

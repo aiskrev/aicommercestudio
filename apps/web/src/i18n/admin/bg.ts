@@ -1,13 +1,14 @@
+import { controlBg } from "@/i18n/admin/control";
 /**
  * Admin panel strings (Bulgarian, the reference). `{name}` placeholders are filled with `fmt()`.
  * en.ts must have exactly the same shape (`AdminDictionary`).
  */
 export const adminBg = {
-  meta: { title: "Администрация", login: "Вход", dashboard: "Табло", leads: "Запитвания", lead: "Запитване", ai: "AI одобрения", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", operations: "AI операции", catalogue: "Каталог на услугите", staff: "Персонал и роли", projects: "Проекти", crm: "CRM" },
+  meta: { title: "Администрация", login: "Вход", dashboard: "Табло", leads: "Запитвания", lead: "Запитване", ai: "AI одобрения", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", operations: "AI операции", catalogue: "Каталог на услугите", staff: "Персонал и роли", projects: "Проекти", crm: "CRM", control: "Контролен панел" },
   shell: {
     brand: "Администрация",
     navLabel: "Администрация",
-    nav: { dashboard: "Табло", leads: "Запитвания", ai: "AI одобрения", operations: "AI операции", catalogue: "Каталог", staff: "Персонал и роли", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", projects: "Проекти", crm: "CRM" },
+    nav: { dashboard: "Табло", leads: "Запитвания", ai: "AI одобрения", operations: "AI операции", catalogue: "Каталог", staff: "Персонал и роли", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", projects: "Проекти", crm: "CRM", control: "Контролен панел" },
     logout: "Изход",
     loggingOut: "Изход…",
     toSite: "← Към сайта",
@@ -716,6 +717,7 @@ export const adminBg = {
     decidedBy: " от {name}",
     decidedAt: " на {date}",
   },
+  control: controlBg,
   analytics: {
     title: "Статистика на сайта",
     description: "Анонимни посещения и кликове, без бисквитки и без IP адрес.",

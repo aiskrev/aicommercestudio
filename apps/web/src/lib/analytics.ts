@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import dictionary from "@/lib/analytics-events.json";
 import type { ToolKey } from "@/lib/tools";
 
 /**
@@ -16,15 +17,9 @@ export type ToolEventName = "tool_opened" | "tool_started" | "step_completed" | 
  * contact detail, no amount. They use the same anonymous, cookieless, consent-free pipeline as the tool events (the
  * site never measures the customer area, so there is no registration event: D-46), and are labelled `funnel:<name>`.
  */
-export const FUNNEL_EVENTS = [
-  "configurator_started",
-  "configurator_step_completed",
-  "configurator_completed",
-  "quote_basket_updated",
-  "quote_request_submitted",
-  "consultation_requested",
-] as const;
-export type FunnelEventName = (typeof FUNNEL_EVENTS)[number];
+export type FunnelEventName = keyof typeof dictionary.funnel_events;
+export const FUNNEL_EVENTS = Object.keys(dictionary.funnel_events) as FunnelEventName[];
+const allowedValues = (name: string): readonly string[] => (dictionary.funnel_events as Record<string, { values?: string[] }>)[name]?.values ?? [];
 
 export type ExportFormat = "print" | "text" | "link" | "pdf";
 
@@ -54,15 +49,25 @@ export function sanitizeToolEvent(input: ToolEvent & Record<string, unknown>): T
   const totalSteps = int(input.totalSteps);
   if (step !== undefined) event.step = step;
   if (totalSteps !== undefined) event.totalSteps = totalSteps;
-  if (typeof input.result === "string" && RESULT_PATTERN.test(input.result)) event.result = input.result;
+  if (typeof input.result === "string" && RESULT_PATTERN.test(input.result) && (input.tool !== "funnel" || allowedValues(input.name).includes(input.result))) event.result = input.result;
   if (typeof input.format === "string" && FORMATS.has(input.format)) event.format = input.format as ExportFormat;
   return event;
 }
 
-/** One funnel step. Only the allow-listed names are accepted; anything else is dropped. */
+/** One funnel step. Only the names of the dictionary are accepted; an event that needs a category is dropped here. */
 export function trackFunnelEvent(name: FunnelEventName, locale: Locale, step?: number): void {
-  if (!(FUNNEL_EVENTS as readonly string[]).includes(name)) return;
+  if (!FUNNEL_EVENTS.includes(name) || allowedValues(name).length > 0) return;
   trackToolEvent({ name, tool: "funnel", locale, ...(step !== undefined ? { step } : {}) });
+}
+
+/** A funnel event with one category from the closed list of the dictionary; any other value drops the event. */
+export function trackFunnelChoice(name: FunnelEventName, locale: Locale, value: string): void {
+  if (allowedValues(name).includes(value)) trackToolEvent({ name, tool: "funnel", locale, result: value });
+}
+
+/** The label the statistics store: `<tool>:<event>`, and for funnel events with a closed list also `=<value>`. */
+export function eventLabel(event: ToolEvent): string {
+  return `${event.tool}:${event.name}${event.tool === "funnel" && event.result ? `=${event.result}` : ""}`;
 }
 
 export function registerAnalyticsSink(sink: Sink): () => void {

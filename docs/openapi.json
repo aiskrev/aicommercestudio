@@ -13627,6 +13627,169 @@
         }
       }
     },
+    "/api/admin/control/business": {
+      "get": {
+        "tags": [
+          "admin-control"
+        ],
+        "summary": "Business figures of a period, with what each one means",
+        "operationId": "business_figures_api_admin_control_business_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day, Europe/Sofia",
+              "title": "From"
+            },
+            "description": "First day, Europe/Sofia"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included",
+              "title": "To"
+            },
+            "description": "Last day, included"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/control/business.csv": {
+      "get": {
+        "tags": [
+          "admin-control"
+        ],
+        "summary": "The same figures as CSV (formula-safe, audited)",
+        "operationId": "business_csv_api_admin_control_business_csv_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day, Europe/Sofia",
+              "title": "From"
+            },
+            "description": "First day, Europe/Sofia"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day, included",
+              "title": "To"
+            },
+            "description": "Last day, included"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/control/technical": {
+      "get": {
+        "tags": [
+          "admin-control"
+        ],
+        "summary": "Optional parts (on or off) and the last site check",
+        "operationId": "technical_api_admin_control_technical_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TechnicalOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/accounts/data/export": {
       "get": {
         "tags": [
@@ -17552,6 +17715,70 @@
         ],
         "title": "Build"
       },
+      "BusinessOut": {
+        "properties": {
+          "period_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Period From"
+          },
+          "period_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Period To"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "excluded_demo": {
+            "type": "integer",
+            "title": "Excluded Demo"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/Metric-Output"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/Cohort"
+          },
+          "quotations": {
+            "items": {
+              "$ref": "#/components/schemas/QuotationRow"
+            },
+            "type": "array",
+            "title": "Quotations"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "type": "array",
+            "title": "Gaps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_from",
+          "period_to",
+          "timezone",
+          "generated_at",
+          "excluded_demo",
+          "metrics",
+          "cohort",
+          "quotations",
+          "gaps"
+        ],
+        "title": "BusinessOut"
+      },
       "BusinessType": {
         "type": "string",
         "enum": [
@@ -18154,6 +18381,56 @@
         ],
         "title": "ChangeOut"
       },
+      "CheckOut": {
+        "properties": {
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          },
+          "age_hours": {
+            "type": "integer",
+            "title": "Age Hours"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "pages": {
+            "type": "integer",
+            "title": "Pages"
+          },
+          "problems": {
+            "type": "integer",
+            "title": "Problems"
+          },
+          "findings": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Findings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finished_at",
+          "age_hours",
+          "stale",
+          "host",
+          "pages",
+          "problems",
+          "findings"
+        ],
+        "title": "CheckOut"
+      },
       "CheckoutIn": {
         "properties": {
           "offer": {
@@ -18396,6 +18673,47 @@
           "code"
         ],
         "title": "CodeIn"
+      },
+      "Cohort": {
+        "properties": {
+          "window_days": {
+            "type": "integer",
+            "title": "Window Days"
+          },
+          "enquiries": {
+            "type": "integer",
+            "title": "Enquiries"
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "mature": {
+            "type": "boolean",
+            "title": "Mature"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_days",
+          "enquiries",
+          "accepted",
+          "mature",
+          "share"
+        ],
+        "title": "Cohort",
+        "description": "Enquiries of the period followed for `window_days`. `share` only when all of them had the whole window."
       },
       "CollectIn": {
         "properties": {
@@ -21173,6 +21491,24 @@
         "title": "Freshness",
         "description": "Always present: where the numbers come from and how old the newest record is."
       },
+      "Gap": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "count"
+        ],
+        "title": "Gap"
+      },
       "Group": {
         "properties": {
           "key": {
@@ -23401,7 +23737,7 @@
         ],
         "title": "MetaOut"
       },
-      "Metric": {
+      "Metric-Input": {
         "type": "string",
         "enum": [
           "error_rate_percent",
@@ -23410,6 +23746,71 @@
           "estimated_cost"
         ],
         "title": "Metric"
+      },
+      "Metric-Output": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "now",
+              "period"
+            ],
+            "title": "Basis"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "minutes",
+              "eur"
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "counted": {
+            "type": "integer",
+            "title": "Counted"
+          },
+          "of": {
+            "type": "integer",
+            "title": "Of"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "empty",
+              "no_source"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "basis",
+          "unit",
+          "value",
+          "counted",
+          "of",
+          "status"
+        ],
+        "title": "Metric",
+        "description": "One figure with what it means. `value` is empty when there is nothing to count from: that is not a zero."
       },
       "MfaCodeIn": {
         "properties": {
@@ -23717,6 +24118,24 @@
           "milestones"
         ],
         "title": "MilestonesIn"
+      },
+      "ModuleOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "enabled"
+        ],
+        "title": "ModuleOut"
       },
       "MonthlyVolume": {
         "type": "string",
@@ -26712,6 +27131,73 @@
           "quotation"
         ],
         "title": "QuotationPublished"
+      },
+      "QuotationRow": {
+        "properties": {
+          "lead_reference": {
+            "type": "string",
+            "title": "Lead Reference"
+          },
+          "proposal_id": {
+            "type": "string",
+            "title": "Proposal Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "accepted",
+              "declined",
+              "withdrawn",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_reference",
+          "proposal_id",
+          "version",
+          "status",
+          "published_at",
+          "valid_until",
+          "decided_at"
+        ],
+        "title": "QuotationRow"
       },
       "QuotationStaffOut": {
         "properties": {
@@ -31493,6 +31979,51 @@
         ],
         "title": "TeamSubmitted"
       },
+      "TechnicalOut": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleOut"
+            },
+            "type": "array",
+            "title": "Modules"
+          },
+          "last_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failed_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Since"
+          },
+          "stale_after_hours": {
+            "type": "integer",
+            "title": "Stale After Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modules",
+          "last_check",
+          "failed_since",
+          "stale_after_hours"
+        ],
+        "title": "TechnicalOut"
+      },
       "TelemetryNote": {
         "properties": {
           "connected": {
@@ -31547,7 +32078,7 @@
             "title": "Agent Id"
           },
           "metric": {
-            "$ref": "#/components/schemas/Metric"
+            "$ref": "#/components/schemas/Metric-Input"
           },
           "threshold": {
             "anyOf": [

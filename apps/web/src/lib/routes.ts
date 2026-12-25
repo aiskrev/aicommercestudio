@@ -69,6 +69,7 @@ export const routes = {
   adminLead: (id: string) => `/admin/leads/${id}`,
   adminActivity: "/admin/activity",
   adminAnalytics: "/admin/analytics",
+  adminControl: "/admin/control",
   adminCompliance: "/admin/compliance",
   adminAiActions: "/admin/ai",
   adminAccount: "/admin/account",

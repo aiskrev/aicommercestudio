@@ -130,6 +130,28 @@ def test_tool_events_are_stored_with_their_name(on, visitor, db):
     assert (row.kind, row.label, row.target) == ("tool", "advisor:tool_started", None)
 
 
+def test_only_events_of_the_dictionary_are_stored(on, visitor, db):
+    base = {"type": "tool", "path": "/bg", "locale": "bg"}
+    refused = [
+        "roi:net 1100",
+        "funnel:goal_selected",
+        "funnel:goal_selected=Мария Иванова",
+        "funnel:consultation_requested=ABCD1234",
+        "funnel:unknown",
+        "tool_started",
+    ]
+    send(visitor, *({**base, "label": label} for label in refused))
+    assert rows(db) == []
+    accepted = [
+        "funnel:goal_selected=new_site",
+        "funnel:brief_updated=roi",
+        "funnel:contact_started",
+        "roi:tool_completed",
+    ]
+    send(visitor, *({**base, "label": label} for label in accepted))
+    assert [row.label for row in rows(db)] == accepted
+
+
 @pytest.mark.parametrize(
     "path",
     [

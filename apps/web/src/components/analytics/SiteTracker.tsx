@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import type { Locale } from "@/i18n/config";
-import { registerAnalyticsSink } from "@/lib/analytics";
+import { eventLabel, registerAnalyticsSink } from "@/lib/analytics";
 import {
   type Collector,
   createCollector,
@@ -43,7 +43,7 @@ export function SiteTracker({ locale }: { locale: Locale }) {
     };
     const unregister = registerAnalyticsSink((tool) => {
       const path = window.location.pathname;
-      if (isMeasuredPath(path)) instance.push({ type: "tool", path, locale, label: `${tool.tool}:${tool.name}` });
+      if (isMeasuredPath(path)) instance.push({ type: "tool", path, locale, label: eventLabel(tool) });
     });
 
     document.addEventListener("click", onClick, { capture: true });

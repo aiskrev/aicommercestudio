@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/primitives";
 import { briefTexts } from "@/i18n/brief";
 import { type Locale, localizePath } from "@/i18n/config";
+import { trackFunnelChoice } from "@/lib/analytics";
 import { type FactInput, differs, toItem, withItem } from "@/lib/project-brief";
 import { changeBrief, useBrief } from "@/lib/project-brief-store";
 import { routes } from "@/lib/routes";
@@ -40,7 +41,8 @@ export function AddToBrief({ locale, tool, facts, label, merge = false, classNam
         if (!item) throw new Error("nothing to add");
         return withItem(brief, item);
       });
-      if (!next.items.some((item) => item.tool === tool)) setMessage(t.failed);
+      if (!next.items.some((item) => item.tool === tool)) return setMessage(t.failed);
+      trackFunnelChoice("brief_updated", locale, tool);
     } catch {
       setMessage(t.failed);
     }

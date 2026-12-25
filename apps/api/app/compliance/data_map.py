@@ -1,6 +1,6 @@
 """Data map of the commercial expansion (docs/SECURITY_GDPR_REVIEW_COMMERCIAL.md).
 
-One entry for every table added by migrations 0026 to 0032: what personal data it can hold, who owns it, who can read it,
+One entry for every table added since migration 0026: what personal data it can hold, who owns it, who can read it,
 how it is erased, how the person gets it back and how long it is kept. A test (`tests/test_data_map.py`) fails when a table
 created by those migrations has no entry, and checks the claims that can be checked in code: a table that "goes with its
 lead" has a cascading foreign key to leads, one that "goes with its project" has one to the project, one that "expires" has
@@ -117,7 +117,16 @@ DATA_MAP: dict[str, Entry] = {
         "with the enquiry; a task is cancelled, never deleted",
         "maintenance",
     ),
+    "site_check_reports": Entry(
+        "none",
+        "the site itself (public addresses and what is wrong with them)",
+        "every staff role",
+        "expires",
+        "none",
+        "90 days after the check",
+        "maintenance",
+    ),
 }
 
-#: The tables the map must cover: those created by migrations 0026 to 0032 (found by the test from the migration files).
+#: The tables the map must cover: those created since migration 0026 (found by the test from the migration files).
 FIRST_COMMERCIAL_REVISION = 26

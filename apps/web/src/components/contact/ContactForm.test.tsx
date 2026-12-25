@@ -125,8 +125,11 @@ describe("ContactForm", () => {
     await user.click(screen.getByRole("button", { name: bg.form.submit }));
     await screen.findByTestId("contact-success");
     unregister();
-    expect(sink).toHaveBeenCalledTimes(1);
-    expect(sink.mock.calls[0][0]).toEqual({ name: "consultation_requested", tool: "funnel", locale: "bg" });
+    // The first change of a field, once, and the confirmed enquiry.
+    expect(sink.mock.calls.map(([event]) => event)).toEqual([
+      { name: "contact_started", tool: "funnel", locale: "bg" },
+      { name: "consultation_requested", tool: "funnel", locale: "bg" },
+    ]);
     expect(JSON.stringify(sink.mock.calls)).not.toMatch(/ivan|AB12CD34|example.com/i);
   });
 
