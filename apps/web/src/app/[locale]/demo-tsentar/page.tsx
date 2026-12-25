@@ -1,3 +1,4 @@
+import { FlowTeaser } from "@/components/demo/FlowTeaser";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -91,6 +92,8 @@ export default async function DemoCentrePage({ params }: PageProps<"/[locale]/de
           </ul>
         </section>
       </Section>
+
+      <FlowTeaser locale={locale} />
 
       <Section size="wide">
         <div className="grid gap-14">

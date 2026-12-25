@@ -73,6 +73,36 @@ independence, rate limits, no storage and no cookie, no network or provider impo
 result, English, errors, blocked) and `apps/web/e2e/tests/demos.spec.ts` (the list, a run, a steering note, a blocked
 scenario, all pages in English, 360 px, axe, sitemap, no cookie).
 
+## Demonstrations with branches
+
+Off by default: `DEMO_FLOWS_ENABLED` (API and web). While off, the API route and the page answer 404, the demo centre does
+not show the section and the address is not in the sitemap. The eight scenarios above are not affected.
+
+One page (`/bg/demo-tsentar/protsesi` ↔ `/en/demo-centre/processes`) with three processes: an enquiry that becomes a draft
+quote, an order without enough stock and a document with incomplete data. Each has three incoming cases (everything is
+there, information is missing, a person is needed) and the visitor makes the decisions: fill in, take over, approve,
+refuse, try again.
+
+* **The server replays the path.** `app/demos/flows.py` holds no state. The request carries the case and all decisions so
+  far, and the engine applies them from the beginning. A decision that is not open at that point is refused (422
+  `decision_not_allowed`), so after a refusal the only way on is a new attempt, at most three in all. A test walks every
+  accepted path and checks that the action is shown only after an approval.
+* **Seven steps, each with who does it:** system, rule, model or person. The model step is a prepared example and the page
+  says that no model is called. The approval comes from `app.ai.policy.evaluate`, as in the eight scenarios.
+* **Record before and after.** Four lines of an invented record, labelled as invented data. A line shows its new value
+  only after its step has been opened, with the name of who changed it.
+* **Nothing starts by itself.** The page asks the API only after "start", so opening or reloading it creates nothing.
+  Nothing is stored in the browser either.
+* **Pace.** The steps appear one after another, with pause, next step and start again. With reduced motion, or when the
+  animations of the site are paused, every step is opened by hand.
+* **"How would it work for me?"** hands over two keys to the project brief, the process and the chosen need
+  (`lib/demo-brief.ts`, facts `demo.scenario` and `demo.need`). The button exists only while the brief is on; the contact
+  link is always there.
+
+`app/demos/flows.json` (processes, stages, codes) has an identical web copy `lib/demo-flows.json`. Tests:
+`apps/api/tests/test_demo_flows.py`, `lib/demo-flows.test.ts`, `components/demo/flow.test.tsx` and, on the commercial test
+stack, `e2e/tests/demo-flows.spec.ts`.
+
 ## Not here
 
 Real AI output (a provider), per-visitor saved results, customer data of any kind, direct changes to any external system,

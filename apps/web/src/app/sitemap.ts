@@ -21,6 +21,7 @@ import { type LocalizedPaths, samePathEverywhere } from "@/lib/seo";
 import { projectConfiguratorEnabled } from "@/lib/configurator-flag";
 import { mobileRelease } from "@/lib/mobile-release";
 import { absoluteUrl } from "@/lib/site";
+import { siteFlags } from "@/lib/site-flags";
 
 /** Regenerated like the catalogue pages, so published catalogue-only entries are listed (lib/catalogue.ts). */
 export const revalidate = 300;
@@ -94,6 +95,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               changeFrequency: "monthly" as const,
               priority: 0.8,
               alternates: alternates(samePathEverywhere(routes.configurator)),
+            },
+          ]
+        : []),
+      // The demonstrations with branches: listed only while their page exists.
+      ...(siteFlags().demoFlows
+        ? [
+            {
+              url: url(routes.demoFlows),
+              lastModified: CONTENT_REVISED,
+              changeFrequency: "monthly" as const,
+              priority: 0.5,
+              alternates: alternates(samePathEverywhere(routes.demoFlows)),
             },
           ]
         : []),

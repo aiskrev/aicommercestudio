@@ -1,9 +1,11 @@
 import { getContent } from "@/content";
 import type { ServiceKey } from "@/content/types";
+import { demoFlowTexts } from "@/i18n/demo-flows";
 import { demoTexts } from "@/i18n/demos";
 import { INTEGRATION_CATEGORIES, LIBRARY_KEYS, LIBRARY_VERSION, agentText, workflowText } from "@/lib/agent-library";
 import { COMPLEXITY_BANDS, DEPARTMENTS, DEPLOYMENTS, OPERATIONS, TEAM_MODEL_VERSION } from "@/lib/ai-team";
 import assessments from "@/lib/project-brief-assessments.json";
+import { DEMO_FLOW_KEYS, DEMO_NEEDS } from "@/lib/demo-flow-keys";
 import { DEMO_KEYS } from "@/lib/demo-slugs";
 import { READINESS_MODEL_VERSION } from "@/lib/readiness";
 import { ROI_BOUNDS, ROI_MODEL_VERSION, type RoiField } from "@/lib/roi";
@@ -307,7 +309,8 @@ export function projectBriefSpec(): BriefSpec {
         service: "automation",
         version: "1",
         facts: {
-          scenario: choice(text("Видяна демонстрация", "Demonstration seen"), options(DEMO_KEYS, (c, k) => demoTexts[c === en ? "en" : "bg"].scenarios[k].title), "demo"),
+          scenario: choice(text("Видяна демонстрация", "Demonstration seen"), { ...options(DEMO_KEYS, (c, k) => demoTexts[c === en ? "en" : "bg"].scenarios[k].title), ...options(DEMO_FLOW_KEYS, (c, k) => demoFlowTexts[c === en ? "en" : "bg"].flows[k].title) }, "demo"),
+          need: choice(text("Какво е нужно най-много", "What is needed most"), options(DEMO_NEEDS, (c, k) => demoFlowTexts[c === en ? "en" : "bg"].mine.needs[k]), "entered"),
         },
       },
       service_questions: {

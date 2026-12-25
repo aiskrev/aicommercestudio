@@ -98,7 +98,7 @@ const EN_SUBSEGMENTS: Record<string, Record<string, string>> = {
   // Workshops & Advisory catalogue (lib/workshop-slugs.ts).
   "rabotni-sreshti": Object.fromEntries(Object.values(WORKSHOP_SLUGS).map(({ bg, en }) => [bg, en])),
   // Interactive demonstrations (lib/demo-slugs.ts).
-  "demo-tsentar": Object.fromEntries(Object.values(DEMO_SLUGS).map(({ bg, en }) => [bg, en])),
+  "demo-tsentar": { protsesi: "processes", ...Object.fromEntries(Object.values(DEMO_SLUGS).map(({ bg, en }) => [bg, en])) },
 };
 
 const BG_SEGMENTS = Object.fromEntries(Object.entries(EN_SEGMENTS).map(([bg, en]) => [en, bg]));

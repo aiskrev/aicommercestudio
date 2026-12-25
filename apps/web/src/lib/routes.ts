@@ -27,6 +27,7 @@ export const routes = {
   quotation: "/oferta",
   demoCentre: "/demo-tsentar",
   demoScenario: (slug: string) => `/demo-tsentar/${slug}`,
+  demoFlows: "/demo-tsentar/protsesi",
   workshop: (slug: string) => `/rabotni-sreshti/${slug}`,
   industries: "/za-kogo",
   about: "/za-nas",
