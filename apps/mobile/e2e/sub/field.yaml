@@ -1,6 +1,8 @@
 appId: com.aicommercestudio.mobile.preview
 ---
-- scrollUntilVisible: { element: { id: "roi-${FIELD}" }, centerElement: true }
+# A slow swipe: after a fast one the page keeps moving and a small iPhone stops with the field under the header, where a tap does not reach it.
+- scrollUntilVisible: { element: { id: "roi-${FIELD}" }, centerElement: true, speed: 10 }
+- waitForAnimationToEnd
 - tapOn: { id: "roi-${FIELD}" }
 - inputText: "${VALUE}"
 - assertVisible: { id: "roi-${FIELD}", text: ".*${VALUE}.*" } # every digit arrived

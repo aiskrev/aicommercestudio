@@ -3,10 +3,11 @@ import { Stack } from "expo-router";
 import { publicData } from "@/core/content";
 import { useApp } from "@/ui/app-context";
 import { Card, LinkRow, Screen, Section, Txt } from "@/ui/kit";
-import { openExternal, siteUrl } from "@/ui/links";
+import { siteUrl, useExternal } from "@/ui/links";
 
 export default function About() {
   const { t, c, locale } = useApp();
+  const external = useExternal();
   const { company } = publicData;
   return (
     <Screen testID="about">
@@ -20,7 +21,7 @@ export default function About() {
           <Txt tone="secondary">{`${locale === "bg" ? "ЕИК" : "UIC"} ${company.uic}`}</Txt>
           <Txt v="small" tone="muted">{c.about.companyNote}</Txt>
         </Card>
-        <LinkRow title={t.studio.website} external onPress={() => void openExternal(siteUrl("founder", locale))} />
+        <LinkRow title={t.studio.website} external onPress={() => external(siteUrl("founder", locale))} />
       </Section>
     </Screen>
   );

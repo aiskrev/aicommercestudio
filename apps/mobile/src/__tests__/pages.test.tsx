@@ -1,8 +1,10 @@
-import { screen } from "expo-router/testing-library";
+import * as Clipboard from "expo-clipboard";
+import { screen, waitFor } from "expo-router/testing-library";
 import { Alert, Linking, Platform } from "react-native";
 
 import { serviceKeys } from "@/core/content";
 import { LIBRARY_KEYS } from "@/core/generated/agent-library";
+import { appConfig } from "@/data/config";
 import { app, fresh, press, restart, start, type } from "@/test-app";
 
 jest.mock("@/data/open", () => ({ openStore: () => jest.requireActual("@/test-app").app.store, deleteLocalDatabase: jest.fn() }));
@@ -80,4 +82,34 @@ test("on Android the Studio screen opens the download page for a new version; on
   expect(screen.queryByTestId("check-update")).toBeNull();
   os.restore();
   open.mockRestore();
+});
+
+test.each([["bg", "/bg"], ["en", "/en"]])("every outside link in %s has the address of the website or the company contact", async (locale, home) => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  app.store.setSetting("locale", locale);
+  await start("/studio");
+  for (const id of ["contact-phone", "contact-email", "contact-form"]) await press(id);
+  const [phone, mail, form] = open.mock.calls.map(([url]) => url);
+  expect(phone).toMatch(/^tel:\+\d+$/);
+  expect(mail).toMatch(/^mailto:[^@\s]+@ai-commercestudio\.com$/);
+  expect(form.startsWith(`https://ai-commercestudio.com${home}/`)).toBe(true);
+  open.mockRestore();
+});
+
+test("without a Mail app or a dialler the tap copies the contact and says so", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockRejectedValue(new Error("no handler"));
+  const copy = Clipboard.setStringAsync as jest.Mock;
+  copy.mockClear();
+  await start("/studio");
+  await press("contact-email");
+  await waitFor(() => expect(copy).toHaveBeenCalledWith(appConfig.contactEmail));
+  expect(await screen.findByText(new RegExp(`Копирахме: ${appConfig.contactEmail}`), { includeHiddenElements: true })).toBeTruthy();
+  open.mockRestore();
+});
+
+test.each(["website", "store", "automation", "support", "unknown"])("/project/new?kind=%s creates the project it names", async (kind) => {
+  await start(`/project/new?kind=${kind}`);
+  await type("project-name", "Проба");
+  await press("create-project");
+  expect(app.store.list().map((p) => p.kind)).toEqual(kind === "unknown" ? [] : [kind]);
 });

@@ -23,7 +23,9 @@ name: Brief and share
 - scrollUntilVisible: { element: { id: "open-export" } }
 - tapOn: { id: "open-export" }
 - tapOn: { id: "share-pdf" }
-- extendedWaitUntil: { notVisible: "Създаване на PDF.*", timeout: 60000 }
+# The app itself stops after 90 seconds (Android: 30) and shows an error, so a longer wait cannot hide a stuck export.
+- extendedWaitUntil: { notVisible: "Създаване на PDF.*", timeout: 100000 }
+- assertNotVisible: "PDF файлът не беше създаден.*"
 - waitForAnimationToEnd
 - takeScreenshot: 07-share-sheet
 - runFlow: { when: { platform: Android }, commands: [back] }
