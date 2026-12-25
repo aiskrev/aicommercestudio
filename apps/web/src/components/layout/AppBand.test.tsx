@@ -44,7 +44,8 @@ describe("app band at the end of every page", () => {
     for (const key of ["android", "iphone"] as const) {
       const target = `${localizePath(locale, routes.app)}#${key}-title`;
       expect(html).toContain(`href="${target}"`);
-      expect(html).toContain(band[key].button);
+      const link = new DOMParser().parseFromString(html, "text/html").querySelector(`a[href="${target}"]`);
+      expect(link?.textContent).toBe(band[key].button);
       expect(html).toContain(`aria-label="${band[key].qr}"`);
       expect(html).toContain(`d="${drawn(absoluteUrl(target))}"`);
     }

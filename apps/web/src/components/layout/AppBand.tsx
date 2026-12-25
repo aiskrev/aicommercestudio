@@ -1,7 +1,6 @@
+import Link from "next/link";
 import { encode } from "uqr";
 
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { ButtonLink } from "@/components/ui/primitives";
 import { getContent } from "@/content";
 import { type Locale, localizePath } from "@/i18n/config";
 import { mobileRelease } from "@/lib/mobile-release";
@@ -11,16 +10,14 @@ import { absoluteUrl } from "@/lib/site";
 /**
  * Where to get the phone app, at the end of every page (Footer). The buttons and the QR codes open the app page, which has
  * the current file and the installation steps, so a printed or photographed code stays valid after a new version.
- * No App Store or Google Play badges: the app is in neither store, and their rules allow the badges only for apps that are.
+ * The buttons have the size and shape people know from the stores, with our own words and icons. No App Store or Google Play
+ * badges: the app is in neither store, and their rules allow the badges only for apps that are.
  */
 export function AppBand({ locale }: { locale: Locale }) {
   if (!mobileRelease) return null;
   const { band } = getContent(locale).appPage;
   const page = localizePath(locale, routes.app);
-  const platforms: { key: "android" | "iphone"; icon: IconName }[] = [
-    { key: "android", icon: "download" },
-    { key: "iphone", icon: "arrowRight" },
-  ];
+  const platforms = ["android", "iphone"] as const;
 
   return (
     <section aria-labelledby="app-band-title" data-testid="app-band">
@@ -29,7 +26,7 @@ export function AppBand({ locale }: { locale: Locale }) {
       </h2>
       <p className="mt-2 hidden max-w-2xl text-fg-muted sm:block">{band.lead}</p>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        {platforms.map(({ key, icon }) => {
+        {platforms.map((key) => {
           const text = band[key];
           const target = `${page}#${key}-title`;
           return (
@@ -37,20 +34,44 @@ export function AppBand({ locale }: { locale: Locale }) {
               {/* A phone cannot scan its own screen: there the button does the work. */}
               <QrCode value={absoluteUrl(target)} label={text.qr} className="hidden h-32 w-32 shrink-0 sm:block" />
               <div className="min-w-0">
-                <h3 className="flex items-center gap-2 font-semibold text-fg">
-                  <Icon name="smartphone" className="h-5 w-5 shrink-0 text-brand" />
-                  {text.title}
-                </h3>
+                <h3 className="font-semibold text-fg">{text.title}</h3>
                 <p className="mt-2 text-body-sm text-fg-muted">{text.text}</p>
-                <ButtonLink href={target} variant={key === "android" ? "primary" : "secondary"} icon={icon} className="mt-4">
-                  {text.button}
-                </ButtonLink>
+                <BadgeLink href={target} label={text.button} platform={key} />
               </div>
             </div>
           );
         })}
       </div>
     </section>
+  );
+}
+
+/** "Свалете за Android" on two lines, the platform large. The accessible name stays the whole label. */
+function BadgeLink({ href, label, platform }: { href: string; label: string; platform: "android" | "iphone" }) {
+  const split = label.lastIndexOf(" ");
+  return (
+    <Link
+      href={href}
+      className="mt-4 inline-flex min-h-14 items-center gap-3.5 rounded-xl border-2 border-fg-muted bg-surface-deep py-2 pl-4 pr-6 text-fg transition-colors hover:border-fg hover:bg-surface-2"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className={`h-9 w-9 shrink-0 ${platform === "android" ? "text-success" : "text-brand-soft"}`}
+      >
+        <path d="M13 21H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7M11 5.5h2" />
+        <path d={platform === "android" ? "M18.5 15.5v6M15.5 18.8l3 3 3-3" : "M18.5 15.5v6M15.5 18.5h6"} />
+      </svg>
+      <span>
+        <span className="block text-xs leading-tight">{label.slice(0, split)} </span>
+        <span className="block text-2xl font-semibold leading-tight">{label.slice(split + 1)}</span>
+      </span>
+    </Link>
   );
 }
 
