@@ -9,7 +9,7 @@ const variant = variants[name];
 if (!variant) throw new Error(`Unknown APP_VARIANT: ${name}`);
 
 /** Raised for every binary that leaves the computer (docs/mobile/ENVIRONMENT.md). */
-const BUILD_NUMBER = 1;
+const BUILD_NUMBER = 2;
 const development = name === "development";
 // A physical phone reaches the local API over the computer's address. Development only.
 const apiUrl = (development && process.env.MOBILE_API_URL) || variant.apiUrl;
