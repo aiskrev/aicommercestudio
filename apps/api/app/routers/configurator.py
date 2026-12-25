@@ -3,7 +3,8 @@
 Off by default (`PROJECT_CONFIGURATOR_ENABLED`): while off, every route answers 404 as if it did not exist.
 
 The review takes enumerated answers and returns what they lead to: a package, the published indicative bands
-that apply, what needs an assessment, assumptions, exclusions and why a person must review it. It stores nothing.
+that apply, what needs an assessment, assumptions, exclusions and why a person must review it, together with an
+explanation derived from the same rules (app/configurator/explain.py). It stores nothing.
 Only the quote request creates a lead, once per submission id. No route accepts an amount, and none depends on
 language, country or address for a price. Logs carry enumerations and counts only.
 """
@@ -18,7 +19,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, stat
 from app import pricing
 from app.config import get_settings
 from app.configurator import model, service
-from app.configurator.schemas import MetaOut, ReviewOut, ReviewRequest, SubmissionCreate, SubmissionOut
+from app.configurator.schemas import ExplainedReviewOut, MetaOut, ReviewRequest, SubmissionCreate, SubmissionOut
 from app.deps import AppSettings, DbSession, client_ip, enforce_rate_limit
 from app.errors import ApiError
 from app.notifications import notify_new_lead
@@ -46,6 +47,10 @@ _SENT = {
 _UNSUPPORTED = {
     "bg": "Тази комбинация не се поддържа. Върнете се и променете отбелязаните избори.",
     "en": "This combination is not supported. Go back and change the marked choices.",
+}
+_PRICES_CHANGED = {
+    "bg": "Публикуваните цени се промениха. Прегледайте новия ориентир и изпратете отново.",
+    "en": "The published prices have changed. Look at the new guide and send again.",
 }
 _TOKEN_ERROR = {
     "bg": "Формулярът е изпратен твърде бързо или е изтекъл. Моля, презаредете страницата и опитайте отново.",
@@ -86,14 +91,15 @@ def configurator_meta(response: Response) -> MetaOut:
 
 @router.post(
     "/review",
-    response_model=ReviewOut,
+    response_model=ExplainedReviewOut,
     response_model_by_alias=True,
     dependencies=[Depends(review_rate_limit)],
     summary="Deterministic review of a configuration (indicative, stores nothing)",
 )
-def configurator_review(payload: ReviewRequest, response: Response) -> ReviewOut:
+def configurator_review(payload: ReviewRequest, response: Response) -> ExplainedReviewOut:
     response.headers["Cache-Control"] = "no-store"
-    return service.review_out(_evaluate(payload.answers.to_model(), "bg"))
+    answers = payload.answers.to_model()
+    return service.explained_review_out(answers, _evaluate(answers, "bg"))
 
 
 @router.post(
@@ -126,6 +132,11 @@ def configurator_submit(
     if looks_like_link_spam(f"{payload.goals} {payload.special_requirements}"):
         raise ApiError(status.HTTP_400_BAD_REQUEST, _SPAM[locale], "spam_suspected")
     result = _evaluate(payload.answers.to_model(), locale)
+    if (
+        payload.schedule_version not in (None, pricing.schedule().version)
+        and service.find_submission(db, str(payload.submission_id)) is None
+    ):
+        raise ApiError(status.HTTP_409_CONFLICT, _PRICES_CHANGED[locale], "price_schedule_changed")
     lead, created = service.create_submission(db, payload, result, settings, ip_hash=ip_hash)
     if created:
         logger.info(

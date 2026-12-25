@@ -103,5 +103,58 @@
   "store_migration_needs_store",
   "dashboard_needs_accounts",
   "feature_not_for_type"
- ]
+ ],
+ "why_keys": [
+  "type_landing_page",
+  "type_business_website",
+  "type_online_store",
+  "type_custom_application",
+  "small_standard_store",
+  "catalogue_over_50",
+  "store_migration",
+  "content_migration",
+  "bespoke_design",
+  "three_plus_languages"
+ ],
+ "driver_keys": [
+  "package",
+  "catalogue_over_50",
+  "store_migration",
+  "additional_languages",
+  "redesign",
+  "content_migration",
+  "large_site",
+  "large_catalogue",
+  "new_branding",
+  "bespoke_design",
+  "accessibility_requirements",
+  "interactive_elements"
+ ],
+ "open_question_keys": [
+  "content_source",
+  "access",
+  "product_data",
+  "stock_source",
+  "payment_terms",
+  "courier_terms",
+  "content_migration_volume",
+  "store_migration_source",
+  "integration_api",
+  "translations",
+  "user_roles",
+  "booking_rules",
+  "ai_data_and_review",
+  "accessibility_level",
+  "brand_materials",
+  "support_scope",
+  "support_owner",
+  "deadline",
+  "budget_or_scope"
+ ],
+ "extended_scope": {
+  "landing_page": { "features": ["analytics"], "operations": ["maintenance"] },
+  "business_website": { "features": ["cms", "analytics", "seo"], "operations": ["maintenance", "security"] },
+  "online_store": { "features": ["product_filters", "payments", "shipping", "analytics"], "operations": ["maintenance", "security"] },
+  "custom_application": { "features": ["customer_accounts", "user_dashboard", "analytics"], "operations": ["backups", "monitoring", "support"] }
+ }
 }
