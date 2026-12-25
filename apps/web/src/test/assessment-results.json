@@ -1,0 +1,1619 @@
+{
+ "cloud_platform": {
+  "assessment": "cloud_platform",
+  "definition_version": "1.0.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на зрелостта на облака и платформата",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "landing_zones",
+    "title": "Landing zones и организация",
+    "description": "Как са организирани акаунтите, абонаментите или проектите и общите предпазни правила.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "identity",
+    "title": "Идентичност и минимални права",
+    "description": "Централен вход, MFA и права само колкото са нужни.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_identity",
+    "title": "Неуправлявани идентичности и широки права",
+    "description": "Локални потребители, споделени пароли или широки администраторски права са най-честият път към пробив в облака.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform",
+     "ai_governance"
+    ],
+    "track": null,
+    "because": [
+     "„Как хората влизат в облачните конзоли?“: Отделни локални потребители или споделени пароли",
+     "„Как се дават права?“: Широки администраторски права са честа практика"
+    ]
+   },
+   {
+    "key": "risk_no_recovery",
+    "title": "Няма надежден път за възстановяване",
+    "description": "Без редовни резервни копия или план за възстановяване загубата на данни или регион може да е необратима.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform",
+     "managed_operations"
+    ],
+    "track": null,
+    "because": [
+     "„Как се правят резервни копия?“: Няма редовни резервни копия",
+     "„Имате ли план за възстановяване при бедствие?“: Не"
+    ]
+   },
+   {
+    "key": "risk_shared_account",
+    "title": "Всичко в един общ акаунт",
+    "description": "Продукция, тестове и експерименти споделят граници, права и лимити. Една грешка или пробив засяга всичко.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": null,
+    "because": [
+     "„Как са организирани облачните акаунти, абонаменти или проекти?“: Един общ акаунт/абонамент за всичко"
+    ]
+   },
+   {
+    "key": "qw_sso_mfa",
+    "title": "SSO и MFA за всеки достъп до конзолата",
+    "description": "Свържете конзолите с вашия доставчик на идентичност, наложете MFA и закрийте локалните потребители.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": null,
+    "because": [
+     "„Как хората влизат в облачните конзоли?“: Отделни локални потребители или споделени пароли"
+    ]
+   },
+   {
+    "key": "qw_iac_pipeline",
+    "title": "Прилагане на инфраструктурата през pipeline",
+    "description": "Преместете plan и apply в pipeline с преглед, така че всяка промяна да има запис.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform",
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "„Как се прилагат промените в инфраструктурата?“: От компютрите на отделни хора"
+    ]
+   },
+   {
+    "key": "qw_key_alerts",
+    "title": "Известия за няколкото сигнала, които имат значение",
+    "description": "Започнете с наличност, грешки и латентност на основните услуги, с ясен получател на известията.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "„Какъв мониторинг имате?“: Почти няма централен мониторинг"
+    ]
+   },
+   {
+    "key": "rec_identity",
+    "title": "Централна идентичност и минимални права",
+    "description": "Роли по задачи, редовни прегледи на достъпа и временен повишен достъп вместо постоянни администратори.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "cloud_platform",
+     "ai_governance"
+    ],
+    "track": null,
+    "because": [
+     "Идентичност и минимални права: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "ctx_aws",
+    "title": "AWS: термини",
+    "description": "В AWS структурата е AWS Organizations с акаунти и SCP политики; входът обикновено е през IAM Identity Center.",
+    "kind": "context",
+    "horizon": null,
+    "domains": [],
+    "track": null,
+    "because": [
+     "„Къде работят вашите системи?“: AWS"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_identity",
+     "risk_no_recovery",
+     "risk_shared_account",
+     "risk_flat_network",
+     "risk_manual_infra",
+     "risk_uncontrolled_deploys",
+     "risk_blind_operations",
+     "risk_unknown_posture",
+     "qw_sso_mfa",
+     "qw_iac_pipeline",
+     "qw_key_alerts",
+     "qw_tagging_budgets",
+     "qw_posture_baseline"
+    ]
+   }
+  ],
+  "domains": [
+   "cloud_platform",
+   "ai_governance",
+   "managed_operations",
+   "devops_sre"
+  ],
+  "inputs": [
+   {
+    "question": "cloud_context",
+    "dimension": "landing_zones",
+    "evidence": "context",
+    "text": "Къде работят вашите системи?",
+    "answer": "AWS"
+   },
+   {
+    "question": "lz_structure",
+    "dimension": "landing_zones",
+    "evidence": "practice",
+    "text": "Как са организирани облачните акаунти, абонаменти или проекти?",
+    "answer": "Един общ акаунт/абонамент за всичко"
+   },
+   {
+    "question": "lz_guardrails",
+    "dimension": "landing_zones",
+    "evidence": "practice",
+    "text": "Прилагат ли се общи предпазни правила на ниво организация?",
+    "answer": "Не"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Нямаме достъп до вашите облачни среди и не правим сканиране. Резултатът не е сертификат за съответствие и не е проверен от независима страна.",
+  "saved": null
+ },
+ "devops_delivery": {
+  "assessment": "devops_delivery",
+  "definition_version": "1.1.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на зрелостта на DevOps доставката",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "version_control",
+    "title": "Контрол на версиите",
+    "description": "Всичко в контрол на версиите, с прегледи на промените.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "branching",
+    "title": "Trunk-based разработка и разклонения",
+    "description": "Колко дълго живеят разклоненията и колко често се интегрират промените.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_no_review",
+    "title": "Промени без преглед",
+    "description": "Без преглед грешки и тайни стигат до основния клон незабелязано.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "„Преглеждат ли се промените преди сливане?“: Не"
+    ]
+   },
+   {
+    "key": "risk_secrets_in_code",
+    "title": "Тайни в кода",
+    "description": "Паролите и ключовете в кода или във файлове изтичат с всяко копие на хранилището.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "devops_sre",
+     "ai_governance"
+    ],
+    "track": null,
+    "because": [
+     "„Къде се пазят тайните (пароли, ключове)?“: В кода или във файлове"
+    ]
+   },
+   {
+    "key": "risk_manual_release",
+    "title": "Ръчни внедрявания",
+    "description": "Всяко ръчно внедряване е различно и трудно се връща назад.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "„Как се внедрява в продукция?“: Ръчно"
+    ]
+   },
+   {
+    "key": "qw_branch_protection",
+    "title": "Защитени разклонения",
+    "description": "Наложете преглед и зелен CI преди сливане в основния клон.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "„Преглеждат ли се промените преди сливане?“: Не"
+    ]
+   },
+   {
+    "key": "qw_secret_scanning",
+    "title": "Сканиране за тайни и преместване в хранилище",
+    "description": "Включете сканиране за тайни, сменете откритите и ги преместете в хранилище.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre",
+     "ai_governance"
+    ],
+    "track": null,
+    "because": [
+     "„Къде се пазят тайните (пароли, ключове)?“: В кода или във файлове"
+    ]
+   },
+   {
+    "key": "qw_dependency_scan",
+    "title": "Проверка на зависимостите в CI",
+    "description": "Добавете автоматична проверка на зависимостите при всяка промяна.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "„Проверяват ли се зависимостите за уязвимости?“: Не"
+    ]
+   },
+   {
+    "key": "rec_trunk_based",
+    "title": "По-къси разклонения и feature flags",
+    "description": "Сливайте поне веднъж на ден и скривайте незавършената работа с feature flags.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "Trunk-based разработка и разклонения: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "pattern_trunk_ci",
+    "title": "Модел: trunk-based разработка с бърз CI",
+    "description": "Кратки разклонения → преглед → CI под 10 минути (тестове, анализ, проверка на зависимостите) → сливане в основния клон → артефакт в регистър.",
+    "kind": "pattern",
+    "horizon": 90,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": null,
+    "because": [
+     "Trunk-based разработка и разклонения: 0/100 — под прага 75"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_no_review",
+     "risk_secrets_in_code",
+     "risk_manual_release",
+     "risk_unknown_artifacts",
+     "risk_long_branches",
+     "qw_branch_protection",
+     "qw_secret_scanning",
+     "qw_dependency_scan",
+     "qw_flaky_tests",
+     "qw_blameless_reviews"
+    ]
+   }
+  ],
+  "domains": [
+   "devops_sre",
+   "ai_governance",
+   "cloud_platform"
+  ],
+  "inputs": [
+   {
+    "question": "vc_scope",
+    "dimension": "version_control",
+    "evidence": "practice",
+    "text": "Какво е в контрол на версиите?",
+    "answer": "Част от кода"
+   },
+   {
+    "question": "vc_review",
+    "dimension": "version_control",
+    "evidence": "practice",
+    "text": "Преглеждат ли се промените преди сливане?",
+    "answer": "Не"
+   },
+   {
+    "question": "br_lifetime",
+    "dimension": "branching",
+    "evidence": "practice",
+    "text": "Колко дълго живеят разклоненията?",
+    "answer": "Седмици до месеци"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Не се свързваме с вашите хранилища или pipeline-и и не сканираме нищо. Метриките, които въведете, не са проверени и не влизат в оценката.",
+  "saved": null
+ },
+ "observability_reliability": {
+  "assessment": "observability_reliability",
+  "definition_version": "1.2.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на наблюдаемостта и надеждността",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "golden_signals",
+    "title": "Златни сигнали и здраве на услугите",
+    "description": "Латентност, трафик, грешки и натоварване за ключовите услуги и пътища на потребителя.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "telemetry",
+    "title": "Метрики, логове и трасиране",
+    "description": "Какво се събира централно и може ли да се свърже по заявка.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_blind_spots",
+    "title": "Слепи петна в телеметрията",
+    "description": "Събират се твърде малко сигнали, за да се разбере защо нещо се е счупило.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "engineering",
+    "because": [
+     "Метрики, логове и трасиране: 0/100 — под прага 34"
+    ]
+   },
+   {
+    "key": "risk_no_alerts",
+    "title": "Проблемите се откриват от клиентите",
+    "description": "Без известия никой не научава за срив, докато клиент не се оплаче.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Как известията стигат до екипа?“: Нямаме известия"
+    ]
+   },
+   {
+    "key": "risk_no_incident_process",
+    "title": "Няма процес при инциденти",
+    "description": "Без роли и стъпки всеки инцидент трае по-дълго и зависи от това кой е наличен.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "devops_sre",
+     "managed_operations"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Имате ли процес при инцидент?“: Не"
+    ]
+   },
+   {
+    "key": "qw_golden_signals",
+    "title": "Четирите златни сигнала за една ключова услуга",
+    "description": "Започнете с латентност, трафик, грешки и натоварване на услугата, която носи най-много приходи.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Измервате ли латентност, трафик, грешки и натоварване за ключовите услуги?“: Не"
+    ]
+   },
+   {
+    "key": "qw_on_call_routing",
+    "title": "Известия до дежурен",
+    "description": "Насочете критичните известия към дежурен човек вместо към имейл.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Как известията стигат до екипа?“: Нямаме известия"
+    ]
+   },
+   {
+    "key": "qw_alert_noise",
+    "title": "Чистка на известията",
+    "description": "Изключете или обединете известията без действие; всяко останало да има собственик.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Колко от известията наистина изискват действие?“: Почти никое"
+    ]
+   },
+   {
+    "key": "rec_golden_signals",
+    "title": "Здраве на услугите по златните сигнали",
+    "description": "Табла по услуги и пътища на потребителя, всяко със собственик.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "engineering",
+    "because": [
+     "Златни сигнали и здраве на услугите: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "pattern_telemetry_architecture",
+    "title": "Примерна еталонна телеметрична архитектура",
+    "description": "SDK и автоматично инструментиране с OpenTelemetry → колектор (семплиране, филтриране на лични данни, обогатяване) → отделни хранилища за метрики, логове и трасиране → табла и известия по SLO, свързани с идентификатор на трасирането.",
+    "kind": "pattern",
+    "horizon": 60,
+    "domains": [
+     "devops_sre"
+    ],
+    "track": "engineering",
+    "because": [
+     "Метрики, логове и трасиране: 0/100 — под прага 75",
+     "Инструментиране с OpenTelemetry: 0/100 — под прага 75"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_blind_spots",
+     "risk_no_alerts",
+     "risk_no_incident_process",
+     "risk_untested_recovery",
+     "risk_external_blind",
+     "qw_golden_signals",
+     "qw_on_call_routing",
+     "qw_alert_noise",
+     "qw_top_runbooks",
+     "qw_deploy_markers"
+    ]
+   }
+  ],
+  "domains": [
+   "devops_sre",
+   "managed_operations",
+   "cloud_platform"
+  ],
+  "inputs": [
+   {
+    "question": "gs_coverage",
+    "dimension": "golden_signals",
+    "evidence": "practice",
+    "text": "Измервате ли латентност, трафик, грешки и натоварване за ключовите услуги?",
+    "answer": "Не"
+   },
+   {
+    "question": "gs_health",
+    "dimension": "golden_signals",
+    "evidence": "practice",
+    "text": "Има ли табло за здравето на всяка ключова услуга?",
+    "answer": "Не"
+   },
+   {
+    "question": "telemetry",
+    "dimension": "telemetry",
+    "evidence": "practice",
+    "text": "Какво събирате централно?",
+    "answer": "Нищо централно"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Не се свързваме с вашите системи за наблюдение, не измерваме наличност или надеждност и не потвърждаваме постигнати SLO. Примерните SLI и SLO са само илюстрация.",
+  "saved": null
+ },
+ "ecommerce_architecture": {
+  "assessment": "ecommerce_architecture",
+  "definition_version": "1.0.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на архитектурата на онлайн магазин",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "storefront",
+    "title": "Витрина и производителност",
+    "description": "Архитектура на витрината и скорост на телефон.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "maintainability",
+    "title": "Поддръжка на платформата",
+    "description": "Разширения, промени и обновявания.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_card_data",
+    "title": "Картовите данни минават през вас",
+    "description": "Ако приемате или съхранявате картови данни, вероятно поемате много по-голяма част от изискванията на PCI DSS. Платежна страница или полета на доставчика намаляват тази отговорност.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "commerce_engineering",
+     "ai_governance"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Кой обработва картовите данни?“: Ние ги приемаме или съхраняваме"
+    ]
+   },
+   {
+    "key": "risk_unknown_extensions",
+    "title": "Неизвестни или остарели разширения",
+    "description": "Остарелите разширения са честа причина за пробиви и сривове при обновяване.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "commerce_engineering"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Колко са поддържани разширенията и приложенията?“: Не знаем какво е инсталирано"
+    ]
+   },
+   {
+    "key": "risk_consent",
+    "title": "Проследяване без съгласие",
+    "description": "Проследяване преди изричен избор създава правен риск и подкопава доверието в данните.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "ai_governance",
+     "commerce_engineering"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Следва ли проследяването избора на посетителя?“: Няма банер за съгласие"
+    ]
+   },
+   {
+    "key": "qw_speed",
+    "title": "Измерете и облекчете най-бавните страници",
+    "description": "Измерете продукт, категория и количка на телефон; започнете с изображенията и излишните приложения и скриптове.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "commerce_engineering"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Колко бързо се зарежда магазинът на телефон?“: Не сме мерили"
+    ]
+   },
+   {
+    "key": "qw_uptime",
+    "title": "Наблюдение на наличността и поръчката",
+    "description": "Проверка на всеки няколко минути на началната страница и поръчката, с известие към отговорен човек.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "commerce_engineering",
+     "devops_sre"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Как разбирате, че магазинът не работи?“: От клиенти"
+    ]
+   },
+   {
+    "key": "qw_order_notifications",
+    "title": "Вградените известия за поръчки",
+    "description": "Включете автоматичните известия на платформата за потвърждение, изпращане и доставка.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "commerce_engineering"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Как клиентът научава за статуса на поръчката?“: Не научава"
+    ]
+   },
+   {
+    "key": "rec_maintainability",
+    "title": "Подредена платформа",
+    "description": "Опис на разширенията, премахване на ненужните и промени само в контрол на версиите.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "commerce_engineering"
+    ],
+    "track": "configuration",
+    "because": [
+     "Поддръжка на платформата: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "ctx_ai_prerequisites",
+    "title": "Първо основите, после AI",
+    "description": "AI случаите в търговията зависят от чисти продуктови данни, контекст на поръчката и автоматизиран път на поръчката. Започнете от тях.",
+    "kind": "context",
+    "horizon": null,
+    "domains": [
+     "advisory_enablement"
+    ],
+    "track": "ai",
+    "because": [
+     "Каталог и наличности: 0/100 — под прага 50",
+     "Поддръжка и персонализация: 0/100 — под прага 50",
+     "Поръчки и изпълнение: 0/100 — под прага 50"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_card_data",
+     "risk_unknown_extensions",
+     "risk_consent",
+     "risk_core_edits",
+     "risk_direct_releases",
+     "risk_silent_integrations",
+     "qw_speed",
+     "qw_uptime",
+     "qw_order_notifications",
+     "qw_zero_results",
+     "qw_product_schema"
+    ]
+   }
+  ],
+  "domains": [
+   "commerce_engineering",
+   "ai_governance",
+   "devops_sre",
+   "data_integration",
+   "ai_agents_automation",
+   "advisory_enablement"
+  ],
+  "inputs": [
+   {
+    "question": "platform_context",
+    "dimension": "storefront",
+    "evidence": "context",
+    "text": "На каква платформа е магазинът?",
+    "answer": "Shopify"
+   },
+   {
+    "question": "sf_speed",
+    "dimension": "storefront",
+    "evidence": "practice",
+    "text": "Колко бързо се зарежда магазинът на телефон?",
+    "answer": "Не сме мерили"
+   },
+   {
+    "question": "sf_frontend",
+    "dimension": "storefront",
+    "evidence": "practice",
+    "text": "Каква е витрината?",
+    "answer": "Тежка тема с много скриптове"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Нямаме достъп до магазина ви, не измерваме скоростта му и не обещаваме ръст на продажбите или конверсиите. Не е одит и не е правен съвет.",
+  "saved": null
+ },
+ "data_integration": {
+  "assessment": "data_integration",
+  "definition_version": "1.0.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на готовността на данни и интеграции",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "governance",
+    "title": "Собственост и управление на данните",
+    "description": "Отговорници и правила за основните данни.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "inventory",
+    "title": "Опис на системите източници",
+    "description": "Кои системи държат какви данни и коя е източник на истината.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_no_source_of_truth",
+    "title": "Няма източник на истината",
+    "description": "Когато данните се редактират навсякъде, всяка интеграция пренася грешки и спорове.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "data_integration"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Ясно ли е коя система е източник на истината за клиенти, продукти и поръчки?“: Не"
+    ]
+   },
+   {
+    "key": "risk_silent_pipelines",
+    "title": "Тихи грешки в потоците",
+    "description": "Отчети и решения се основават на непълни данни, без някой да знае.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "data_integration"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Как разбирате, че поток с данни се е провалил?“: От оплаквания"
+    ]
+   },
+   {
+    "key": "risk_breaking_changes",
+    "title": "Промените в схемите чупят системи",
+    "description": "Без версии и договори всяка промяна е риск за всички потребители на данните.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "data_integration"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Какво става при промяна на схемата на данните?“: Нещо се чупи"
+    ]
+   },
+   {
+    "key": "qw_pipeline_alerts",
+    "title": "Известия при неуспешни потоци",
+    "description": "Всеки неуспешен поток да изпраща известие с причината.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "data_integration"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Как разбирате, че поток с данни се е провалил?“: От оплаквания"
+    ]
+   },
+   {
+    "key": "qw_source_table",
+    "title": "Таблица „източник на истината“",
+    "description": "Данни → система източник → отговорник. Ден работа, която спира много спорове.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "data_integration"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Ясно ли е коя система е източник на истината за клиенти, продукти и поръчки?“: Не"
+    ]
+   },
+   {
+    "key": "qw_retention",
+    "title": "Срокове за съхранение на практика",
+    "description": "Започнете с автоматично изтриване на най-старите лични данни в една система.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "ai_governance"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Има ли срокове за съхранение и изтриване?“: Не"
+    ]
+   },
+   {
+    "key": "rec_governance",
+    "title": "Собственост и правила",
+    "description": "Отговорник и правила за всеки основен набор от данни.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "data_integration",
+     "advisory_enablement"
+    ],
+    "track": "configuration",
+    "because": [
+     "Собственост и управление на данните: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "pattern_api_gateway",
+    "title": "Модел: API слой пред системите",
+    "description": "Шлюз с удостоверяване, версии и лимити пред вътрешните системи; интеграциите говорят само с него.",
+    "kind": "pattern",
+    "horizon": 60,
+    "domains": [
+     "data_integration"
+    ],
+    "track": "engineering",
+    "because": [
+     "Готовност на API: 0/100 — под прага 75"
+    ]
+   },
+   {
+    "key": "rag_not_yet",
+    "title": "RAG още не е следващата стъпка",
+    "description": "Първо подредете документите, отговорниците и правата за достъп. RAG не поправя качеството на данните или интеграциите и не замества отчет от структурирани данни.",
+    "kind": "context",
+    "horizon": null,
+    "domains": [
+     "advisory_enablement"
+    ],
+    "track": "ai",
+    "because": [
+     "Знания и пригодност за RAG: 0/100 — под прага 67"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_no_source_of_truth",
+     "risk_silent_pipelines",
+     "risk_breaking_changes",
+     "risk_shared_credentials",
+     "risk_unknown_personal_data",
+     "qw_pipeline_alerts",
+     "qw_source_table",
+     "qw_retention",
+     "qw_service_accounts",
+     "qw_glossary"
+    ]
+   }
+  ],
+  "domains": [
+   "data_integration",
+   "ai_governance",
+   "advisory_enablement"
+  ],
+  "inputs": [
+   {
+    "question": "systems_context",
+    "dimension": "inventory",
+    "evidence": "context",
+    "text": "Кои системи обменят данни?",
+    "answer": "ERP"
+   },
+   {
+    "question": "dg_owners",
+    "dimension": "governance",
+    "evidence": "practice",
+    "text": "Има ли отговорник за всеки основен набор от данни?",
+    "answer": "Не"
+   },
+   {
+    "question": "dg_policies",
+    "dimension": "governance",
+    "evidence": "practice",
+    "text": "Има ли правила за данните (класификация, качество, достъп)?",
+    "answer": "Не"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Не качвайте и не изпращайте данни — не измерваме качеството им и не се свързваме с вашите системи. Не е одит и не е правен съвет.",
+  "saved": null
+ },
+ "ai_governance": {
+  "assessment": "ai_governance",
+  "definition_version": "1.1.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на отговорното управление на AI",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "inventory",
+    "title": "Опис на AI системите",
+    "description": "Кои AI системи и инструменти се ползват и кой отговаря.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "classification",
+    "title": "Класификация на данните",
+    "description": "Какви данни могат да стигат до AI и по какви правила.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_exfiltration",
+    "title": "Възможно изтичане на данни",
+    "description": "AI, който може да изпраща данни навън без одобрение, е основният път за изтичане при prompt injection.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "ai_governance",
+     "ai_agents_automation"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Може ли AI да изпрати данни навън (връзки, имейли, API)?“: Да, без ограничения"
+    ]
+   },
+   {
+    "key": "risk_personal_data",
+    "title": "Лични данни без правила",
+    "description": "Лични данни, изпратени към AI без правила и договор, са риск за поверителността.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "ai_governance"
+    ],
+    "track": null,
+    "because": [
+     "„Стигат ли лични данни до AI системите?“: Не знаем"
+    ]
+   },
+   {
+    "key": "risk_shadow_ai",
+    "title": "Неконтролирано използване на AI",
+    "description": "Без опис не знаете какви данни излизат и къде.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "ai_governance"
+    ],
+    "track": null,
+    "because": [
+     "„Има ли опис на AI системите и инструментите?“: Не"
+    ]
+   },
+   {
+    "key": "qw_data_rules",
+    "title": "Правило за данните към AI",
+    "description": "Една страница: кои данни никога не се въвеждат в AI инструменти.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "ai_governance"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Има ли правила кои класове данни могат да се въвеждат в AI?“: Не"
+    ]
+   },
+   {
+    "key": "qw_inventory",
+    "title": "Опис на AI системите",
+    "description": "Таблица: система → цел → данни → доставчик → отговорник.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "ai_governance"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Има ли опис на AI системите и инструментите?“: Не"
+    ]
+   },
+   {
+    "key": "qw_approval_boundaries",
+    "title": "Писмени граници на AI",
+    "description": "Списък с действия, които винаги изискват човешко одобрение.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "ai_governance",
+     "ai_agents_automation"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Описано ли е какво AI никога не прави само?“: Не"
+    ]
+   },
+   {
+    "key": "rec_classification",
+    "title": "Класове данни за AI",
+    "description": "Класификация, приложена и към AI инструментите, с технически ограничения.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "ai_governance",
+     "data_integration"
+    ],
+    "track": "configuration",
+    "because": [
+     "Класификация на данните: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "pattern_governance_documents",
+    "title": "Примерни документи за управление (шаблони, не правни документи)",
+    "description": "Политика за използване на AI; регистър на AI системите; шаблон за оценка на риска и въздействието; описание на системата (system card); наръчник при инцидент с AI; въпросник за доставчици. Адаптирайте ги към вашата организация с юрист.",
+    "kind": "pattern",
+    "horizon": 60,
+    "domains": [
+     "ai_governance",
+     "advisory_enablement"
+    ],
+    "track": null,
+    "because": [
+     "Общ резултат 0/100 — поне 0"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_exfiltration",
+     "risk_personal_data",
+     "risk_shadow_ai",
+     "risk_live_changes",
+     "qw_data_rules",
+     "qw_inventory",
+     "qw_approval_boundaries",
+     "qw_report_channel",
+     "qw_retention"
+    ]
+   }
+  ],
+  "domains": [
+   "ai_governance",
+   "ai_agents_automation",
+   "managed_operations",
+   "data_integration",
+   "ai_applications",
+   "devops_sre",
+   "advisory_enablement"
+  ],
+  "inputs": [
+   {
+    "question": "use_context",
+    "dimension": "inventory",
+    "evidence": "context",
+    "text": "Къде използвате AI?",
+    "answer": "Вътрешни задачи (текстове, обобщения)"
+   },
+   {
+    "question": "ag_inventory",
+    "dimension": "inventory",
+    "evidence": "practice",
+    "text": "Има ли опис на AI системите и инструментите?",
+    "answer": "Не"
+   },
+   {
+    "question": "ag_owner",
+    "dimension": "inventory",
+    "evidence": "practice",
+    "text": "Има ли бизнес отговорник за всяка AI система?",
+    "answer": "Не"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Образователна самооценка по вашите отговори. Не е правен съвет, не е правен одит и не удостоверява съответствие с AI Act, GDPR или друг закон. Не се свързваме с вашите системи.",
+  "saved": null
+ },
+ "ai_ops_readiness": {
+  "assessment": "ai_ops_readiness",
+  "definition_version": "1.1.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на готовността за AI операции",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "inventory",
+    "title": "Опис на агенти и приложения",
+    "description": "Кои AI агенти и LLM приложения работят и къде.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "ownership",
+    "title": "Собственост и отговорност",
+    "description": "Кой отговаря за работата на всяка система.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_broad_tools",
+    "title": "Агенти с широки права",
+    "description": "Агент с правата на човек може да направи всичко, което и човекът — включително при манипулация.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "managed_operations",
+     "ai_agents_automation",
+     "ai_governance"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Какви права имат агентите към системите?“: Широки, като на човек"
+    ]
+   },
+   {
+    "key": "risk_live_edits",
+    "title": "Промени директно в работа",
+    "description": "Промяна без версия и тест може тихо да влоши всички отговори.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Как се променят промпти и модели?“: Директно в работа"
+    ]
+   },
+   {
+    "key": "risk_no_kill_switch",
+    "title": "Няма бързо изключване",
+    "description": "При вредно поведение спирането отнема време, през което проблемът продължава.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Може ли бързо да спрете агент или функция?“: Не"
+    ]
+   },
+   {
+    "key": "qw_pin_models",
+    "title": "Фиксирайте версията на модела",
+    "description": "Използвайте конкретна версия вместо „най-новата“, за да няма промени без оценка.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Фиксирана ли е версията на модела?“: Ползваме „най-новия“"
+    ]
+   },
+   {
+    "key": "qw_spend_cap",
+    "title": "Лимит и известие за разхода",
+    "description": "Дневен лимит в приложението и известие при отклонение.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Има ли лимити и известия за разхода?“: Не"
+    ]
+   },
+   {
+    "key": "qw_kill_switch",
+    "title": "Превключвател за спиране",
+    "description": "Превключвател без ново внедряване за всеки агент и AI функция.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": "engineering",
+    "because": [
+     "„Може ли бързо да спрете агент или функция?“: Не"
+    ]
+   },
+   {
+    "key": "rec_inventory",
+    "title": "Опис и критичност",
+    "description": "Списък на системите с версии, зависимости и ниво на критичност.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": "configuration",
+    "because": [
+     "Опис на агенти и приложения: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "pattern_production_checklist",
+    "title": "Минимален списък за готовност за продукция",
+    "description": "Отговорник; фиксирана версия на модела; тестов набор и праг за пускане; наблюдение на грешки и откази; лимит на разхода; минимални права на агентите и одобрение при външен ефект; превключвател за спиране и резервен режим; срок за журналите; път за ескалация. Рисковете по-горе показват кое липсва.",
+    "kind": "pattern",
+    "horizon": 30,
+    "domains": [
+     "managed_operations"
+    ],
+    "track": null,
+    "because": [
+     "Общ резултат 0/100 — поне 0"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_broad_tools",
+     "risk_live_edits",
+     "risk_no_kill_switch",
+     "risk_no_owner",
+     "risk_production_data_in_test",
+     "risk_unbounded_cost",
+     "qw_pin_models",
+     "qw_spend_cap",
+     "qw_kill_switch",
+     "qw_test_set",
+     "pattern_production_checklist"
+    ]
+   }
+  ],
+  "domains": [
+   "managed_operations",
+   "ai_agents_automation",
+   "ai_governance",
+   "cloud_platform",
+   "ai_applications",
+   "devops_sre"
+  ],
+  "inputs": [
+   {
+    "question": "ai_context",
+    "dimension": "inventory",
+    "evidence": "context",
+    "text": "Какви AI системи работят при вас?",
+    "answer": "Асистент или чатбот"
+   },
+   {
+    "question": "op_inventory",
+    "dimension": "inventory",
+    "evidence": "practice",
+    "text": "Има ли списък на агентите и приложенията в работа?",
+    "answer": "Не"
+   },
+   {
+    "question": "op_criticality",
+    "dimension": "inventory",
+    "evidence": "practice",
+    "text": "Знаете ли колко критична е всяка система?",
+    "answer": "Не"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Не се свързваме с вашите системи и не показваме реално състояние или телеметрия. Всяка препоръка сочи правилото и отговора, от които идва. Не е одит и не е правен съвет.",
+  "saved": null
+ },
+ "finops": {
+  "assessment": "finops",
+  "definition_version": "1.1.0",
+  "algorithm": "weighted-mean/1",
+  "title": "Оценка на FinOps и разходите за AI",
+  "overall": 0,
+  "band": {
+   "key": "initial",
+   "title": "Начално",
+   "description": "Повечето практики са ръчни или липсват; рискът зависи от отделни хора."
+  },
+  "dimensions": [
+   {
+    "key": "allocation",
+    "title": "Разпределение и етикети",
+    "description": "Разходи по продукт, екип и клиент.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   },
+   {
+    "key": "ownership",
+    "title": "Собственост върху бюджета",
+    "description": "Кой отговаря за всеки бюджет.",
+    "score": 0,
+    "level": {
+     "key": "initial",
+     "title": "Начално"
+    }
+   }
+  ],
+  "recommendations": [
+   {
+    "key": "risk_no_alerts",
+    "title": "Изненади във фактурата",
+    "description": "Без известия грешка или пик се вижда чак във фактурата.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Има ли известия при превишаване на бюджета?“: Не"
+    ]
+   },
+   {
+    "key": "risk_no_allocation",
+    "title": "Разходи без собственик",
+    "description": "Без разпределение никой не вижда своя разход и никой не го намалява.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Може ли да разпределите разходите по продукт, екип или клиент?“: Не"
+    ]
+   },
+   {
+    "key": "risk_unrestricted_models",
+    "title": "Неограничен достъп до платени модели",
+    "description": "Без одобрени употреби и квоти разходът за модели расте неконтролируемо.",
+    "kind": "risk",
+    "horizon": 30,
+    "domains": [
+     "managed_operations",
+     "ai_governance"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Кой може да използва платени модели?“: Всеки, без ограничения"
+    ]
+   },
+   {
+    "key": "qw_budget_alerts",
+    "title": "Бюджети и известия по собственик",
+    "description": "Бюджет за всеки собственик с известие при 80% и 100%.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Има ли известия при превишаване на бюджета?“: Не"
+    ]
+   },
+   {
+    "key": "qw_tags",
+    "title": "Задължителни етикети",
+    "description": "Три етикета (продукт, екип, среда), наложени чрез политика.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Може ли да разпределите разходите по продукт, екип или клиент?“: Не"
+    ]
+   },
+   {
+    "key": "qw_idle_envs",
+    "title": "Графици за тестовите среди",
+    "description": "Спирайте тестовите среди извън работно време.",
+    "kind": "quick_win",
+    "horizon": 30,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": "configuration",
+    "because": [
+     "„Спират ли тестовите среди извън работно време?“: Не"
+    ]
+   },
+   {
+    "key": "rec_allocation",
+    "title": "Разпределение на разходите",
+    "description": "Наложени етикети и правила за споделените разходи.",
+    "kind": "recommendation",
+    "horizon": 60,
+    "domains": [
+     "cloud_platform"
+    ],
+    "track": "configuration",
+    "because": [
+     "Разпределение и етикети: 0/100 — под прага 50"
+    ]
+   },
+   {
+    "key": "ctx_not_roi",
+    "title": "Това не е калкулатор на ефекта",
+    "description": "Оценката е за практиките по управление на разходите. Не използва ценоразписи, не изчислява спестявания и няма достъп до сметките ви. За бизнес случай използвайте ROI калкулатора.",
+    "kind": "context",
+    "horizon": null,
+    "domains": [],
+    "track": null,
+    "because": [
+     "Общ резултат 0/100 — поне 0"
+    ]
+   }
+  ],
+  "roadmap": [
+   {
+    "horizon": 30,
+    "items": [
+     "risk_no_alerts",
+     "risk_no_allocation",
+     "risk_unrestricted_models",
+     "qw_budget_alerts",
+     "qw_tags",
+     "qw_idle_envs",
+     "qw_model_quotas",
+     "qw_feature_tags"
+    ]
+   }
+  ],
+  "domains": [
+   "cloud_platform",
+   "managed_operations",
+   "ai_governance",
+   "advisory_enablement",
+   "devops_sre",
+   "ai_applications"
+  ],
+  "inputs": [
+   {
+    "question": "spend_context",
+    "dimension": "allocation",
+    "evidence": "context",
+    "text": "Къде са основните ви разходи?",
+    "answer": "AWS"
+   },
+   {
+    "question": "fo_tags",
+    "dimension": "allocation",
+    "evidence": "practice",
+    "text": "Може ли да разпределите разходите по продукт, екип или клиент?",
+    "answer": "Не"
+   },
+   {
+    "question": "fo_shared",
+    "dimension": "allocation",
+    "evidence": "practice",
+    "text": "Как се разпределят споделените разходи?",
+    "answer": "Не се разпределят"
+   }
+  ],
+  "extras": {},
+  "disclaimer": "Самооценка по вашите отговори. Не използваме ценоразписи на доставчици, не изчисляваме спестявания и нямаме достъп до сметките ви. Не е одит, не е финансов и не е правен съвет.",
+  "saved": null
+ }
+}

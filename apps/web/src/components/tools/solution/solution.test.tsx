@@ -300,6 +300,7 @@ describe("agent library browser", () => {
   const renderLibrary = () =>
     render(
       <AgentLibraryBrowser
+        locale="en"
         content={lib}
         cards={cards}
         departmentNames={Object.fromEntries(Object.entries(team.departments.options).map(([k, v]) => [k, v.title])) as never}

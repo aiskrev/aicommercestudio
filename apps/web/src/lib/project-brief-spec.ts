@@ -89,6 +89,8 @@ const list = (label: Text, opts: Record<string, Text>, origin: Origin, extra: Pa
 
 const notReached = pick((c) => c.roiTool.result.paybackNever);
 const months = text("Хоризонт", "Horizon");
+/** In demo mode the advisor fills templates, so what it suggests is an example and not a calculation. */
+const ADVISOR_ORIGINS: Partial<FactSpec> = { origins: ["calculated", "demo"] };
 
 /** Site tool key → key of the assessment definition behind it. */
 export const ENGINE_ASSESSMENTS = {
@@ -195,7 +197,7 @@ export function projectBriefSpec(): BriefSpec {
         facts: {
           business_type: choice(pick((c) => c.advisor.form.businessType), options(Object.keys(bg.advisor.options.businessTypes) as (keyof typeof bg.advisor.options.businessTypes)[], (c, k) => c.advisor.options.businessTypes[k]), "entered"),
           monthly_volume: choice(pick((c) => c.advisor.form.volume), options(Object.keys(bg.advisor.options.volumes) as (keyof typeof bg.advisor.options.volumes)[], (c, k) => c.advisor.options.volumes[k]), "entered"),
-          complexity: choice(text("Сложност", "Complexity"), level, "calculated"),
+          complexity: choice(text("Сложност", "Complexity"), options(["low", "medium", "high"] as const, (c, k) => c.advisor.labels.complexity[k]), "calculated", ADVISOR_ORIGINS),
           approaches: list(
             text("Предложени подходи", "Suggested approaches"),
             {
@@ -205,8 +207,9 @@ export function projectBriefSpec(): BriefSpec {
               reporting: text("Отчети", "Reporting"),
             },
             "calculated",
+            ADVISOR_ORIGINS,
           ),
-          approval_points: number(text("Точки за човешко одобрение", "Human approval points"), "count", "calculated", { integer: true, max: 50 }),
+          approval_points: number(text("Точки за човешко одобрение", "Human approval points"), "count", "calculated", { integer: true, max: 50, ...ADVISOR_ORIGINS }),
         },
       },
       readiness: {

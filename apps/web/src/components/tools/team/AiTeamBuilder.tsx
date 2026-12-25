@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { AgentCard } from "@/components/tools/team/AgentCard";
 import { TeamArchitecture } from "@/components/tools/team/TeamArchitecture";
 import { PillGroup, SelectCard, fill } from "@/components/tools/team/TeamControls";
@@ -60,6 +61,7 @@ import {
   teamIntegrations,
   teamSuggestions,
 } from "@/lib/ai-team";
+import { teamFacts } from "@/lib/project-brief-adapters";
 import { type ApiFailure, type Overrides, type TeamMeta, type TeamPlan, estimateTeam, fetchTeamMeta } from "@/lib/team-api";
 import { useStepFlow } from "@/lib/use-step-flow";
 
@@ -356,6 +358,7 @@ export function AiTeamBuilder({
           shareUrl={() => `${window.location.origin}${window.location.pathname}?t=${encodeTeam(config)}`}
           onExport={(format) => track("export_requested", { format })}
         />
+        <AddToBrief locale={locale} tool="team" facts={teamFacts(selected, config, result.complexity.band, currentPlan?.estimate)} />
         <ToolLeadCapture
           title={content.leadCapture.title}
           text={content.leadCapture.text}

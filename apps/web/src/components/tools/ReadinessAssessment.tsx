@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { ReadinessReport } from "@/components/tools/ReadinessReport";
 import { ToolActions } from "@/components/tools/ToolActions";
 import {
@@ -26,6 +27,7 @@ import type { tools } from "@/content/bg/tools";
 import type { ServiceKey } from "@/content/types";
 import type { Locale } from "@/i18n/config";
 import { type ToolEvent, trackToolEvent } from "@/lib/analytics";
+import { readinessFacts } from "@/lib/project-brief-adapters";
 import {
   ACTION_SERVICE,
   type AnswerScore,
@@ -255,6 +257,7 @@ export function ReadinessAssessment({
           shareUrl={() => `${window.location.origin}${window.location.pathname}?r=${encodeAnswers(answers)}`}
           onExport={(format) => track("export_requested", { format })}
         />
+        <AddToBrief locale={locale} tool="readiness" facts={readinessFacts(result)} />
         <ToolLeadCapture
           title={content.leadCapture.title}
           text={content.leadCapture.text}
