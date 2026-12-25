@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     demo_rate_limit: int = Field(default=30, ge=1)
     demo_global_rate_limit: int = Field(default=600, ge=1)
     demo_rate_window_seconds: int = Field(default=600, ge=1)
+    # The three demonstrations with branches (app/demos/flows.py): off by default; while off their route answers 404.
+    demo_flows_enabled: bool = False
     login_rate_limit: int = Field(default=10, ge=1)
     login_rate_window_seconds: int = Field(default=900, ge=1)
     form_token_min_seconds: int = Field(default=3, ge=0)

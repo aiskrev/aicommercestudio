@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import AfterValidator, BaseModel, Field
 
-from app.demos import engine
+from app.demos import engine, flows
 from app.deps import AppSettings, client_ip, enforce_rate_limit
 from app.errors import ApiError
 from app.ops.workflows import sanitize
@@ -21,6 +21,18 @@ from app.schemas import StrictModel
 def demo_rate_limit(request: Request, settings: AppSettings) -> None:
     enforce_rate_limit(f"demo:{client_ip(request)}", settings.demo_rate_limit, settings.demo_rate_window_seconds)
     enforce_rate_limit("demo:global", settings.demo_global_rate_limit, settings.demo_rate_window_seconds)
+
+
+def demo_flow_rate_limit(request: Request, settings: AppSettings) -> None:
+    """Every decision is a request, so a visitor may make more of them than plain runs. The two limits are separate."""
+    window = settings.demo_rate_window_seconds
+    enforce_rate_limit(f"demo-flow:{client_ip(request)}", settings.demo_rate_limit * 4, window)
+    enforce_rate_limit("demo-flow:global", settings.demo_global_rate_limit * 4, window)
+
+
+def flows_enabled(settings: AppSettings) -> None:
+    if not settings.demo_flows_enabled:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Not found.", "not_found")
 
 
 router = APIRouter(prefix="/api/public/demos", tags=["public-demos"])
@@ -95,3 +107,59 @@ def run(scenario: str, payload: RunIn, response: Response) -> RunOut:
     except engine.DemoInputError as exc:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose one of the listed options.", exc.code) from exc
     return RunOut(**engine.run(item, inputs, payload.note))
+
+
+class FlowRunIn(StrictModel):
+    case: Literal["normal", "missing", "person"]
+    # The path so far. The engine replays it and refuses a decision that is not open at that point.
+    decisions: list[Literal["provide", "take_over", "approve", "refuse", "retry"]] = Field(
+        default_factory=list, max_length=flows.MAX_DECISIONS
+    )
+
+
+class FlowStageOut(BaseModel):
+    key: Literal["received", "rules", "clarify", "model", "result_rules", "approval", "action"]
+    actor: Literal["system", "rule", "model", "person"]
+    status: Literal["done", "flagged", "waiting", "refused", "not_needed", "not_reached", "simulated", "stopped"]
+    code: str
+    items: list[str]
+
+
+class FlowRecordOut(BaseModel):
+    key: Literal["request", "detail", "draft", "status"]
+    before: str
+    after: str
+    by: Literal["rule", "model", "person"] | None
+
+
+class FlowRunOut(BaseModel):
+    flow: str
+    case: Literal["normal", "missing", "person"]
+    simulated: Literal[True]
+    executed: Literal[False]
+    state: Literal["waiting", "stopped", "finished"]
+    attempt: int
+    attempts: int
+    allowed: list[Literal["provide", "take_over", "approve", "refuse", "retry"]]
+    stages: list[FlowStageOut]
+    record: list[FlowRecordOut]
+    risk: Literal["low", "high", "critical"]
+    requires_approval: bool
+    service: str
+
+
+@router.post(
+    "/flows/{flow}/run",
+    response_model=FlowRunOut,
+    dependencies=[Depends(flows_enabled), Depends(demo_flow_rate_limit)],
+    summary="Follow one simulated process with the visitor's decisions; stateless, nothing is stored or executed",
+)
+def run_flow(flow: str, payload: FlowRunIn, response: Response) -> FlowRunOut:
+    response.headers["Cache-Control"] = "no-store"
+    item = flows.FLOWS.get(flow)
+    if item is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Unknown demonstration.", "demo_not_found")
+    try:
+        return FlowRunOut(**flows.run(item, payload.case, list(payload.decisions)))
+    except engine.DemoInputError as exc:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "This decision is not open now.", exc.code) from exc
