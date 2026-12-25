@@ -12,7 +12,7 @@ import { type FormToken, type SubmitResult, fetchFormToken, messageIssue, messag
 import { useApp } from "@/ui/app-context";
 import { confirm } from "@/ui/dialogs";
 import { Button, Card, Choice, Field, KeyValue, LinkRow, Notice, Screen, Txt } from "@/ui/kit";
-import { openExternal, siteUrl } from "@/ui/links";
+import { openExternal, siteUrl, useExternal } from "@/ui/links";
 import { useDraft } from "@/ui/use-draft";
 import { Wizard } from "@/ui/Wizard";
 import { withProject } from "@/ui/with-project";
@@ -27,6 +27,7 @@ const FIELD_STEP: Partial<Record<ContactField, number>> = { message: 0, service:
 
 export default withProject(function Quote({ project, records }) {
   const { store, t, c, locale, say } = useApp();
+  const external = useExternal();
   const q = t.quote;
   const native = appConfig.nativeRequests;
   const steps = native ? STEPS : STEPS.slice(0, 1);
@@ -148,8 +149,8 @@ export default withProject(function Quote({ project, records }) {
         ) : (
           <>
             <Notice tone="warning" title={q.unknown}>{q.unknownText}</Notice>
-            <LinkRow icon="phone" title={t.studio.call} text={publicData.company.phoneDisplay} external onPress={() => void openExternal(`tel:${publicData.company.phoneE164}`)} />
-            <LinkRow icon="mail" title={t.studio.email} text={appConfig.contactEmail} external onPress={() => void openExternal(`mailto:${appConfig.contactEmail}`)} />
+            <LinkRow icon="phone" title={t.studio.call} text={publicData.company.phoneDisplay} external onPress={() => external(`tel:${publicData.company.phoneE164}`)} />
+            <LinkRow icon="mail" title={t.studio.email} text={appConfig.contactEmail} external onPress={() => external(`mailto:${appConfig.contactEmail}`)} />
             <Button kind="secondary" title={q.sendAgain} onPress={() => confirm({ title: q.sendAgain, text: q.sendAgainText, ok: q.sendAgain, cancel: t.common.cancel, onOk: again })} testID="quote-again" />
           </>
         )}
@@ -207,7 +208,7 @@ export default withProject(function Quote({ project, records }) {
             <Field label={c.form.company} value={contact.company} onChangeText={(company) => type({ company })} autoComplete="organization" maxLength={LIMITS.company.max} error={error("company")} testID="quote-company" />
             <Field label={c.form.email} hint={c.form.emailHint} value={contact.email} onChangeText={(email) => type({ email })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" maxLength={LIMITS.email.max} error={error("email")} testID="quote-email" />
             <Field label={`${c.form.phone} (${t.common.optional})`} value={contact.phone} onChangeText={(phone) => type({ phone })} keyboardType="phone-pad" autoComplete="tel" maxLength={LIMITS.phone.max} error={error("phone")} testID="quote-phone" />
-            <LinkRow title={q.privacyRead} external onPress={() => void openExternal(siteUrl("privacy", locale))} />
+            <LinkRow title={q.privacyRead} external onPress={() => external(siteUrl("privacy", locale))} />
             <Choice multi value={contact.privacy ? ["yes" as const] : []} onChange={() => type({ privacy: !contact.privacy })} options={[{ value: "yes" as const, title: `${c.form.privacy} ${c.form.privacyLink}${c.form.privacySuffix}` }]} error={error("privacy_acknowledged")} testID="quote-privacy" />
           </>
         ) : null}

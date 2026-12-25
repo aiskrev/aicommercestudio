@@ -1,8 +1,7 @@
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 
-import { NewerSchemaError } from "@/data/db";
-import { deleteLocalDatabase, openStore } from "@/data/open";
+import { type OpenCode, OpenError, deleteLocalDatabase, openStore } from "@/data/open";
 import type { Store } from "@/data/projects";
 import { clearExports } from "@/features/export/files";
 import { Navigation, Root } from "@/ui/Root";
@@ -10,13 +9,13 @@ import { StartupError } from "@/ui/StartupError";
 
 void SplashScreen.preventAutoHideAsync();
 
-type Opened = { store: Store } | { newer: boolean };
+type Opened = { store: Store } | { code: OpenCode | "OTHER" };
 function open(): Opened {
   try {
     return { store: openStore() };
   } catch (error) {
-    // No details are logged: a database error may quote stored text.
-    return { newer: error instanceof NewerSchemaError };
+    // Only the code is shown and nothing is logged: a database error may quote stored text.
+    return { code: error instanceof OpenError ? error.code : "OTHER" };
   }
 }
 
@@ -33,12 +32,9 @@ export default function RootLayout() {
   if (!("store" in opened)) {
     return (
       <StartupError
-        newer={opened.newer}
+        code={opened.code}
         onRetry={() => setOpened(open())}
-        onReset={() => {
-          deleteLocalDatabase();
-          setOpened(open());
-        }}
+        onReset={() => void deleteLocalDatabase().then(() => setOpened(open()))}
       />
     );
   }

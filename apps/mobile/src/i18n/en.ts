@@ -8,7 +8,7 @@ export const en: UiText = {
     done: "Done", edit: "Edit", delete: "Delete", open: "Open", all: "All", yes: "Yes", no: "No", optional: "optional",
     step: "Step {n} of {total}", selected: "selected", showMore: "Show details", showLess: "Hide details", settings: "Settings",
     draftSaved: "Your draft is kept on this device.", stale: "Some changes are not in the saved result.", undo: "Undo",
-    secret: "This looks like a password, key or token. Remove it.", notFoundTitle: "Screen not found", notFoundText: "The link does not lead to an existing project or section.", toHome: "Go to Home",
+    secret: "This looks like a password, key or token. Remove it.", notFoundTitle: "Screen not found", notFoundText: "The link does not lead to an existing project or section.", toHome: "Go to Home", linkCopied: "No app can open this link. Copied: {value}",
   },
   kinds: {
     website: { title: "Website", text: "A new site or an update of an existing one" },
@@ -108,5 +108,5 @@ export const en: UiText = {
     ],
     policy: "Privacy policy on the website", offlineCopy: "Copy of the policy in the app",
   },
-  startup: { title: "Local data cannot be opened", text: "The project file cannot be read. Close the app and try again. If that does not help, you can delete the data and start over.", newer: "The data comes from a newer version of the app. Update the app to open it.", retry: "Try again", reset: "Delete the data" },
+  startup: { title: "Local data cannot be opened", text: "The project file cannot be read. Close the app and try again. If that does not help, you can delete the data and start over.", newer: "The data comes from a newer version of the app. Update the app to open it.", noKey: "The project file is here, but its key is missing on this device. This happens, for example, after moving to a new phone. Without the key the projects cannot be read. If you still have the old phone, they are still on it.", code: "Error code: {code}", retry: "Try again", reset: "Delete the data" },
 };
