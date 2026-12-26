@@ -1,13 +1,17 @@
 import { getContent } from "@/content";
 import type { ServiceKey } from "@/content/types";
 import { demoTexts } from "@/i18n/demos";
+import { totalCostTexts } from "@/i18n/total-cost";
 import { INTEGRATION_CATEGORIES, LIBRARY_KEYS, LIBRARY_VERSION, agentText, workflowText } from "@/lib/agent-library";
 import { COMPLEXITY_BANDS, DEPARTMENTS, DEPLOYMENTS, OPERATIONS, TEAM_MODEL_VERSION } from "@/lib/ai-team";
+import { OPTIONS, UNPRICED_KEYS } from "@/lib/configurator";
 import assessments from "@/lib/project-brief-assessments.json";
 import { DEMO_KEYS } from "@/lib/demo-slugs";
 import { READINESS_MODEL_VERSION } from "@/lib/readiness";
 import { ROI_BOUNDS, ROI_MODEL_VERSION, type RoiField } from "@/lib/roi";
+import { PROJECT_PACKAGES } from "@/lib/project-packages";
 import { CAPABILITIES, OBJECTIVES, SENSITIVITIES, SOLUTION_MODEL_VERSION, SOLUTION_WORKFLOWS } from "@/lib/solution";
+import { AI_LEVELS, EXTERNAL_KEYS, MAX_HORIZON } from "@/lib/total-cost";
 
 /**
  * Builds the shared specification of the project brief (docs/PROJECT_BRIEF.md): which facts of which tool may be handed
@@ -150,6 +154,19 @@ const variantFacts = (side: "a" | "b", name: Text): Record<string, FactSpec> => 
 };
 
 const careKeys = Object.keys(bg.carePlans.plans) as (keyof typeof bg.carePlans.plans)[];
+
+const packages = options(PROJECT_PACKAGES.map((p) => p.key), (c, key) => c.projectPackages.packages[key].name);
+const aiLevels = options(AI_LEVELS, (c, key) => c.aiManaged.packages.items.find((item) => item.key === key)!.name);
+
+/** The lines of the total cost that may have no price (lib/total-cost-brief.ts: unknownItemKey). */
+const unknownItems: Record<string, Text> = {
+  ...options(UNPRICED_KEYS.filter((key) => !key.includes(":")), (c, key) => c.configurator.review.unpricedLabels[key]),
+  ...Object.fromEntries(OPTIONS.features.map((key) => [`feature_${key}`, pick((c) => c.configurator.questions.features.options[key])])),
+  ...Object.fromEntries(OPTIONS.operations.map((key) => [`operation_${key}`, pick((c) => c.configurator.questions.operations.options[key])])),
+  ...Object.fromEntries(Object.entries(services).map(([key, label]) => [`service_${key}`, label])),
+  ...Object.fromEntries(careKeys.map((key) => [`care_${key}`, pick((c) => c.carePlans.plans[key].name)])),
+  ...Object.fromEntries(EXTERNAL_KEYS.map((key) => [`external_${key}`, { bg: totalCostTexts.bg.externals[key], en: totalCostTexts.en.externals[key] }])),
+};
 
 export function projectBriefSpec(): BriefSpec {
   return {
@@ -331,11 +348,17 @@ export function projectBriefSpec(): BriefSpec {
         service: "maintenance",
         version: "1",
         facts: {
+          outcome: choice(
+            text("Резултат", "Result"),
+            { care: text("Месечна поддръжка", "Monthly support"), ai_managed: pick((c) => c.services.find((s) => s.key === "ai_managed")!.shortTitle), repair: text("Еднократна поправка", "A one-off repair"), development: text("Нова разработка", "New development"), none: text("Няма подходящ публичен план", "No public plan fits") },
+            "calculated",
+          ),
           plan: choice(
             text("Подходящ план", "Suitable plan"),
             { ...options(careKeys, (c, k) => c.carePlans.plans[k].name), ai_managed: pick((c) => c.services.find((s) => s.key === "ai_managed")!.shortTitle), none: text("Няма подходящ публичен план", "No public plan fits") },
             "calculated",
           ),
+          level: choice(text("Ниво на поддръжка за AI", "Level of AI support"), aiLevels, "calculated"),
           alternative: choice(
             text("Друга възможност", "Alternative"),
             { ...options(careKeys, (c, k) => c.carePlans.plans[k].name), ai_managed: pick((c) => c.services.find((s) => s.key === "ai_managed")!.shortTitle) },
@@ -350,6 +373,8 @@ export function projectBriefSpec(): BriefSpec {
               monitoring: text("Какво наблюдение има днес", "What monitoring exists today"),
               access: text("Достъп до системата", "Access to the system"),
               scope: text("Обхватът е по-голям от публичния план", "The scope is larger than the public plan"),
+              human_approval: text("Кой одобрява действията на AI системата", "Who approves the actions of the AI system"),
+              platform: text("Платформа на магазина", "Store platform"),
               one_off_repair: text("Нужен е еднократен ремонт", "A one-off repair is needed"),
               new_development: text("Част от задачите са нова разработка", "Some of the tasks are new development"),
             },
@@ -362,14 +387,20 @@ export function projectBriefSpec(): BriefSpec {
         service: "business_websites",
         version: "1",
         facts: {
-          horizon: number(months, "months", "entered", { min: 1, max: 60, integer: true }),
+          horizon: number(months, "months", "entered", { min: 1, max: MAX_HORIZON, integer: true }),
           services: list(text("Включени услуги", "Services included"), services, "entered"),
-          care_plan: choice(text("План за поддръжка", "Support plan"), options(careKeys, (c, k) => c.carePlans.plans[k].name), "entered"),
-          one_time_known: number(text("Известна еднократна част", "Known one-time part"), "eur", "calculated", { money: true, origins: ["calculated", "catalogue"] }),
-          monthly_known: number(text("Известна месечна част", "Known monthly part"), "eur_month", "calculated", { money: true, origins: ["calculated", "catalogue"] }),
-          yearly_known: number(text("Известна годишна част", "Known yearly part"), "eur_year", "calculated", { money: true, origins: ["calculated", "catalogue"] }),
-          total_known: number(text("Известна част за периода", "Known part over the period"), "eur", "calculated", { money: true }),
+          package: choice(text("Проект", "Project"), packages, "entered"),
+          care_plans: list(text("Планове за поддръжка", "Support plans"), options(careKeys, (c, k) => c.carePlans.plans[k].name), "entered"),
+          ai_level: choice(text("Поддръжка на AI система", "Support for an AI system"), aiLevels, "entered"),
+          one_time_known: number(text("Известна еднократна част, поне", "Known one-time part, at least"), "eur", "calculated", { money: true, origins: ["calculated", "catalogue"] }),
+          monthly_known: number(text("Известна месечна част, поне", "Known monthly part, at least"), "eur_month", "calculated", { money: true, origins: ["calculated", "catalogue"] }),
+          yearly_known: number(text("Известна годишна част, поне", "Known yearly part, at least"), "eur_year", "calculated", { money: true, origins: ["calculated", "catalogue"] }),
+          usage_known: number(text("Известна част според употребата, поне", "Known part by usage, at least"), "eur_month", "calculated", { money: true }),
+          total_known: number(text("Известна част за периода, поне", "Known part over the period, at least"), "eur", "calculated", { money: true }),
+          starting_prices: number(text("Начални цени в сметката", "Starting prices in the calculation"), "count", "calculated", { integer: true, max: 100 }),
+          own_amounts: number(text("Допускания на клиента в сметката", "The client's assumptions in the calculation"), "count", "calculated", { integer: true, max: 100 }),
           unknown_parts: number(text("Позиции без известна цена", "Items without a known price"), "count", "calculated", { integer: true, max: 100 }),
+          unknown_items: list(text("Без известна цена", "Without a known price"), unknownItems, "calculated", { maxItems: 60 }),
         },
       },
     },

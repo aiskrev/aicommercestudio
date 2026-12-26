@@ -36,8 +36,8 @@ export function useSiteFlags(): SiteFlags {
   return flags;
 }
 
-/** Test helper: forget the answer between tests. */
-export function resetSiteFlags(value?: SiteFlags) {
-  cached = value;
+/** Test helper: forget the answer, or pretend that only the named parts are on. */
+export function resetSiteFlags(value?: Partial<SiteFlags>) {
+  cached = value && { ...NO_FLAGS, ...value };
   pending = undefined;
 }
