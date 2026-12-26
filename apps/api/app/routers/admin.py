@@ -416,7 +416,7 @@ def get_lead(lead_id: uuid.UUID, ctx: Admin, db: DbSession, response: Response) 
 @router.patch(
     "/leads/{lead_id}",
     response_model=LeadDetailOut,
-    responses={409: {"description": "`expected_status` no longer matches (concurrent change)"}},
+    responses={409: {"description": "`expected_status` or `expected_service` no longer matches (concurrent change)"}},
 )
 def update_lead(lead_id: uuid.UUID, payload: LeadUpdate, ctx: Admin, db: DbSession) -> LeadDetailOut:
     lead = _get_lead_or_404(db, lead_id, for_update=True)
