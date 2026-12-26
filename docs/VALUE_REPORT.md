@@ -30,7 +30,9 @@ the date of its newest record and, where it is a share, its numerator and denomi
 * A run is counted once by its external id. A run or incident recorded after the report was prepared is late data: staff
   see the count and must prepare the report again before they approve it.
 * Execution records are kept for 90 days by default (`ops-retention`). A month whose records are already deleted is
-  partial, with that reason.
+  partial, with that reason. A correction made then keeps the run numbers of the approved version and adds only the
+  runs recorded after it. Without an approved version, a share of reviewed results that the remaining runs cannot
+  support is "not measured".
 
 What the platform cannot know (tasks, checks, other costs, minutes of availability, reviews by a person) is entered by
 staff with a reference and a date. A list that is not confirmed as complete is "not measured"; a confirmed empty list
@@ -40,7 +42,8 @@ means "none". Text that looks like markup or a secret is refused.
 
 `draft` → `approved` → `superseded`, one draft and one approved version per organisation and month.
 
-* Preparing again reads the records again. The same facts change nothing.
+* Preparing again reads the records again. The same facts change nothing; the first covered day, which moves daily once
+  records are being deleted, does not count as a change.
 * Approval is refused for a month that has not ended (`ops_report_month_open`), for a draft older than the records
   (`ops_report_outdated`) and for a version someone else changed (`ops_stale`).
 * An approved version is never edited; a database trigger keeps its content. A correction needs a reason, becomes the

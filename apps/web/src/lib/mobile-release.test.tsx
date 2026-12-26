@@ -69,6 +69,8 @@ describe("app page", () => {
       expect(html).toContain(text);
     }
     expect(html).toContain(`href="${localizePath(locale, routes.privacy)}"`);
+    // A wrong #section leaves the visitor at the top: there is a person to ask.
+    expect(html).toContain(`href="${localizePath(locale, routes.contact)}"`);
     expect(site.paths).toContain(localizePath(locale, routes.app));
     expect(await site.search(locale)).toContain(localizePath(locale, routes.app));
   });

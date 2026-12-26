@@ -1,5 +1,18 @@
 # Interactive AI demonstrations (Phase 14)
 
+## Inventory
+
+| Demonstration | Where | Calls the API | Switch |
+| --- | --- | --- | --- |
+| Eight scenarios (below) | `/bg/demo-tsentar/<slug>` ↔ `/en/demo-centre/<slug>` | `POST /api/public/demos/{scenario}/run`, rules only | none |
+| Three processes with branches ([below](#demonstrations-with-branches)) | `/bg/demo-tsentar/protsesi` ↔ `/en/demo-centre/processes` | `POST /api/public/demos/flows/{process}/run`, rules only | `DEMO_FLOWS_ENABLED`, off by default |
+| `AiWorkflowDemo` ([below](#on-the-home-page-aiworkflowdemo)) | A section of the home page, `/bg` ↔ `/en` | nothing | none |
+
+None of them calls an AI model or a real system, and none of them stores anything by itself. The demonstrations with branches can hand
+two keys to the project brief, when the visitor presses the button for it.
+
+## The eight scenarios
+
 Commercial expansion, Phase 14. Eight interactive **simulations** that show how an AI automation is designed: the visitor
 picks an invented situation and the page walks it through six steps: trigger, input check, AI / rules, output check, human
 approval, proposed business action. They are public pages of the demo centre (`/bg/demo-tsentar/<slug>` ↔
@@ -102,6 +115,25 @@ refuse, try again.
 `app/demos/flows.json` (processes, stages, codes) has an identical web copy `lib/demo-flows.json`. Tests:
 `apps/api/tests/test_demo_flows.py`, `lib/demo-flows.test.ts`, `components/demo/flow.test.tsx` and, on the commercial test
 stack, `e2e/tests/demo-flows.spec.ts`.
+
+## On the home page: AiWorkflowDemo
+
+`components/future/AiWorkflowDemo.tsx`, with its texts in `content/{bg,en}/future.ts` (`aiDemo`). It is a short introduction, not one
+of the eight scenarios, and has no page of its own.
+
+* **What it does.** The visitor picks one of three made-up messages (a website enquiry, a problem with an order, a supplier
+  invoice) and opens five steps one by one: receive (system), classify, extract data and draft (marked "AI"), approve (a person).
+  The last step waits: "approve" and "send back for changes" show two different sentences, and "start again" goes back to the
+  beginning.
+* **What it does not do.** Every sentence is written in advance. No request is sent, no AI model is called, no rule is evaluated,
+  nothing is stored, and a reload starts from the beginning. The notice above the controls says so. The steps marked "AI" show what a
+  model would do, not what one did.
+* **Difference from the others.** There are no cases with missing information or with a second attempt, and the result cannot be added
+  to an enquiry. Those are in the demonstrations with branches.
+* **Pace.** Nothing moves forward by itself: every step is opened with a button, so there is nothing to pause. The status is announced to
+  screen readers and the picture above the steps is decorative.
+* **Tests.** `e2e/tests/future-commerce.spec.ts` (the steps, the wait for a person, the approval) and
+  `e2e/tests/motion-signature.spec.ts` (the picture).
 
 ## Not here
 

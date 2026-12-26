@@ -7,7 +7,7 @@ import { PillGroup, fill } from "@/components/tools/team/TeamControls";
 import { Alert, Button, ButtonLink, Section, SectionHeading } from "@/components/ui/primitives";
 import { type Locale, localizePath } from "@/i18n/config";
 import { toolGuideTexts } from "@/i18n/tool-guide";
-import { trackFunnelChoice } from "@/lib/analytics";
+import { trackFunnelEvent } from "@/lib/analytics";
 import { routes } from "@/lib/routes";
 import { GUIDE_GOALS, GUIDE_KNOWN, GUIDE_RESULTS, type GuideAnswers, countTools, recommendTool } from "@/lib/tool-guide";
 import type { GuideTool } from "@/lib/tool-guide-data";
@@ -29,7 +29,7 @@ export function ToolGuide({ locale, tools, id = "koi-instrument", catalogueHref 
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (recommendation) trackFunnelChoice("guide_completed", locale, recommendation.primary);
+    if (recommendation) trackFunnelEvent("guide_completed", locale);
     setShown(true);
     setChanged(false);
     requestAnimationFrame(() => resultRef.current?.focus());

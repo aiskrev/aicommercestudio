@@ -175,6 +175,15 @@ describe("two options", () => {
     expect(row("netHorizon")[2]).toBe("0 €");
   });
 
+  it("copies three decimals so that they read back as the same number", async () => {
+    const user = userEvent.setup();
+    renderRoi("100~60~5~60~100~0.125~0~1000~60.125~40~12~100");
+    await user.click(screen.getByRole("button", { name: t.comparison.open }));
+    await user.click(screen.getByRole("button", { name: t.comparison.copy }));
+    expect(screen.getByTestId("roi-comparison-result")).toHaveAttribute("data-outcome", "equal");
+    expect(row("netHorizon")[2]).toBe("0 €");
+  });
+
   it("explains a wrong value and keeps the entries when option A becomes incomplete", async () => {
     const user = userEvent.setup();
     renderRoi(DOCUMENTED);

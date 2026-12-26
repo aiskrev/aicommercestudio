@@ -8,20 +8,24 @@ import io
 import json
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from http.client import BadStatusLine, IncompleteRead
 
 import pytest
 from sqlalchemy import select
 
 from app.accounts.models import CustomerAccount
-from app.config import get_settings
+from app.billing.models import BillingOffer, BillingSubscription
+from app.config import Settings, get_settings
 from app.control import business, sitecheck
 from app.control import service as control
 from app.control.models import SiteCheckReport
 from app.control.sitecheck import Answer
 from app.crm.models import LeadTask, LeadWorkEvent
-from app.invoicing.models import AccountingDocument
+from app.invoicing import service as invoicing
+from app.invoicing.models import AccountingDocument, DocumentKind
 from app.models import AuditLog, Lead
 from app.opportunities.models import LeadProposal
+from app.projects.models import CommercialProject, ProjectStatus
 from app.quotations.models import Quotation
 from app.workspace.models import CustomerWorkspace
 from tests.test_catalogue_api import staff_client
@@ -238,16 +242,22 @@ def test_the_share_follows_the_same_enquiries_and_waits_for_the_whole_window(db)
     assert (late.cohort.accepted, late.cohort.mature, late.cohort.share) == (1, True, 0.25)
 
 
-def test_invoiced_and_received_are_different_figures(db, monkeypatch):
-    inside = datetime(2027, 3, 10, tzinfo=UTC)
+@pytest.fixture
+def workspace(db) -> CustomerWorkspace:
     account = CustomerAccount(email="buyer@first-client.bg", password_hash="x", privacy_notice_version="test")
     db.add(account)
     db.flush()
-    workspace = CustomerWorkspace(owner_account_id=account.id)
-    db.add(workspace)
+    row = CustomerWorkspace(owner_account_id=account.id)
+    db.add(row)
     db.flush()
+    return row
 
-    def document(kind: str, amount: int, **overrides) -> None:
+
+@pytest.fixture
+def document(db, workspace):
+    inside = datetime(2027, 3, 10, tzinfo=UTC)
+
+    def add(kind: str, amount: int, **overrides) -> None:
         values = {"status": "issued", "issued_at": inside, "currency": "EUR", "created_at": inside, **overrides}
         db.add(
             AccountingDocument(
@@ -262,6 +272,11 @@ def test_invoiced_and_received_are_different_figures(db, monkeypatch):
             )
         )
 
+    return add
+
+
+def test_invoiced_and_received_are_different_figures(db, monkeypatch, document):
+
     document("invoice", 100_000)
     document("invoice", 20_050, stripe_payment_ref="pi_1")
     document("credit_note", 5_000, stripe_refund_ref="re_1")
@@ -275,6 +290,129 @@ def test_invoiced_and_received_are_different_figures(db, monkeypatch):
     assert (by["received"].status, by["received"].value) == ("no_source", None)
     monkeypatch.setattr(get_settings(), "billing_provider", "stripe")
     assert figures(db)[1]["received"].value == 150.5
+
+
+def test_a_subscription_payment_is_received_and_its_refund_taken_from_it(db, monkeypatch, workspace):
+    """Queued as app/billing/service.py does it: a subscription invoice carries no payment, only its invoice id."""
+    monkeypatch.setattr(get_settings(), "billing_provider", "stripe")
+    day = datetime.now(business.SOFIA).date()
+    period = (day - timedelta(days=1), day + timedelta(days=1))
+    common = {"workspace_id": workspace.id, "currency": "eur"}
+
+    def received() -> tuple:
+        db.commit()
+        found = figures(db, period, now=datetime.now(UTC))[1]["received"]
+        return found.value, found.counted, found.of
+
+    invoicing.enqueue(
+        db,
+        source_key="stripe_invoice:in_1",
+        kind=DocumentKind.INVOICE,
+        amount_minor=4_900,
+        description="subscription",
+        stripe_invoice_id="in_1",
+        **common,
+    )
+    assert received() == (49, 1, 1)
+    invoicing.enqueue(
+        db,
+        source_key="refund:ch_1:1900",
+        kind=DocumentKind.CREDIT_NOTE,
+        amount_minor=1_900,
+        description="refund",
+        payment_ref="pi_1",
+        refund_ref="ch_1",
+        parent_id=invoicing.parent_for(db, "pi_1", "in_1").id,
+        **common,
+    )
+    assert received() == (30, 2, 2)
+
+
+def test_amounts_in_another_currency_are_left_out_and_the_figure_says_so(db, monkeypatch, document):
+    monkeypatch.setattr(get_settings(), "billing_provider", "stripe")
+    document("invoice", 5_000, currency="usd", stripe_payment_ref="pi_usd")
+    db.commit()
+    _, by = figures(db)
+    for key in ("invoiced", "received"):
+        assert (by[key].status, by[key].value, by[key].counted, by[key].of) == ("empty", None, 0, 1), key
+    document("invoice", 10_000, currency="eur", stripe_payment_ref="pi_eur")
+    db.commit()
+    data, by = figures(db)
+    for key in ("invoiced", "received"):
+        assert (by[key].status, by[key].value, by[key].counted, by[key].of) == ("ok", 100, 1, 2), key
+        assert ("metric", key, "period", "eur", "100.00", 1, 2, "ok") in list(business.rows(data))
+
+
+def test_active_projects_and_those_without_a_contract(db, workspace):
+    def project(status: str, **fields) -> None:
+        db.add(CommercialProject(workspace_id=workspace.id, title=uuid.uuid4().hex, status=status, **fields))
+
+    for status in ProjectStatus:  # one of each: three of them are active, none has a contract
+        project(status.value)
+    project("in_progress", contract_reference="Д-1")
+    project("completed", contract_reference="Д-2")
+    real = add_lead(db, datetime(2027, 3, 10, tzinfo=UTC))
+    project("approved", lead_id=real.id, contract_reference="")
+    demo = add_lead(db, datetime(2027, 3, 10, tzinfo=UTC), email="a@example.com")
+    project("in_progress", lead_id=demo.id)
+    db.commit()
+    data, by = figures(db)
+    assert (by["projects_active"].value, by["projects_active"].status) == (5, "ok")
+    assert {gap.key: gap.count for gap in data.gaps}["project_without_contract"] == 4
+
+
+def test_renewals_within_thirty_days(db, monkeypatch, workspace):
+    db.add(
+        BillingOffer(
+            key="pro_monthly",
+            kind="subscription",
+            plan_key="pro",
+            billing_interval="month",
+            stripe_price_id="price_pro",
+            currency="eur",
+            amount_minor=2900,
+        )
+    )
+    db.flush()
+
+    def subscription(status: str, days: float, **fields) -> None:
+        db.add(
+            BillingSubscription(
+                stripe_subscription_id=f"sub_{uuid.uuid4().hex}",
+                workspace_id=workspace.id,
+                offer_key="pro_monthly",
+                status=status,
+                current_period_end=NOW + timedelta(days=days),
+                **fields,
+            )
+        )
+
+    for status in ("active", "trialing", "past_due", "canceled", "unpaid", "incomplete"):
+        subscription(status, 10)
+    subscription("active", 0)
+    subscription("active", 29.9)
+    for outside in (-0.1, 30, 60):
+        subscription("active", outside)
+    subscription("active", 10, cancel_at_period_end=True)
+    db.commit()
+    assert figures(db)[1]["renewals_soon"].status == "no_source"
+    monkeypatch.setattr(get_settings(), "billing_provider", "stripe")
+    assert (figures(db)[1]["renewals_soon"].value, figures(db)[1]["renewals_soon"].status) == (5, "ok")
+
+
+def test_waiting_quotations_without_a_validity_date(db):
+    inside = datetime(2027, 3, 10, tzinfo=UTC)
+    lead = add_lead(db, inside)
+    add_quotation(db, lead, inside)
+    add_quotation(db, lead, inside)
+    add_quotation(db, lead, inside, valid_until=date(2027, 3, 31))
+    add_quotation(db, lead, inside, status="withdrawn", withdrawn_at=inside)
+    add_quotation(db, lead, inside, status="accepted", decided_at=inside, decision_name="Клиент")
+    add_quotation(db, add_lead(db, inside, email="a@shop.test"), inside)
+    db.commit()
+    data, by = figures(db)
+    assert by["quotations_waiting"].value == 3
+    assert {gap.key: gap.count for gap in data.gaps}["quotation_without_date"] == 2
 
 
 # --- Routes ----------------------------------------
@@ -323,6 +461,25 @@ def test_the_technical_view_says_on_or_off_and_nothing_else(admin_client, monkey
     assert {tuple(sorted(item)) for item in body["modules"]} == {("enabled", "key")}
     assert {"key": "project_brief", "enabled": True} in body["modules"]
     assert settings.secret_key not in json.dumps(body) and settings.site_url not in json.dumps(body)
+
+
+def test_the_parts_that_only_the_website_has_are_listed_from_the_same_names(admin_client, monkeypatch):
+    names = ("OWN_PROJECTS_ENABLED", "TOTAL_COST_ENABLED", "CARE_GUIDE_ENABLED", "CONTACT_COMPANY_OPTIONAL")
+    keys = [name.lower().removesuffix("_enabled") for name in names]
+
+    def listed() -> dict[str, bool]:
+        body = admin_client.get(f"{URL}/technical").json()
+        return {module["key"]: module["enabled"] for module in body["modules"]}
+
+    assert len(listed()) == 18 and set(sitecheck.MODULES) < set(listed())
+    for name in names:
+        monkeypatch.delenv(name, raising=False)
+    assert not any(getattr(Settings(), name.lower()) for name in names)
+    for name in names:
+        monkeypatch.setenv(name, "true")
+        assert getattr(Settings(), name.lower()) is True, name
+        monkeypatch.setattr(get_settings(), name.lower(), True)
+    assert [listed()[key] for key in keys] == [True] * 4
 
 
 def test_an_interrupted_check_never_replaces_the_last_valid_one(admin_client, db):
@@ -482,11 +639,12 @@ def test_without_a_sitemap_the_check_is_not_complete():
     assert not report.complete and report.problems == 1
 
 
-def test_the_command_stores_a_report_even_when_the_site_does_not_answer(db, capsys, monkeypatch):
+@pytest.mark.parametrize("error", [ConnectionRefusedError(), IncompleteRead(b"<html>"), BadStatusLine("x")])
+def test_the_command_stores_a_report_even_when_the_site_does_not_answer(db, capsys, monkeypatch, error):
     from app.cli import main
 
     def refuse(*_args, **_options):
-        raise ConnectionRefusedError
+        raise error
 
     monkeypatch.setattr("app.cli.sitecheck.check", refuse)
     assert main(["site-check", "--base", "http://web:3000"]) == 1

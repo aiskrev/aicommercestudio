@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { Platform } from "react-native";
 
-import { fill, publicData, service, serviceKeys } from "@/core/content";
+import { fill, service, serviceKeys } from "@/core/content";
 import { appConfig } from "@/data/config";
 import { useApp } from "@/ui/app-context";
+import { ContactLinks } from "@/ui/ContactLinks";
 import { LinkRow, Notice, Screen, Section, Txt } from "@/ui/kit";
 import { siteUrl, useExternal } from "@/ui/links";
 
@@ -19,11 +20,7 @@ export default function Studio() {
       <LinkRow icon="layers" title={s.packages} onPress={() => router.push("/studio/packages")} testID="studio-packages" />
       <LinkRow icon="workflow" title={s.process} onPress={() => router.push("/studio/process")} testID="studio-process" />
       <LinkRow icon="building" title={s.about} onPress={() => router.push("/studio/about")} testID="studio-about" />
-      <Section title={s.contact}>
-        <LinkRow icon="phone" title={s.call} text={publicData.company.phoneDisplay} external onPress={() => external(`tel:${publicData.company.phoneE164}`)} testID="contact-phone" />
-        <LinkRow icon="mail" title={s.email} text={appConfig.contactEmail} external onPress={() => external(`mailto:${appConfig.contactEmail}`)} testID="contact-email" />
-        <LinkRow icon="globe" title={s.form} external onPress={() => external(siteUrl("contact", locale))} testID="contact-form" />
-      </Section>
+      <ContactLinks />
       <Section title={s.services} text={fill(s.catalogue, { version: appConfig.version })}>
         {serviceKeys.map((key) => <LinkRow key={key} title={service(locale, key).shortTitle} text={service(locale, key).summary} onPress={() => router.push(`/service/${key}`)} testID={`service-${key}`} />)}
       </Section>

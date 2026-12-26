@@ -183,6 +183,11 @@ class Settings(BaseSettings):
     project_brief_enabled: bool = False
     # A consultation without a company (roadmap A08). Off keeps the public behaviour until the owner decides.
     contact_company_optional: bool = False
+    # Three parts that exist only in the website (lib/site-flags.ts). The API reads the same names from the same .env
+    # for one purpose: the list of optional parts in the control panel and its comparison with the site.
+    own_projects_enabled: bool = False
+    total_cost_enabled: bool = False
+    care_guide_enabled: bool = False
     # Quote basket (docs/QUOTE_BASKET.md): off by default; while off its routes answer 404. Drafts expire.
     quote_basket_enabled: bool = False
     quote_basket_days: int = Field(default=30, ge=1, le=180)

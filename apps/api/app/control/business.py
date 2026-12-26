@@ -92,38 +92,34 @@ def starting_sums(lead: Lead) -> tuple[int, int] | None:
 
 
 def _money(db: Session, start: datetime, end: datetime, settings: Settings) -> list[Metric]:
-    """Invoiced: documents our issuer issued. Received: payments the payment provider confirmed, less refunds."""
+    """Invoiced: documents our issuer issued. Received: payments the payment provider confirmed, less refunds.
+
+    Amounts are never converted: the sum is of the documents in euro, and `of` counts those in any currency."""
     sign = {DocumentKind.INVOICE.value: 1, DocumentKind.CREDIT_NOTE.value: -1}
-    base = and_(
-        AccountingDocument.demo.is_(False),
-        AccountingDocument.kind.in_(sign),
-        func.lower(AccountingDocument.currency) == "eur",
+
+    def documents(*conditions) -> tuple[list[tuple[str, int]], int]:
+        found = db.execute(
+            select(AccountingDocument.kind, AccountingDocument.amount_minor, AccountingDocument.currency).where(
+                AccountingDocument.demo.is_(False), AccountingDocument.kind.in_(sign), *conditions
+            )
+        ).all()
+        return [(row.kind, row.amount_minor) for row in found if row.currency.lower() == "eur"], len(found)
+
+    invoiced, all_invoiced = documents(
+        AccountingDocument.status == DocumentStatus.ISSUED.value,
+        AccountingDocument.issued_at >= start,
+        AccountingDocument.issued_at < end,
     )
-    invoiced = [
-        tuple(row)
-        for row in db.execute(
-            select(AccountingDocument.kind, AccountingDocument.amount_minor).where(
-                base,
-                AccountingDocument.status == DocumentStatus.ISSUED.value,
-                AccountingDocument.issued_at >= start,
-                AccountingDocument.issued_at < end,
-            )
-        ).all()
-    ]
-    received = [
-        tuple(row)
-        for row in db.execute(
-            select(AccountingDocument.kind, AccountingDocument.amount_minor).where(
-                base,
-                or_(
-                    AccountingDocument.stripe_payment_ref.is_not(None),
-                    AccountingDocument.stripe_refund_ref.is_not(None),
-                ),
-                AccountingDocument.created_at >= start,
-                AccountingDocument.created_at < end,
-            )
-        ).all()
-    ]
+    received, all_received = documents(
+        # What each confirmed payment leaves: a purchase its payment, a subscription its invoice, a refund its charge.
+        or_(
+            AccountingDocument.stripe_payment_ref.is_not(None),
+            AccountingDocument.stripe_invoice_id.is_not(None),
+            AccountingDocument.stripe_refund_ref.is_not(None),
+        ),
+        AccountingDocument.created_at >= start,
+        AccountingDocument.created_at < end,
+    )
 
     def total(rows: list[tuple[str, int]]) -> float:
         return sum(abs(minor) * sign[kind] for kind, minor in rows) / 100
@@ -136,7 +132,8 @@ def _money(db: Session, start: datetime, end: datetime, settings: Settings) -> l
             total(invoiced),
             unit="eur",
             counted=len(invoiced),
-            source=bool(invoiced) or settings.invoicing_source not in ("none", "demo"),
+            of=all_invoiced,
+            source=bool(all_invoiced) or settings.invoicing_source not in ("none", "demo"),
         ),
         metric(
             "received",
@@ -144,6 +141,7 @@ def _money(db: Session, start: datetime, end: datetime, settings: Settings) -> l
             total(received) if live else None,
             unit="eur",
             counted=len(received) if live else 0,
+            of=all_received if live else 0,
             source=live,
         ),
     ]

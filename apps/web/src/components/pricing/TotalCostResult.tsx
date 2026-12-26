@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { AddToBrief } from "@/components/brief/AddToBrief";
@@ -8,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import { type TotalCostTexts, totalCostTexts } from "@/i18n/total-cost";
 import { calculateTotalCost, type CostComponent, type CostLine, type ExternalKey, HORIZONS, NO_ASSUMPTIONS, type OwnAssumptions, parseOwnAmount } from "@/lib/total-cost";
 import { totalCostFacts } from "@/lib/total-cost-brief";
+import type { CostContents } from "@/lib/total-cost-contents";
 
 export interface TotalCostState {
   horizon: number;
@@ -42,6 +44,7 @@ export function TotalCostResult({
   components,
   state,
   label,
+  contents = {},
   priceNote,
   headingLevel: Heading = "h3",
 }: {
@@ -50,6 +53,8 @@ export function TotalCostResult({
   state: TotalCostState;
   /** The public name behind a component id. */
   label: (id: string) => string;
+  /** What a component includes, by its id (lib/total-cost-contents.ts). */
+  contents?: Record<string, CostContents>;
   priceNote?: string;
   headingLevel?: "h3" | "h4";
 }) {
@@ -116,13 +121,16 @@ export function TotalCostResult({
 
       <section className="grid gap-2">
         <Heading className="t-h3">{t.result.linesTitle}</Heading>
-        {partial && <p className="text-body-sm text-fg-muted">{t.result.unknownLead}</p>}
+        <p className="text-body-sm text-fg-muted">
+          {t.needsNote} {partial && t.result.unknownLead}
+        </p>
         <ul className="divide-y divide-line-subtle rounded-[var(--radius-lg)] border border-line-subtle" data-testid="total-cost-lines">
           {result.lines.map((line) => (
             <Line
               key={line.id}
               line={line}
               name={label(line.id)}
+              contents={contents[line.id]}
               texts={t}
               money={money}
               onAmount={(value) => setAmount(line.id, value)}
@@ -180,9 +188,43 @@ function Split({ name, value }: { name: string; value: string }) {
   );
 }
 
+/** What is in the price and what is not, from the published description. Without the lists only the way to it is shown. */
+function Contents({ contents, name, texts: t }: { contents: CostContents; name: string; texts: TotalCostTexts["contents"] }) {
+  const more = (
+    <Link href={contents.href} className="link inline-flex min-h-6 items-center" aria-label={`${t.more}: ${name}`}>
+      {t.more}
+    </Link>
+  );
+  if (!contents.included) return <p>{more}</p>;
+  return (
+    <details data-testid="total-cost-contents">
+      <summary className="link min-h-6 cursor-pointer">{t.title.replace("{item}", name)}</summary>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        {(
+          [
+            [t.included, contents.included],
+            [t.excluded, contents.excluded ?? []],
+          ] as const
+        ).map(([title, items]) => (
+          <div key={title} className="min-w-0">
+            <p className="font-semibold text-fg">{title}</p>
+            <ul className="mt-1 grid list-disc gap-1 pl-5 text-fg-secondary">
+              {items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3">{more}</p>
+    </details>
+  );
+}
+
 function Line({
   line,
   name,
+  contents,
   texts: t,
   money,
   initial,
@@ -191,6 +233,7 @@ function Line({
 }: {
   line: CostLine;
   name: string;
+  contents?: CostContents;
   texts: TotalCostTexts;
   money: (value: number) => string;
   initial?: number;
@@ -212,10 +255,13 @@ function Line({
   }
 
   return (
-    <li className="grid gap-3 bg-surface-1 px-4 py-3 text-body-sm" data-line={line.id} data-origin={line.amount?.origin ?? "unknown"}>
+    <li className="grid gap-3 bg-surface-1 px-4 py-3 text-body-sm" data-line={line.id} data-need={line.need} data-origin={line.amount?.origin ?? "unknown"}>
       <div className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4">
         <div className="min-w-0">
-          <p className="font-semibold text-fg">{name}</p>
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold text-fg">{name}</span>
+            <span className="badge">{t.needs[line.need]}</span>
+          </p>
           <p className="text-fg-muted">
             {t.charges[line.charge]}, {t.payees[line.payee]}
           </p>
@@ -240,6 +286,7 @@ function Line({
           )}
         </div>
       </div>
+      {contents && <Contents contents={contents} name={name} texts={t.contents} />}
       {editable && (
         <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 grow sm:max-w-sm">

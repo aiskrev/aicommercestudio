@@ -13,9 +13,15 @@ export const BRIEF_STORAGE_KEY = "acs:brief:v1";
 export const BRIEF_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 let specPromise: Promise<BriefSpec> | undefined;
-/** The contract is loaded only when a visitor uses the brief. */
+/** The contract is loaded only when a visitor uses the brief. A failed load is forgotten, so that the next use asks again. */
 export function loadBriefSpec(): Promise<BriefSpec> {
-  specPromise ??= import("@/lib/project-brief-spec.json").then((module) => module.default as unknown as BriefSpec);
+  specPromise ??= import("@/lib/project-brief-spec.json").then(
+    (module) => module.default as unknown as BriefSpec,
+    (error: unknown) => {
+      specPromise = undefined;
+      throw error;
+    },
+  );
   return specPromise;
 }
 
@@ -84,7 +90,10 @@ export function useBrief(enabled = true): { brief: Brief; spec: BriefSpec } | nu
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    void Promise.all([loadBriefSpec(), openBrief()]).then(([loaded]) => active && setSpec(loaded));
+    void Promise.all([loadBriefSpec(), openBrief()]).then(
+      ([loaded]) => active && setSpec(loaded),
+      () => undefined, // without the contract the page works as if there were no brief
+    );
     return () => {
       active = false;
     };

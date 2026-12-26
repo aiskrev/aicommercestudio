@@ -23,9 +23,10 @@ import {
   parseOwnAmount,
 } from "@/lib/total-cost";
 import { totalCostFacts, unknownItemKey } from "@/lib/total-cost-brief";
+import { costContents } from "@/lib/total-cost-contents";
 
 const exact = (value: number): Amount => ({ value, bound: "exact", origin: "own" });
-const part = (id: string, charge: CostComponent["charge"], amount: Amount | null, extra: Partial<CostComponent> = {}): CostComponent => ({ id, pays: id, charge, payee: "studio", amount, ...extra });
+const part = (id: string, charge: CostComponent["charge"], amount: Amount | null, extra: Partial<CostComponent> = {}): CostComponent => ({ id, need: "optional", pays: id, charge, payee: "studio", amount, ...extra });
 const EXAMPLE = [part("project", "one_time", exact(1200)), part("support", "monthly", exact(100)), part("domain", "yearly", exact(60), { payee: "third_party" })];
 
 const from = (key: keyof typeof SERVICE_PRICES) => SERVICE_PRICES[key].bg.from;
@@ -138,6 +139,60 @@ describe("a selection from the published prices", () => {
   });
 });
 
+describe("what is needed and what is a choice", () => {
+  const needs = (components: CostComponent[]) => Object.fromEntries(components.map(({ id, need }) => [id, need]));
+
+  it("the project, its domain and its server are needed; extras and support are a choice", () => {
+    expect(needs(componentsFromSelection({ package: "business_website", services: ["seo"], carePlans: ["website"], aiLevel: "essential" }))).toEqual({
+      "package:business_website": "required",
+      "service:seo": "optional",
+      "care:website": "optional",
+      "ai:essential": "optional",
+      "external:hosting": "required",
+      "external:domain": "required",
+      "external:ai_usage": "depends",
+    });
+  });
+
+  it("for a store the hosting follows from the platform", () => {
+    const store = needs(componentsFromSelection({ ...EMPTY_SELECTION, package: "store_complete" }));
+    expect(store).toMatchObject({ "external:hosting": "depends", "external:domain": "required", "external:platform_licences": "depends", "external:payment_courier_fees": "depends" });
+    // The published table says it: one platform includes the hosting, the other one does not.
+    const hosting = getContent("en").v5.ecommerce.costs!.rows.find((row) => row.label === "Hosting")!;
+    expect(hosting.cells[0]).toMatch(/included/i);
+  });
+
+  it("a configuration has the same labels; a condition of the scope is not called a choice", () => {
+    const unpriced = ["package_scope", "additional_languages", "accessibility_requirements", "operation:backups"];
+    expect(needs(componentsFromReview({ ...REVIEW, items: REVIEW.items.slice(1), unpriced }, []))).toMatchObject({
+      "service:integrations": "optional",
+      "care:commerce": "optional",
+      "assessment:package_scope": "required",
+      "assessment:additional_languages": "optional",
+      "assessment:accessibility_requirements": "depends",
+      "assessment:operation:backups": "optional",
+    });
+    expect(needs(componentsFromReview(REVIEW, []))["package:store_complete"]).toBe("required");
+  });
+});
+
+describe("what a line includes", () => {
+  it.each(["bg", "en"] as const)("%s: every package, plan and level has its published lists and a page, and no amount", (locale) => {
+    const contents = costContents(locale);
+    const { projectPackages, carePlans } = getContent(locale);
+    expect(Object.keys(contents).sort()).toEqual([...PROJECT_PACKAGES.map((item) => `package:${item.key}`), ...CARE_PLANS.map((plan) => `care:${plan.key}`), ...AI_LEVELS.map((key) => `ai:${key}`)].sort());
+    for (const [id, { href, included, excluded }] of Object.entries(contents)) {
+      expect(href, id).toMatch(new RegExp(`^/${locale}/`));
+      expect(included!.length, id).toBeGreaterThan(0);
+      expect(excluded!.length, id).toBeGreaterThan(0);
+    }
+    expect(contents["package:store_complete"].included).toBe(projectPackages.packages.store_complete.includes);
+    expect(contents["package:store_complete"].href).toMatch(/#store_complete$/);
+    expect(contents["care:security"].included).toBe(carePlans.plans.security.covers);
+    expect(JSON.stringify(contents)).not.toMatch(/€|EUR/);
+  });
+});
+
 /** Store + ERP + support, where the ERP integration has no published price (scenario R04). */
 const REVIEW: ConfiguratorReview = {
   model_version: CONFIGURATOR_MODEL_VERSION,
@@ -155,7 +210,7 @@ const REVIEW: ConfiguratorReview = {
     { kind: "care_plan", key: "commerce", reason: "operation:maintenance", band: { unit: "month", from: 80, typical: [160, 320] } },
   ],
   included: ["payments"],
-  unpriced: ["additional_languages", "operation:backups"],
+  unpriced: ["feature:erp", "additional_languages", "operation:backups"],
   assumptions: [],
   exclusions: [],
   totals: { one_time_from: 1080, monthly_from: 80, primary_priced: true },
@@ -186,6 +241,13 @@ describe("a configuration reviewed by the server", () => {
   it("names a package without a price once", () => {
     const unpriced = { ...REVIEW, package: "store_setup" as const, items: [{ ...REVIEW.items[0], key: "store_setup", band: null }], unpriced: ["package_scope"] };
     expect(calculateTotalCost(componentsFromReview(unpriced, []), 12).unknown.filter((id) => /package/.test(id))).toEqual(["package:store_setup"]);
+  });
+
+  it("names a service or a plan without a price once, also when two features lead to it", () => {
+    const items = [REVIEW.items[0], { ...REVIEW.items[1], reason: "feature:crm" }, { ...REVIEW.items[2], band: null }];
+    const review = { ...REVIEW, items, unpriced: ["feature:crm", "feature:erp", "feature:blog", "operation:maintenance"] };
+    const own = calculateTotalCost(componentsFromReview(review, []), 12).unknown.filter((id) => !id.startsWith("external:"));
+    expect(own).toEqual(["service:integrations", "care:commerce", "assessment:feature:blog"]);
   });
 
   it("knows which lines are support", () => {

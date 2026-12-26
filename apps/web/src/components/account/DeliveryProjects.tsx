@@ -249,7 +249,7 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
       {project.results && <ProjectResults locale={locale} results={project.results} />}
 
       {project.changes && (
-        <ProjectChanges locale={locale} projectId={project.id} changes={project.changes} network={t.network} onDone={setProject} onLost={() => void load()} />
+        <ProjectChanges locale={locale} projectId={project.id} changes={project.changes} answerable={project.status !== "completed"} network={t.network} onDone={setProject} onLost={() => void load()} />
       )}
 
       <Block id="milestones" title={t.sections.milestones}>

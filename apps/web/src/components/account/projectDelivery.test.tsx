@@ -3,9 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DeliveryProjects } from "@/components/account/DeliveryProjects";
+import { getDictionary } from "@/i18n";
 import { locales } from "@/i18n/config";
 import { deliveryTexts, fillText } from "@/i18n/project-delivery";
 import { projectTexts } from "@/i18n/projects";
+import { PRICE_TAX_TREATMENT } from "@/lib/prices";
 
 const router = { push: vi.fn(), replace: vi.fn() };
 const ID = "11111111-2222-4333-8444-555555555555";
@@ -204,6 +206,18 @@ describe("a scope change", () => {
     expect(screen.getByTestId("project-history")).toHaveTextContent("Предложена промяна 1: Още един език");
   });
 
+  it("says about VAT next to an amount what the published prices say, and nothing where there is no amount", async () => {
+    const none = { price_kind: "to_be_quoted", price_amount: null };
+    await open({ ...DETAIL, changes: [change(), change({ id: "other", number: 2, ...none })] });
+    const [priced, unpriced] = within(screen.getByTestId("project-changes")).getAllByRole("listitem");
+    expect(priced.querySelector('[data-field="price"] + [data-field="tax"]')).toHaveTextContent(t.changes.tax);
+    expect(unpriced.querySelector('[data-field="tax"]')).toBeNull();
+    // On VAT registration the treatment and the public note change; this keeps the sentence here with them.
+    expect(PRICE_TAX_TREATMENT).toBe("not_vat_registered");
+    expect(getDictionary("bg").prices.note).toContain(deliveryTexts.bg.changes.tax);
+    expect(getDictionary("en").prices.note).toContain(deliveryTexts.en.changes.tax.replace("Prices are", "They are"));
+  });
+
   it("needs the statement, needs a reason to decline, and sends the revision the person read", async () => {
     await open();
     const user = userEvent.setup();
@@ -252,6 +266,12 @@ describe("a scope change", () => {
     await open({ ...DETAIL, changes: [change({ can_decide: false })] });
     expect(screen.queryByTestId("change-decision")).toBeNull();
     expect(screen.getByTestId("project-changes")).toHaveTextContent(t.overview.ownersOnly);
+  });
+
+  it("names nobody who could still answer once the project is completed", async () => {
+    await open({ ...DETAIL, status: "completed", changes: [change({ can_decide: false })] });
+    expect(screen.queryByTestId("change-decision")).toBeNull();
+    expect(screen.getByTestId("project-changes")).not.toHaveTextContent(t.overview.ownersOnly);
   });
 });
 
@@ -359,6 +379,24 @@ describe("data after the access ends", () => {
     await userEvent.setup().click(button);
     await waitFor(() => expect(screen.queryByTestId("project-detail")).toBeNull());
     expect(screen.getByRole("alert")).toHaveTextContent(projectTexts.bg.notFound);
+  });
+
+  it("asks for the documents together with the project, so the overview points to a decision that is there", async () => {
+    docs = () => reply(200, documents(null));
+    await open({ ...DETAIL, overview: { ...DETAIL.overview, expected_from_you: [] } });
+    const user = userEvent.setup();
+    const comment = within(await screen.findByTestId("document-comments")).getByRole("textbox");
+    await user.type(comment, "Започнат коментар");
+    expect(screen.queryByTestId("approval-request")).toBeNull();
+
+    const next = documents(null);
+    Object.assign(next.documents[0].versions[0], { approval: { id: "a1", version: 3, state: "pending", message: null, requested_at: "2026-11-10T11:00:00Z", decided_at: null, decision_note: null, decided_by: null } });
+    docs = () => reply(200, next);
+    fetchMock.mockImplementation(() => reply(200, DETAIL));
+    await show();
+    expect(await screen.findByTestId("approval-request")).toBeInTheDocument();
+    expect(screen.getByTestId("project-expected")).toHaveTextContent("Решете за документа");
+    expect(within(screen.getByTestId("document-comments")).getByRole("textbox")).toHaveValue("Започнат коментар");
   });
 
   it("keeps what is on the screen when only the connection is lost", async () => {

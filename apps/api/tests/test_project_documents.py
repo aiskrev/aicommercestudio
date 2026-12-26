@@ -1244,6 +1244,35 @@ def test_a_decision_marks_the_version_and_an_old_approval_does_not_cover_a_new_f
     assert view["up_to_date"] is False and view["approved_version"] == 1
 
 
+def test_the_overview_and_the_document_agree_on_what_is_new_for_a_member(customer, admin_client, configured_lead, docs):
+    """The member's own upload is not news to them, neither in the count nor beside the document."""
+
+    def seen() -> tuple[int, bool]:
+        counts = customer.get(f"{API}/{project['id']}").json()["overview"]["documents"]
+        return counts["changed_since_review"], since(customer, project["id"])["up_to_date"]
+
+    project = active_project(admin_client, configured_lead)
+    mine = client_upload(customer, project["id"], pdf("c")).json()["documents"][0]
+    assert review(customer, project["id"], mine["id"], 1).status_code == 200
+    own = customer.post(
+        f"{API}/{project['id']}/documents/{mine['id']}/versions",
+        content=pdf("c2"),
+        headers={**csrf(customer), **headers("brief2.pdf", expected=1)},
+    )
+    assert own.status_code == 201, own.text
+    assert since(customer, project["id"])["reviewed_version"] == 1
+    assert seen() == (0, True)
+
+
+def test_a_version_of_the_team_after_the_review_is_counted(customer, admin_client, configured_lead, docs):
+    project = active_project(admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    assert review(customer, project["id"], document["id"], 1).status_code == 200
+    next_version(admin_client, project["id"], document["id"], 2, pdf("b"))
+    counts = customer.get(f"{API}/{project['id']}").json()["overview"]["documents"]
+    assert counts["changed_since_review"] == 1 and since(customer, project["id"])["up_to_date"] is False
+
+
 def test_the_reading_mark_is_personal_and_reviews_stay_inside_the_organisation(
     customer, admin_client, configured_lead, docs, inbox, db
 ):
@@ -1490,6 +1519,36 @@ def test_a_scope_change_shows_its_effect_and_leaves_the_accepted_offer_as_it_is(
     contrary = answer(customer, project, shown, "decline", "Размислихме.")
     assert contrary.status_code == 409 and contrary.json()["code"] == "change_closed"
     assert db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.action == "project.change_decided")) == 1
+
+
+def test_a_change_is_not_answered_on_a_completed_project_and_waits_for_the_maintenance(
+    customer, admin_client, configured_lead, changes
+):
+    def seen() -> tuple[bool, bool]:
+        view = customer.get(f"{API}/{project['id']}").json()
+        expected = {item["kind"] for item in view["overview"]["expected_from_you"]}
+        return next(c for c in view["changes"] if c["id"] == change["id"])["can_decide"], "decide_change" in expected
+
+    project = delivered_project(customer, admin_client, configured_lead)
+    early = proposed_change(admin_client, project, title="Платежен модул")
+    assert answer(customer, project, early, "agree").status_code == 200
+    change = proposed_change(admin_client, project)
+    for step, note in (("client_review", "Готово за преглед."), ("completed", "Прието по телефона.")):
+        assert seen() == (True, True), step
+        moved = move(admin_client, staff_get(admin_client, project["id"]), step, note)
+        assert moved.status_code == 200, moved.text
+    assert seen() == (False, False)
+    for decision, note in (("agree", None), ("decline", "Вече не е нужно.")):
+        refused = answer(customer, project, change, decision, note)
+        assert refused.status_code == 409 and refused.json()["code"] == "change_not_allowed", decision
+    assert staff_get(admin_client, project["id"])["changes"][-1]["state"] == "proposed"
+    # The answer given before the completion can still be repeated: it changes nothing.
+    assert answer(customer, project, early, "agree").status_code == 200
+
+    assert move(admin_client, staff_get(admin_client, project["id"]), "maintenance").status_code == 200
+    assert seen() == (True, True)
+    agreed = answer(customer, project, change, "agree")
+    assert agreed.status_code == 200 and agreed.json()["changes"][-1]["state"] == "agreed"
 
 
 def test_a_refused_change_needs_a_reason_and_stays_on_record(customer, admin_client, configured_lead, changes, db):

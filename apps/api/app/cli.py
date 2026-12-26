@@ -27,6 +27,7 @@ import os
 import sys
 import uuid
 from datetime import timedelta
+from http.client import HTTPException
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -432,7 +433,7 @@ def cmd_site_check(args: argparse.Namespace) -> int:
             services=[key.value for key in ServiceKey],
             modules={module.key: module.enabled for module in control.modules(settings)},
         )
-    except OSError as error:
+    except (OSError, HTTPException) as error:  # no connection, or an answer that breaks off or is not HTTP
         _print(f"[site-check] the site did not answer: {type(error).__name__}")
         report = sitecheck.Report(False, 0, 0, {"site": ["the site did not answer"]})
     with get_sessionmaker()() as db:

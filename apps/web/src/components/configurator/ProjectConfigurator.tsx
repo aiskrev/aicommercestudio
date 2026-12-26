@@ -724,7 +724,7 @@ export function ProjectConfigurator({
 
               {review.explanation && <ReviewExplanation texts={t} explanation={review.explanation} review={review} itemName={itemName} money={money} />}
               {review.explanation && <ScopeComparison texts={t} explanation={review.explanation} review={review} itemName={itemName} money={money} onChoose={chooseScope} />}
-              <ReviewTotalCost locale={locale} texts={t} review={review} features={draft.features} itemName={itemName} state={costState} />
+              <ReviewTotalCost locale={locale} texts={t} review={review} features={draft.features} itemName={itemName} packagesHref={links.packages} state={costState} />
 
               {listSection(t.review.included, review.included, (key) => q.features.options[key as FeatureKey] ?? key, "review-included")}
               {listSection(t.review.unpriced, review.unpriced, (key) => conditionLabel(t, key), "review-unpriced", t.review.unpricedLead)}

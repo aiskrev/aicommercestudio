@@ -24,6 +24,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app.config import Settings, get_settings
 from app.models import AuditLog, OpsOrganization, OpsRole
+from app.ops import observability
 from app.ops import value_report as vr
 from app.ops.models import OpsIncident, OpsRateCard, OpsRun, OpsValueReport, PortalUser
 from tests.test_ops_portal import add_member, base, login
@@ -354,6 +355,53 @@ def test_deleted_run_records_are_not_counted_as_zero(kept_from, total, state, co
     assert found.value == (total or None)
 
 
+RUN_METRICS = {key for key in vr.METRICS if key.startswith(("ai_", "human_"))} | {"cost_per_success"}
+
+
+def run_metrics(payload: vr.Payload | dict) -> list[dict]:
+    data = payload if isinstance(payload, dict) else payload.model_dump(mode="json")
+    return [m for m in data["metrics"] if m["key"] in RUN_METRICS]
+
+
+@pytest.mark.parametrize(
+    "monitoring, runs, kept_from",
+    [
+        (WATCH, {"total": 200, "succeeded": 190, "cost": {"EUR": "3.8000"}, "newest": at(30, 18)}, None),
+        (WATCH, {"total": 10, "succeeded": 8, "cost": {"EUR": "2", "USD": "3"}, "newest": at(9)}, None),
+        (WATCH, {"total": 10, "succeeded": 8, "cost": {"EUR": "2"}, "unpriced": 4, "newest": at(9)}, None),
+        (None, {"total": 10, "succeeded": 0, "unpriced": 10, "newest": at(9)}, None),
+        ({**WATCH, "from_day": 5}, {"total": 3, "succeeded": 3, "unpriced": 3, "newest": at(9)}, at(3)),
+        (WATCH, {"total": 3, "succeeded": 3, "cost": {"EUR": "1"}, "unpriced": 1, "newest": at(20)}, at(11)),
+        (WATCH, {"total": 3, "succeeded": 3, "unpriced": 3, "newest": at(20)}, at(1, 9)),
+        (WATCH, {}, None),
+        (None, {}, None),
+    ],
+)
+def test_an_approved_report_gives_back_the_run_facts_it_was_made_from(monitoring, runs, kept_from):
+    runs = {**runs, "cost": {k: Decimal(v) for k, v in runs.get("cost", {}).items()}}
+    inputs = {"run_monitoring": monitoring, "human_review": {"source": "Дневник", "reviewed": 2, "rejected": 1}}
+    first = build(inputs, runs=vr.RunFacts(**runs), runs_kept_from=kept_from)
+    # Through the stored form, as a correction reads it.
+    facts, kept = vr.reported_runs(vr.Payload.model_validate(first.model_dump(mode="json")))
+    assert run_metrics(build(inputs, runs=facts, runs_kept_from=kept)) == run_metrics(first)
+
+
+def test_a_report_without_run_numbers_has_none_to_give_back():
+    assert vr.reported_runs(build(runs=None)) is None  # the module was off
+    assert vr.reported_runs(build({"run_monitoring": WATCH}, runs_kept_from=at(2, month=12))) is None  # all deleted
+
+
+def test_more_reviews_than_the_runs_that_are_left_give_no_share():
+    looked = {"human_review": {"source": "Дневник", "reviewed": 4, "rejected": 1}, "run_monitoring": WATCH}
+    inputs, runs = vr.ReportInputs.model_validate(looked), vr.RunFacts(total=2, succeeded=2)
+    whole, cut = vr.Facts(runs=runs), vr.Facts(runs=runs, runs_kept_from=at(4))
+    assert vr.too_many_reviews(NOVEMBER, inputs, whole) and not vr.too_many_reviews(NOVEMBER, inputs, cut)
+    payload = build(looked, runs=runs, runs_kept_from=at(4))
+    reviews, rejections = metric(payload, "human_reviews"), metric(payload, "human_rejections")
+    assert (reviews.state, reviews.value, reviews.reason) == ("not_measured", None, "retention")
+    assert rejections.value == 25
+
+
 @pytest.mark.parametrize(
     "inputs, wrong",
     [
@@ -407,6 +455,17 @@ def test_the_fingerprint_follows_the_facts_only():
     first, again = example("bg"), example("bg")
     assert vr.fingerprint(first) == vr.fingerprint(again)
     assert vr.fingerprint(first) != vr.fingerprint(example("en"))
+
+
+def test_the_fingerprint_does_not_move_with_the_retention():
+    def on(day: int, total: int = 5) -> str:
+        # Without rates the cost metrics name that reason and not the retention, and are cut all the same.
+        runs = vr.RunFacts(total=total, succeeded=5, cost={"EUR": Decimal(1)}, unpriced=1)
+        payload = build({"run_monitoring": WATCH}, runs=runs, runs_kept_from=at(day))
+        assert metric(payload, "ai_runs").covered_from == date(2026, 11, day)
+        return vr.fingerprint(payload)
+
+    assert on(11) == on(12) != on(12, total=6)
 
 
 # --------------------------------------------------------------------------- preparing and approving
@@ -656,6 +715,89 @@ def test_a_correction_is_a_new_version_and_the_old_one_stays_readable(db, tenant
     assert (numbers(old)["incidents"], numbers(new)["incidents"]) == ("0", "1")
     assert old["payload"] == first["payload"] and old["superseded_at"]
     assert step(staff, org, first, "correction", reason="Стара версия").json()["code"] == "ops_report_locked"
+
+
+def rate(db, org) -> None:
+    db.add(
+        OpsRateCard(
+            organization_id=org,
+            provider="example",
+            model="small",
+            version="1",
+            currency="EUR",
+            input_per_million=Decimal("0.5"),
+            output_per_million=Decimal(0),
+            effective_from=at(1, month=10),
+            source_note="Примерна цена",
+        )
+    )
+
+
+def test_a_correction_after_the_retention_keeps_the_approved_run_numbers(db, tenants, org, clock):
+    tenant, staff = tenants["tenant-a"], login("owner.a@example.com")
+    rate(db, org)
+    for day in (2, 3, 4):
+        seed_run(db, tenant, at(day))
+    seed_run(db, tenant, at(5), status="failed", error_category="provider_error")
+    looked = {"source": "Дневник", "reviewed": 4, "rejected": 1}
+    first = approved(staff, org, run_monitoring=WATCH, human_review=looked)
+    assert (numbers(first)["ai_runs"], numbers(first)["ai_cost_total"]) == ("4", "2.0000")
+
+    # Every run of the month is deleted, then the approved version is corrected and approved on another day.
+    for version, now in ((2, at(1, month=3, year=2027)), (3, at(1, month=5, year=2027))):
+        clock.now = now
+        observability.purge_expired(db, now)
+        started = step(staff, org, first, "correction", reason="Грешка в задачите")
+        assert started.status_code == 201, started.text
+        draft = started.json()
+        assert draft["version"] == version and run_metrics(draft["payload"]) == run_metrics(first["payload"])
+        clock.now = now + timedelta(days=1)
+        done = step(staff, org, draft, "approve")
+        assert done.status_code == 200, done.text
+        first = done.json()
+    # The reviews are still compared with all the approved runs.
+    draft = step(staff, org, first, "correction", reason="Още една грешка").json()
+    more = {"run_monitoring": WATCH, "human_review": {**looked, "reviewed": 5}}
+    body = {"expected_version": draft["lock_version"], "inputs": more}
+    refused = staff.put(f"{base(org)}/reports/{draft['id']}", json=body)
+    assert (refused.status_code, refused.json()["code"]) == (422, "ops_report_reviews")
+
+
+def test_a_correction_adds_the_late_runs_to_the_approved_ones(db, tenants, org, clock):
+    tenant, staff = tenants["tenant-a"], login("owner.a@example.com")
+    for day in (2, 3, 20):
+        seed_run(db, tenant, at(day))
+    first = approved(staff, org, run_monitoring=WATCH)
+    clock.now = at(2, month=2, year=2027)  # 90 days back is 4 November
+    observability.purge_expired(db, clock.now)
+    assert db.scalar(select(func.count()).select_from(OpsRun)) == 1
+    seed_run(db, tenant, at(29), recorded=AFTER + timedelta(days=5), status="failed", error_category="provider_error")
+    seed_run(db, tenant, at(2), recorded=AFTER + timedelta(days=6))  # a deleted run, imported again
+    draft = step(staff, org, first, "correction", reason="Късно записано изпълнение").json()
+    found = {m["key"]: m for m in draft["payload"]["metrics"]}
+    assert (found["ai_runs"]["value"], found["ai_failures"]["value"], found["ai_runs"]["state"]) == (
+        "4",
+        "1",
+        "measured",
+    )
+
+
+def test_a_month_cut_by_the_retention_can_be_prepared_and_approved_the_next_day(db, tenants, org, clock):
+    tenant, staff = tenants["tenant-a"], login("owner.a@example.com")
+    for day in (2, 3, 20, 21):
+        seed_run(db, tenant, at(day))
+    clock.now = at(2, month=2, year=2027)
+    observability.purge_expired(db, clock.now)
+    looked = {"source": "Дневник", "reviewed": 4, "rejected": 1}
+    prepared = prepare(staff, org, run_monitoring=WATCH, human_review=looked)
+    assert prepared.status_code == 201, prepared.text
+    found = {m["key"]: m for m in prepared.json()["payload"]["metrics"]}
+    assert (found["ai_runs"]["value"], found["ai_runs"]["reason"]) == ("2", "retention")
+    assert (found["human_reviews"]["state"], found["human_reviews"]["value"]) == ("not_measured", None)
+    clock.now += timedelta(days=1)
+    assert observability.purge_expired(db, clock.now)["runs"] == 0  # no record changed
+    done = step(staff, org, prepared.json(), "approve")
+    assert done.status_code == 200, done.text
 
 
 @pytest.mark.parametrize(

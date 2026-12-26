@@ -164,6 +164,8 @@ _FORM = {
     },
 }
 NOTES_LIMIT = 4000
+# The longest text of one section (LongText in schemas.py).
+SECTION_LIMIT = 4000
 # What a visitor set in a calculator to try a scenario (shares, the period) is not a fact about the business.
 SCENARIO_UNITS = ("percent", "months")
 
@@ -171,6 +173,28 @@ SCENARIO_UNITS = ("percent", "months")
 def _form(kind: str, value: str | None, locale: str) -> str | None:
     words = _FORM[kind].get(value or "")
     return words[1 if locale == "en" else 0] if words else None
+
+
+def _shorten(text: str, limit: int) -> str:
+    """Cut at a word, with an ellipsis; one very long word is cut where the limit is."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    space = max(cut.rfind(" "), cut.rfind("\n"))
+    if not text[limit - 1].isspace() and space > limit - 100:
+        cut = cut[:space]
+    return cut.rstrip(" \n,;:") + "…"
+
+
+def _paragraphs(parts: list[str], limit: int = SECTION_LIMIT) -> str:
+    """The parts of one section. When they do not fit together the longest give way: the record keeps the whole text."""
+    out = list(parts)
+    room = limit - 2 * (len(parts) - 1)
+    shortest_first = sorted(range(len(parts)), key=lambda index: len(parts[index]))
+    for done, index in enumerate(shortest_first):
+        out[index] = _shorten(parts[index], room // (len(parts) - done))
+        room -= len(out[index])
+    return "\n\n".join(out)
 
 
 def _brief_facts(lead: Lead, locale: str):
@@ -220,7 +244,7 @@ def _client_sections(lead: Lead, opportunity: LeadOpportunity | None, locale: st
             facts.append(f"{name}: {words}")
     support = [t["support"].format(value=value) for value in configured.aftercare(lead, locale)]
     return {
-        "need": "\n\n".join(need) or t["need_missing"],
+        "need": _paragraphs(need) or t["need_missing"],
         "facts": [fact[:500] for fact in facts[:40]] or [t["facts_missing"]],
         "support": support[:40] or [t["support_missing"]],
         "questions": [question.text[:500] for question in questions.open_questions(lead)[:40]],
@@ -283,7 +307,7 @@ def generate(
         assumptions.append(t["assessment"].format(value=o.recommended_assessment))
     content: dict[str, Any] = {
         **added,
-        "scope": "\n\n".join(scope_parts),
+        "scope": _paragraphs(scope_parts),
         "deliverables": configured_sections.get("deliverables") or t["deliverables"],
         "assumptions": assumptions,
         "exclusions": (configured_sections.get("exclusions", []) + t["exclusions"])[:40],

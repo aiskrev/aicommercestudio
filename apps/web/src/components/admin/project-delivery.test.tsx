@@ -149,6 +149,28 @@ describe("the delivery side of a project for staff", () => {
     expect(writes()[1]).toMatchObject({ path: "/api/admin/projects/p1/changes/c1/propose", body: { expected_revision: 4 } });
   });
 
+  it("shows staff the same VAT sentence next to an amount as the client reads, and none without an amount", async () => {
+    project.changes = [change(), change({ id: "c2", number: 2, title: "Без цена", price_kind: "none", price_amount: null })];
+    await open();
+    const [priced, free] = within(screen.getByTestId("changes-admin")).getAllByRole("listitem");
+    expect(priced).toHaveTextContent(labels.changes.tax);
+    expect(free).not.toHaveTextContent(labels.changes.tax);
+  });
+
+  it("does not propose the saved draft while it is being edited, and says why", async () => {
+    await open();
+    const panel = within(screen.getByTestId("changes-admin"));
+    const user = userEvent.setup();
+    await user.click(panel.getByRole("button", { name: t.changes.editButton }));
+    const propose = panel.getByRole("button", { name: t.changes.propose });
+    expect(propose).toBeDisabled();
+    expect(propose).toHaveAccessibleDescription(t.changes.beingEdited);
+    await user.click(panel.getByRole("button", { name: t.changes.cancel }));
+    expect(propose).toBeEnabled();
+    expect(panel.queryByText(t.changes.beingEdited)).toBeNull();
+    expect(writes()).toHaveLength(0);
+  });
+
   it("offers no editing of a proposed change and nothing at all while changes are off", async () => {
     project.changes = [change({ state: "proposed" })];
     await open();
@@ -187,6 +209,42 @@ describe("the delivery side of a project for staff", () => {
     expect(writes()[1]).toMatchObject({ path: "/api/admin/projects/p1/handover/publication", body: { expected_revision: 8, published: true } });
   });
 
+  it("does not show the list to the client while a line is not saved, and says why", async () => {
+    project.handover.blocking = [];
+    await open();
+    const editor = within(screen.getByTestId("handover-editor"));
+    const user = userEvent.setup();
+    const publish = () => editor.getByRole("button", { name: t.handover.publish });
+    expect(publish()).toBeEnabled();
+    const note = within(screen.getByTestId("handover-editor").querySelector('[data-key="domain"]') as HTMLElement).getByLabelText(t.handover.note);
+    await user.type(note, "Домейнът е на клиента");
+    expect(publish()).toBeDisabled();
+    expect(publish()).toHaveAccessibleDescription(t.handover.unsaved);
+    await user.click(publish());
+    expect(writes()).toHaveLength(0);
+
+    const saved = structuredClone(project);
+    saved.revision = 8;
+    Object.assign(saved.handover.items[1], { note: "Домейнът е на клиента" });
+    project = saved;
+    await user.click(editor.getByRole("button", { name: t.handover.save }));
+    await waitFor(() => expect(publish()).toBeEnabled());
+    expect(note).toHaveValue("Домейнът е на клиента");
+    expect(screen.queryByText(t.handover.unsaved)).toBeNull();
+  });
+
+  it("lets a published list be hidden at once, unsaved text included", async () => {
+    project.handover.published_at = "2026-11-10T10:00:00Z";
+    await open();
+    const editor = within(screen.getByTestId("handover-editor"));
+    const user = userEvent.setup();
+    await user.type(editor.getAllByLabelText(t.handover.note)[0], "Още пиша");
+    await user.click(editor.getByRole("button", { name: t.handover.hide }));
+    await waitFor(() => expect(writes()).toHaveLength(1));
+    expect(writes()[0]).toMatchObject({ path: "/api/admin/projects/p1/handover/publication", body: { published: false } });
+    expect(editor.getAllByLabelText(t.handover.note)[0]).toHaveValue("Още пиша");
+  });
+
   it("sends what a stage waits for, and keeps the ids the server gave to new stages", async () => {
     await open();
     const editor = within(screen.getByTestId("project-milestones-editor"));
@@ -212,6 +270,79 @@ describe("the delivery side of a project for staff", () => {
     expect(screen.queryByTestId("change-form")).toBeNull();
     expect(within(screen.getByTestId("handover-editor")).getAllByRole("group")[0]).toBeDisabled();
     expect(screen.getByTestId("project-history")).toHaveTextContent("Предложена промяна 1: Още един език");
+  });
+});
+
+describe("two people on one project", () => {
+  const p = adminDictionaries.bg.projects;
+  const note = () => within(screen.getByTestId("handover-editor").querySelector('[data-key="code"]') as HTMLElement).getByLabelText(t.handover.note);
+  const details = () => within(screen.getByTestId("project-details-form"));
+  const stages = () => within(screen.getByTestId("project-milestones-editor"));
+  const results = () => within(screen.getByTestId("results-editor"));
+
+  /** A colleague has saved every part of the project; the answer to an update, which carries no revision, brings that here. */
+  async function updateAfterColleague(user: ReturnType<typeof userEvent.setup>) {
+    const theirs = structuredClone(project);
+    theirs.revision = 8;
+    theirs.title = "Заглавие от колега";
+    theirs.milestones[0].title = "Етап от колега";
+    Object.assign(theirs.results[0], { links: [{ kind: "stage", id: "m1", title: "Етап от колега" }] });
+    Object.assign(theirs.handover.items[0], { note: "Бележка от колега" });
+    project = theirs;
+    const post = within(screen.getByTestId("project-post-form"));
+    await user.type(post.getByLabelText(p.postBody), "Качихме нова версия");
+    await user.click(post.getByRole("button", { name: p.send }));
+    await waitFor(() => expect(screen.getByTestId("project-manager")).toHaveTextContent("Заглавие от колега"));
+    calls.length = 0;
+  }
+
+  it("fills the forms nobody touched with the colleague's text", async () => {
+    await open();
+    const user = userEvent.setup();
+    await updateAfterColleague(user);
+    expect(details().getByLabelText(p.fields.title)).toHaveValue("Заглавие от колега");
+    expect(stages().getByLabelText(p.milestoneFields.title)).toHaveValue("Етап от колега");
+    expect(results().getByRole("button", { name: "Премахни „Етап от колега“" })).toBeInTheDocument();
+    expect(note()).toHaveValue("Бележка от колега");
+    await user.click(within(screen.getByTestId("handover-editor")).getByRole("button", { name: t.handover.save }));
+    await waitFor(() => expect(writes()).toHaveLength(1));
+    expect(writes()[0].body?.expected_revision).toBe(8);
+    expect((writes()[0].body?.items as { note: string }[])[0].note).toBe("Бележка от колега");
+  });
+
+  it.each([
+    ["the handover list", async (user: ReturnType<typeof userEvent.setup>) => user.type(note(), "Моя бележка"), () => within(screen.getByTestId("handover-editor")).getByRole("button", { name: t.handover.save }), "Моя бележка"],
+    ["the results", async (user: ReturnType<typeof userEvent.setup>) => user.selectOptions(await results().findByLabelText("Добави резултат към критерий 1"), "stage:m1"), () => results().getByRole("button", { name: t.results.save }), '"document_id":"d1"'],
+    ["the details", async (user: ReturnType<typeof userEvent.setup>) => user.type(details().getByLabelText(p.fields.title), " 2"), () => details().getByRole("button", { name: p.save }), "Бизнес сайт 2"],
+    ["the stages", async (user: ReturnType<typeof userEvent.setup>) => user.type(stages().getByLabelText(p.milestoneFields.title), " 2"), () => stages().getByRole("button", { name: p.saveMilestones }), "Дизайн 2"],
+  ])("answers a save of %s that did not see the colleague's change with the conflict", async (name, touch, save, typed) => {
+    // The results already have a link, so that the same choice is a change of its own and not the colleague's.
+    if (name === "the results") Object.assign(project.results[0], { links: [{ kind: "document", id: "d1", title: "Тестове" }] });
+    await open();
+    const user = userEvent.setup();
+    await touch(user);
+    await updateAfterColleague(user);
+    const read = answer;
+    answer = (path, method) => (method === "GET" ? read(path, method) : new ApiError(409, "stale", {}, "project_stale"));
+    await user.click(save());
+    expect(await screen.findByRole("alert")).toHaveTextContent(t.errors.project_stale);
+    expect(writes()).toHaveLength(1);
+    expect(writes()[0].body?.expected_revision).toBe(7);
+    expect(JSON.stringify(writes()[0].body)).toContain(typed);
+  });
+
+  it("keeps the typed text and raises no conflict after the person's own save of another part", async () => {
+    await open();
+    const user = userEvent.setup();
+    await user.type(note(), "Моя бележка");
+    await user.type(details().getByLabelText(p.fields.title), " 2");
+    project = { ...structuredClone(project), revision: 8, title: "Бизнес сайт 2" };
+    await user.click(details().getByRole("button", { name: p.save }));
+    await screen.findByText(p.saved);
+    expect(note()).toHaveValue("Моя бележка");
+    await user.click(within(screen.getByTestId("handover-editor")).getByRole("button", { name: t.handover.save }));
+    await waitFor(() => expect(writes()).toHaveLength(2));
+    expect(writes()[1].body?.expected_revision).toBe(8);
   });
 });
 

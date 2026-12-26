@@ -25,6 +25,8 @@ const bg = {
   preview: "Какво ще види клиентът",
   inputs: "Данни, които въвежда екипът",
   save: "Запази данните",
+  discard: "Откажи промените",
+  unsaved: "Има незаписани промени в данните. Запазете ги или ги откажете, за да продължите.",
   saved: "Записано. Прегледайте числата по-долу.",
   fields: {
     incidents: "Наблюдение за инциденти",
@@ -96,6 +98,8 @@ const en: AdminReportTexts = {
   preview: "What the client will see",
   inputs: "Data entered by the team",
   save: "Save the data",
+  discard: "Discard the changes",
+  unsaved: "The data has unsaved changes. Save or discard them to continue.",
   saved: "Saved. Review the numbers below.",
   fields: {
     incidents: "Monitoring for incidents",

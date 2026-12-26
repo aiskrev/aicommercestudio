@@ -93,7 +93,7 @@ test.describe("switched on (commercial test stack)", () => {
     for (const page of [first, second]) {
       const work = page.getByTestId("lead-work");
       await work.getByLabel("Какво записвате").selectOption("correction");
-      await work.getByLabel("Кой е на ход").selectOption("team");
+      await work.getByRole("combobox", { name: "Кой е на ход", exact: true }).selectOption("team");
       await work.getByLabel("Причина", { exact: true }).fill("Ще изпратим примери");
       await work.getByRole("button", { name: "Запишете", exact: true }).click();
     }

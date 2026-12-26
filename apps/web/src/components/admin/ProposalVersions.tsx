@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { useCrmFeatures } from "@/components/admin/CrmFeaturesContext";
@@ -73,13 +73,17 @@ function Comparison({ proposal, base, sectionName }: { proposal: Proposal; base:
   const [to, setTo] = useState(numbers[numbers.length - 1]);
   const [diff, setDiff] = useState<ProposalDiff | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The number of the newest request. An answer to an earlier one belongs to other versions and is not shown.
+  const newest = useRef(0);
 
   async function run() {
+    const request = (newest.current += 1);
     setError(null);
     try {
-      setDiff(await adminFetch<ProposalDiff>(`${base}/diff?from=${from}&to=${to}`));
+      const result = await adminFetch<ProposalDiff>(`${base}/diff?from=${from}&to=${to}`);
+      if (request === newest.current) setDiff(result);
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : dict.common.unexpected);
+      if (request === newest.current) setError(reason instanceof ApiError ? reason.message : dict.common.unexpected);
     }
   }
 
@@ -114,8 +118,10 @@ function Comparison({ proposal, base, sectionName }: { proposal: Proposal; base:
               className="field w-auto"
               value={value}
               onChange={(event) => {
+                newest.current += 1;
                 set(Number(event.target.value));
                 setDiff(null);
+                setError(null);
               }}
             >
               {numbers.map((number) => (

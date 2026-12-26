@@ -111,10 +111,10 @@ def _drivers(answers: model.Answers, review: model.Review) -> tuple[Driver, ...]
         switched = switches(_without_feature(answers, name))
         if name in review.included:
             found.append(Driver(reason, "included", switches_package=switched))
-        elif reason in review.unpriced:
-            found.append(Driver(reason, "assessment", switches_package=switched))
         elif reason in lines:
             found.append(Driver(reason, line_effect(lines[reason]), lines[reason].key, switched))
+        elif reason in review.unpriced:
+            found.append(Driver(reason, "assessment", switches_package=switched))
         else:  # the same service is already a line because of an earlier feature
             found.append(Driver(reason, "shared", model.MODEL["priced_features"][name], switched))
 

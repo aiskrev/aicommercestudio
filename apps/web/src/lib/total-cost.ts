@@ -22,8 +22,15 @@ export interface Amount {
   origin: "published" | "own";
 }
 
+/**
+ * Whether the chosen solution works without a component. `depends` = it follows from the platform, the providers or the
+ * scope, so neither of the other two would be true for everybody.
+ */
+export type Need = "required" | "optional" | "depends";
+
 export interface CostComponent {
   id: string;
+  need: Need;
   /** What the money is paid for. Two components that pay for the same thing are counted once. */
   pays: string;
   charge: Charge;
@@ -176,8 +183,11 @@ const packageCovers = (key: ProjectPackageKey) =>
 
 function externals(keys: Iterable<ExternalKey>, own: OwnAssumptions): CostComponent[] {
   const wanted = new Set(keys);
+  // Every site needs a domain and a server. Some store platforms include the hosting in their subscription.
+  const store = wanted.has("platform_licences");
   return EXTERNAL_KEYS.filter((key) => wanted.has(key) && !own.dropped.includes(key)).map((key) => ({
     id: `external:${key}`,
+    need: key === "domain" || (key === "hosting" && !store) ? "required" : "depends",
     pays: `external:${key}`,
     charge: EXTERNAL_COSTS[key],
     payee: "third_party",
@@ -211,6 +221,7 @@ export function componentsFromSelection(selection: CostSelection, own: OwnAssump
   if (definition) {
     components.push({
       id: `package:${definition.key}`,
+      need: "required",
       pays: `service:${definition.service}`,
       charge: "one_time",
       payee: "studio",
@@ -219,16 +230,20 @@ export function componentsFromSelection(selection: CostSelection, own: OwnAssump
     });
   }
   for (const key of EXTRA_SERVICES.filter((service) => selection.services.includes(service))) {
-    components.push({ id: `service:${key}`, pays: `service:${key}`, charge: chargeOf(SERVICE_PRICES[key]), payee: "studio", amount: published(SERVICE_PRICES[key]) });
+    components.push({ id: `service:${key}`, need: "optional", pays: `service:${key}`, charge: chargeOf(SERVICE_PRICES[key]), payee: "studio", amount: published(SERVICE_PRICES[key]) });
   }
   for (const { key } of CARE_PLANS.filter((plan) => selection.carePlans.includes(plan.key))) {
-    components.push({ id: `care:${key}`, pays: planPays(key), charge: "monthly", payee: "studio", amount: published(CARE_PLAN_PRICES[key]) });
+    components.push({ id: `care:${key}`, need: "optional", pays: planPays(key), charge: "monthly", payee: "studio", amount: published(CARE_PLAN_PRICES[key]) });
   }
   if (selection.aiLevel) {
-    components.push({ id: `ai:${selection.aiLevel}`, pays: "service:ai_managed", charge: "monthly", payee: "studio", amount: published(AI_MANAGED_PRICES[selection.aiLevel]) });
+    components.push({ id: `ai:${selection.aiLevel}`, need: "optional", pays: "service:ai_managed", charge: "monthly", payee: "studio", amount: published(AI_MANAGED_PRICES[selection.aiLevel]) });
   }
   return withOwn([...components, ...externals(externalsOf(selection), own)], own);
 }
+
+/** Conditions that describe the project instead of adding something the visitor could leave out. */
+const SCOPE_CONDITIONS = ["large_site", "large_catalogue", "accessibility_requirements"];
+const needOfRequirement = (key: string): Need => (key === "package_scope" ? "required" : SCOPE_CONDITIONS.includes(key) ? "depends" : "optional");
 
 const isCareRequirement = (key: string) => key.startsWith("operation:") || key === "care_for_application";
 /** Whether a component is ongoing care: "without support" leaves these out. */
@@ -243,6 +258,7 @@ export function componentsFromReview(review: ConfiguratorReview, features: reado
     const id = item.kind === "care_plan" ? `care:${item.key}` : `${item.kind}:${item.key}`;
     return {
       id,
+      need: item.kind === "package" ? "required" : "optional",
       pays: item.kind === "package" ? `service:${review.service}` : item.kind === "care_plan" ? planPays(item.key as CarePlanKey) : id,
       charge: item.kind === "care_plan" || item.band?.unit === "month" || (item.kind === "service" && SERVICE_PRICES[item.key as ServiceKey]?.unit === "month") ? "monthly" : "one_time",
       payee: "studio",
@@ -250,10 +266,17 @@ export function componentsFromReview(review: ConfiguratorReview, features: reado
       ...(item.kind === "package" ? { covers: packageCovers(item.key as ProjectPackageKey) } : {}),
     };
   });
+  // A package, a service or a plan without a price is already a line without an amount; its key names the same thing.
+  const services = model.priced_features as Record<string, string>;
+  const isLine = (key: string) =>
+    review.items.some(
+      (item) =>
+        !item.band &&
+        (item.kind === "package" ? key === "package_scope" : item.reason === key || (item.kind === "service" && key.startsWith("feature:") && services[key.slice(8)] === item.key)),
+    );
   for (const key of review.unpriced) {
-    // An unpriced package or service is already a line without an amount.
-    if (key === "package_scope" && review.items.some((item) => item.kind === "package" && !item.band)) continue;
-    components.push({ id: `assessment:${key}`, pays: `assessment:${key}`, charge: isCareRequirement(key) ? "monthly" : "one_time", payee: "studio", amount: null });
+    if (isLine(key)) continue;
+    components.push({ id: `assessment:${key}`, need: needOfRequirement(key), pays: `assessment:${key}`, charge: isCareRequirement(key) ? "monthly" : "one_time", payee: "studio", amount: null });
   }
   const store = review.package === "store_setup" || review.package === "store_complete";
   const outside: ExternalKey[] = ["hosting", "domain"];

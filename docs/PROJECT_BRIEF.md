@@ -27,7 +27,12 @@ it (`UPDATE_PROJECT_BRIEF_SPEC=1 npx vitest run src/lib/project-brief-spec.test.
 
 `lib/project-brief-store.ts` keeps the brief in `sessionStorage` under `acs:brief:v1`: this tab only, 12 hours at most,
 cleared after a sent enquiry. When storage is not available the brief lives in memory and the page says so. Nothing is
-sent until the visitor sends the contact form, and the form shows the exact lines first.
+sent until the visitor sends the contact form, and the form shows the exact lines first. Every line there has its own "remove":
+the goal, the next step, each constraint, each open question and each fact.
+
+A result in the summary is the one that was added. The tool says when its present result differs; the summary page cannot know the
+present inputs of a tool, so it says next to the results that a change has to be added again. The store knows only when the summary
+was last changed, not when each result was added, so no time is shown.
 
 A tool offers its result with `<AddToBrief locale tool facts />`; the mapping from the tool to facts is a pure function in
 `lib/project-brief-adapters.ts`.
@@ -55,6 +60,9 @@ works with an older API and an older page with a new API.
 * **Exactly once.** The form sends an operation key with the enquiry. A repeat with the same key and the same content
   returns the first reference; the same key with other content is refused with 409. Only an HMAC of the key and a
   fingerprint are stored, for as long as the enquiry is kept. Two separate enquiries from one address stay separate.
+* **Typed text.** It lives in the form only. While something is typed, the browser asks with its own dialog before the page is left:
+  another language, a reload, a closed tab (`lib/use-leave-warning.ts`). A link that changes the page without loading it, as in
+  the menu, does not ask. After a sent enquiry the form is emptied at once, so Back shows either the confirmation or an empty form.
 * **Company.** `CONTACT_COMPANY_OPTIONAL=true` lets a visitor ask for a consultation without a company. A written quote
   always needs one. No placeholder company is ever stored.
 
@@ -84,4 +92,11 @@ After the owner approves it: change the policy, its version and hash, set `PROJE
 ## Database
 
 Migration `0033`: `leads.project_brief`, `leads.submission_key_hash` (unique), `leads.submission_fingerprint`;
-`leads.company` becomes nullable. The downgrade stops while enquiries without a company exist, so none is lost.
+`leads.company` becomes nullable. The downgrade stops while an enquiry has no company or carries a project brief, so
+nothing is lost.
+
+**Rolling the API back.** The previous API version keeps working on this schema only while every enquiry has a company.
+Its `LeadSummaryOut.company` is a plain `str`: one enquiry without a company makes it answer 500 to the list of enquiries
+that contains it and to that enquiry's own page. Such enquiries can appear only with `CONTACT_COMPANY_OPTIONAL=true`. Once
+there is one (`SELECT id FROM leads WHERE company IS NULL`), fill in its company before the rollback or keep the newer API
+version running.

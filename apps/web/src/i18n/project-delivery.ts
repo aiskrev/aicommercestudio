@@ -86,6 +86,8 @@ const bg = {
       decrease: "По-ниска с {amount}",
       to_be_quoted: "Ще получите отделна оферта",
     },
+    // The tax sentence of the published prices (dict.prices.note); a test ties it to PRICE_TAX_TREATMENT.
+    tax: "Цените са крайни: дружеството не е регистрирано по ДДС.",
     time: "Срок",
     times: {
       none: "Без промяна",
@@ -239,6 +241,7 @@ const en: DeliveryTexts = {
       decrease: "Lower by {amount}",
       to_be_quoted: "You will receive a separate offer",
     },
+    tax: "Prices are final: we are not VAT registered, so no VAT is added.",
     time: "Timing",
     times: {
       none: "No change",

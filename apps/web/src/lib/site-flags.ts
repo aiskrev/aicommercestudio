@@ -7,11 +7,11 @@ export interface SiteFlags {
   projectBrief: boolean;
   /** The three demonstrations with branches (docs/AI_DEMONSTRATIONS.md). The API has the same switch. */
   demoFlows: boolean;
-  /** The studio's own projects at /proekti (docs/OWN_PROJECTS.md). */
+  /** The studio's own projects at /proekti (docs/OWN_PROJECTS.md). The API only lists it. */
   ownProjects: boolean;
-  /** Total cost of a project with its support: /tseni and the configurator result. Web only. */
+  /** Total cost of a project with its support: /tseni and the configurator result. The API only lists it (docs/CONTROL_PANEL.md). */
   totalCost: boolean;
-  /** Care plan guide on /paketi. Web only. */
+  /** Care plan guide on /paketi. The API only lists it. */
   careGuide: boolean;
 }
 

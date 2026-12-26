@@ -141,6 +141,8 @@ export const configurator: typeof bgConfigurator = {
       accessibility_requirements: "Accessibility requirements",
       interactive_elements: "Interactive elements",
       care_for_application: "Care for the application",
+      "operation:maintenance": "Maintenance",
+      "operation:security": "Security",
       "operation:backups": "Backups",
       "operation:monitoring": "Monitoring",
       "operation:support": "Help for the team",

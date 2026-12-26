@@ -4,7 +4,7 @@ import { type FormEvent, useCallback, useEffect, useId, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { useCrmFeatures } from "@/components/admin/CrmFeaturesContext";
-import { Panel } from "@/components/admin/ui";
+import { ErrorState, LoadingState, Panel } from "@/components/admin/ui";
 import { Alert, Button, buttonClass, cx } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
 import { todayTexts } from "@/i18n/admin/today";
@@ -24,10 +24,12 @@ export function LeadWork({ leadId, onChanged }: { leadId: string; onChanged?: ()
 }
 
 function WorkPanel({ leadId, onChanged }: { leadId: string; onChanged?: () => void }) {
-  const { locale } = useAdminI18n();
+  const { t: dict, locale } = useAdminI18n();
   const t = todayTexts[locale].work;
   const base = `/api/admin/leads/${leadId}`;
   const [work, setWork] = useState<LeadWorkState | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<{ attempt: number; error: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -36,12 +38,13 @@ function WorkPanel({ leadId, onChanged }: { leadId: string; onChanged?: () => vo
     let active = true;
     load().then(
       (data) => active && setWork(data),
-      () => undefined,
+      // 404: the day screen is switched off on the server, so there is nothing to show and nothing to repair.
+      (error: unknown) => active && setFailure(error instanceof ApiError && error.status === 404 ? null : { attempt, error }),
     );
     return () => {
       active = false;
     };
-  }, [load]);
+  }, [load, attempt]);
 
   /** Every write names the entry the editor saw last; on a conflict the newer state is shown and nothing is lost. */
   async function record(body: object, done: string = t.saved): Promise<boolean> {
@@ -63,7 +66,23 @@ function WorkPanel({ leadId, onChanged }: { leadId: string; onChanged?: () => vo
     }
   }
 
-  if (!work) return null;
+  if (!work) {
+    if (!failure) return null;
+    const { error } = failure;
+    return (
+      <Panel title={t.title}>
+        {failure.attempt === attempt ? (
+          <ErrorState
+            message={error instanceof ApiError ? error.message : dict.common.unexpected}
+            requestId={error instanceof ApiError ? error.requestId : null}
+            onRetry={() => setAttempt((value) => value + 1)}
+          />
+        ) : (
+          <LoadingState rows={2} />
+        )}
+      </Panel>
+    );
+  }
   const first = work.first_reply;
   const spent = { working: workingTime(first.working_minutes ?? 0, locale), elapsed: duration(first.elapsed_minutes ?? 0, locale) };
   return (

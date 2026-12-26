@@ -313,6 +313,10 @@ describe("total cost of the configured project", () => {
     expect(box().getByTestId("total-cost-title")).toHaveTextContent("Известна част за 12 месеца");
     expect(box().getByTestId("total-cost-result")).toHaveAttribute("data-known", String(1080 + 12 * 80));
     expect(box().getByTestId("total-cost-missing")).toHaveTextContent(names.services.integrations);
+    const line = (id: string) => within(document.querySelector<HTMLElement>(`[data-line="${id}"]`)!);
+    expect(line("package:store_complete").getByText(texts.needs.required)).toBeInTheDocument();
+    expect(line("package:store_complete").getByRole("link", { name: new RegExp(texts.contents.more) })).toHaveAttribute("href", "/bg/proektni-paketi#store_complete");
+    expect(line("care:commerce").getByText(texts.needs.optional)).toBeInTheDocument();
     await user.click(box().getByRole("radio", { name: "24 месеца" }));
     expect(box().getByTestId("total-cost-result")).toHaveAttribute("data-known", String(1080 + 24 * 80));
 

@@ -27,7 +27,8 @@ heading of a new step takes focus, and a reload restores the answers.
 (`scripts/test.ps1` compares them). It holds the option lists, the five packages, which features are unavailable per
 project type, which are included per package, which are priced by an existing service, and every key a review can
 contain. The web uses it to draw the form and to label the result; **the evaluation exists only on the server**.
-`version` (`2026-11.1`) is sent with every request: a stale browser bundle is refused with 422 `configurator_model`.
+`version` (`2026-11.1`) is sent with every request: a stale browser bundle is refused with 422 `configurator_model`. It
+changes when the answers a browser may send change, not when the server gets another key for its result.
 
 Packages are the ones of `/proektni-paketi` (`lib/project-packages.ts`); a web test keeps the two equal.
 
@@ -59,6 +60,10 @@ fewer than three languages and none of the features in `store_complete_triggers`
   several features lead to it) or listed as unpriced. Scope and design choices that change the price but have no
   published amount (extra languages, redesign, migration of content, large site or catalogue, new branding, bespoke
   design, accessibility requirements) are listed as unpriced.
+* Every line without a band is also named in `unpriced`: `package_scope` for the package, `feature:<name>` for each
+  feature that leads to a service without a price, `operation:maintenance` or `operation:security` for a care plan. The
+  quote list, the proposal draft, its PDF and the questions to the client read only this list. The total cost names such
+  a line once (`lib/total-cost.ts`).
 * Totals are the sums of the **starting** prices of the priced lines, one-time and monthly kept apart, labelled as
   not a final price. Typical ranges are never added up.
 * The review states `binding: false`, the schedule version, the owner approval state (`pending` today) and the tax
@@ -93,7 +98,7 @@ current; the earlier one is labelled "Before the change".
 | A package this page does not know, or another model version | A request to reload, no half-named result |
 | Another price schedule than the page was built with | The server's prices, with a note |
 | The schedule changes between the review and sending | 409 `price_schedule_changed`: nothing is stored, the new guide is shown and the form keeps its text |
-| An offer has no price in the schedule | "Requires assessment", never zero |
+| An offer has no price in the schedule | "Requires assessment", never zero; it is also counted and named among the requirements without a price |
 
 ## Human review
 

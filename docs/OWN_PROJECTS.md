@@ -4,7 +4,7 @@ Stories about projects the studio built for itself. They are labelled "own produ
 "client". Client projects keep their own rules in `content/<locale>/editorial.ts` (consent, verification); none is
 published. The reference scenarios (`/bg/referentni-stsenarii`) stay what they are: labelled examples.
 
-**Off by default:** `OWN_PROJECTS_ENABLED` (web only). While off, the list and the stories answer 404, nothing links to them
+**Off by default:** `OWN_PROJECTS_ENABLED` (a part of the website; the API only lists it in the control panel). While off, the list and the stories answer 404, nothing links to them
 and the sitemap does not have them. Switching it on publishes the stories and is a decision of the owner.
 
 ## Rules for a story

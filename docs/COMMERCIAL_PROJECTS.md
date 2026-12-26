@@ -27,7 +27,8 @@ At the top of a project the customer reads (`app/projects/overview.py`, made fro
 * **what we are doing**, the last confirmed step with its date, the next result, what the project depends on and how many
   documents are published, waiting or changed since the last review;
 * **results**: each acceptance criterion of the approved scope with the document or stage that answers it;
-* **scope changes** (`PROJECT_CHANGES_ENABLED`, off): the effect on scope, price and time, and one answer;
+* **scope changes** (`PROJECT_CHANGES_ENABLED`, off): the effect on scope, price and time, and one answer; an amount
+  carries the VAT sentence of the published prices;
 * **the handover list**, once staff publish it: code, domain, access, instructions, tests, backups, who supports it and
   known limitations.
 
@@ -73,7 +74,9 @@ decisions wait on a row lock, so one is recorded and the other repeats it. A dec
 * A **scope change** is a separate record. It never edits the accepted quotation, the approved proposal version or the
   scope copy. A draft is visible to staff only; once proposed it is fixed, and another version of it is a new change.
   The owner or a `billing` member answers once, on the revision they read (409 `change_stale`, `change_closed`); a refusal
-  needs a reason. Changes are possible from an approved scope until completion, and in maintenance. A production start
+  needs a reason. Changes are proposed and answered from an approved scope until completion, and in maintenance. A change
+  still open when the project is completed cannot be answered (409 `change_not_allowed`) and is not listed among what
+  is expected from the customer; staff withdraw it, or it can be answered once maintenance starts. A production start
   refuses the flag while `BLOCKER-COM-ACCEPT-01` is open.
 * The **handover list** has eight fixed lines with a state, who holds the thing, a short note and an internal note. Text
   that looks like a password, key or token is refused before it is stored. It can be published only in client review or

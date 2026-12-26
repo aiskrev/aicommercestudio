@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { OptionalJumpLink } from "@/components/pricing/OptionalJumpLink";
 import { TotalCostCalculator, type CostNames } from "@/components/pricing/TotalCostCalculator";
 import { getContent } from "@/content";
 import { getDictionary } from "@/i18n";
@@ -9,7 +10,8 @@ import type { Locale } from "@/i18n/config";
 import { totalCostTexts } from "@/i18n/total-cost";
 import { CARE_PLAN_PRICES, SERVICE_PRICES } from "@/lib/prices";
 import { clearBrief, resetBriefStore } from "@/lib/project-brief-store";
-import { EMPTY_SELECTION } from "@/lib/total-cost";
+import { EMPTY_SELECTION, TOTAL_COST_ANCHOR } from "@/lib/total-cost";
+import { costContents } from "@/lib/total-cost-contents";
 import { readCostSelection, setCostSelection } from "@/lib/total-cost-store";
 import { resetSiteFlags } from "@/lib/use-site-flags";
 
@@ -26,7 +28,7 @@ const namesFor = (locale: Locale): CostNames => {
     aiLevels: Object.fromEntries(content.aiManaged.packages.items.map((item) => [item.key, item.name])),
   } as CostNames;
 };
-const mount = (locale: Locale = "bg") => render(<TotalCostCalculator locale={locale} names={namesFor(locale)} priceNote={getDictionary(locale).prices.note} quoteHref="/bg/kontakti?tip=oferta" careGuideHref="/bg/paketi#care-guide" />);
+const mount = (locale: Locale = "bg") => render(<TotalCostCalculator locale={locale} names={namesFor(locale)} contents={costContents(locale)} priceNote={getDictionary(locale).prices.note} quoteHref="/bg/kontakti?tip=oferta" careGuideHref="/bg/paketi#care-guide" />);
 const result = () => screen.getByTestId("total-cost-result");
 
 beforeEach(async () => {
@@ -101,6 +103,39 @@ describe("total cost calculator", () => {
     expect(screen.getByTestId("total-cost-skipped")).toHaveTextContent(namesFor("bg").packages.store_complete);
     expect(screen.getByRole("link", { name: t.quote })).toHaveAttribute("href", "/bg/kontakti?tip=oferta");
     expect(screen.getByText(new RegExp(t.notOffer.slice(0, 30)))).toBeInTheDocument();
+  });
+
+  it.each(["bg", "en"] as const)("%s: every line says in words whether it is needed, and the package shows what it includes", async (locale) => {
+    const user = userEvent.setup();
+    const words = totalCostTexts[locale];
+    const content = getContent(locale).projectPackages.packages.business_website;
+    setCostSelection({ ...EMPTY_SELECTION, package: "business_website", services: ["seo"], carePlans: ["website"] });
+    mount(locale);
+    const line = (id: string) => document.querySelector<HTMLElement>(`[data-line="${id}"]`)!;
+    expect(within(line("package:business_website")).getByText(words.needs.required)).toBeInTheDocument();
+    for (const id of ["service:seo", "care:website"]) expect(within(line(id)).getByText(words.needs.optional), id).toBeInTheDocument();
+    for (const id of ["external:hosting", "external:domain"]) expect(within(line(id)).getByText(words.needs.required), id).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(words.needsNote.slice(1, 30)))).toBeInTheDocument();
+
+    const contents = within(within(line("package:business_website")).getByTestId("total-cost-contents"));
+    const first = contents.getByText(content.includes[0]);
+    expect(first).not.toBeVisible();
+    await user.click(contents.getByText(words.contents.title.replace("{item}", content.name)));
+    expect(first).toBeVisible();
+    for (const item of [...content.includes, ...content.excludes]) expect(contents.getByText(item)).toBeInTheDocument();
+    expect(contents.getByRole("link")).toHaveAttribute("href", locale === "bg" ? "/bg/proektni-paketi#business_website" : "/en/project-packages#business_website");
+    // What is not included has no price here, so it cannot enter the sum.
+    expect(result()).toHaveAttribute("data-known", String(SERVICE_PRICES.business_websites.bg.from + SERVICE_PRICES.seo.bg.from * (SERVICE_PRICES.seo.unit === "month" ? 12 : 1) + 12 * CARE_PLAN_PRICES.website.bg.from));
+    expect(within(line("external:hosting")).queryByTestId("total-cost-contents")).not.toBeInTheDocument();
+  });
+
+  it("the page of the packages links to it only while it is switched on", () => {
+    const link = <OptionalJumpLink flag="totalCost" page="/bg/tseni" anchor={TOTAL_COST_ANCHOR}>{t.jump}</OptionalJumpLink>;
+    const { unmount } = render(link);
+    expect(screen.getByRole("link", { name: t.jump })).toHaveAttribute("href", "/bg/tseni#total-cost");
+    unmount();
+    resetSiteFlags({});
+    expect(render(link).container).toBeEmptyDOMElement();
   });
 
   it("puts nothing into the address or the browser storage, and hands over closed keys and numbers only", async () => {

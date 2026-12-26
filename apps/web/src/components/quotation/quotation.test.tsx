@@ -205,6 +205,24 @@ describe("QuotationView", () => {
     expect(screen.queryByTestId("quotation-document")).toBeNull();
   });
 
+  it("prints the approved text, without the buttons, and offers no print where there is no text", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    const shown = mount();
+    const button = await screen.findByRole("button", { name: t.print });
+    await userEvent.click(button);
+    expect(print).toHaveBeenCalledOnce();
+    expect(button.closest(".print\\:hidden")).not.toBeNull();
+    expect(screen.getByTestId("quotation-content").closest(".print\\:hidden")).toBeNull();
+    expect(screen.getByTestId("quotation-answer").closest(".print\\:hidden")).not.toBeNull();
+    shown.unmount();
+    handler = () => jsonResponse(200, { ...VIEW, status: "withdrawn", open: false, content: null });
+    mount();
+    await screen.findByText(t.withdrawn);
+    expect(screen.queryByRole("button", { name: t.print })).toBeNull();
+    expect(getContent("en").quotation.print).toBe("Print");
+  });
+
   it("downloads the PDF with the secret in the body, and says so when it fails", async () => {
     const createObjectURL = vi.fn(() => "blob:offer");
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }); // jsdom has no object URLs

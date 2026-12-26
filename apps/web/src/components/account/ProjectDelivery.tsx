@@ -234,6 +234,7 @@ export function ProjectChanges<T>({
   locale,
   projectId,
   changes,
+  answerable,
   network,
   onDone,
   onLost,
@@ -241,6 +242,8 @@ export function ProjectChanges<T>({
   locale: Locale;
   projectId: string;
   changes: Change[];
+  /** False on a completed project: nobody answers a change any more, whatever the role. */
+  answerable: boolean;
   network: string;
   onDone: (project: T) => void;
   /** The answer was refused because the change, the project or the access is different now: ask the server again. */
@@ -284,6 +287,7 @@ export function ProjectChanges<T>({
                   <dd data-field="price">
                     {fillText(t.prices[change.price_kind], { amount: change.price_amount && money(change.price_amount, change.currency, locale) })}
                   </dd>
+                  {change.price_amount && <dd data-field="tax" className="text-body-sm text-fg-muted">{t.tax}</dd>}
                 </div>
                 <div>
                   <dt className="t-label">{t.time}</dt>
@@ -305,7 +309,7 @@ export function ProjectChanges<T>({
                 />
               )}
               {problem?.id === change.id && <Alert tone="error" role="alert">{problem.text}</Alert>}
-              {change.state === "proposed" && !change.can_decide && (
+              {answerable && change.state === "proposed" && !change.can_decide && (
                 <p className="text-body-sm text-fg-muted">{deliveryTexts[locale].overview.ownersOnly}</p>
               )}
             </li>

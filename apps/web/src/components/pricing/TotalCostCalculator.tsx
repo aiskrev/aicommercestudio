@@ -12,6 +12,7 @@ import { CARE_PLANS, type CarePlanKey } from "@/lib/care-plans";
 import { AI_MANAGED_PRICES, CARE_PLAN_PRICES, type PriceItem, priceText, SERVICE_PRICES } from "@/lib/prices";
 import { packagePrice, PROJECT_PACKAGES, type ProjectPackageKey } from "@/lib/project-packages";
 import { AI_LEVELS, type AiLevel, componentsFromSelection, type CostSelection, EXTRA_SERVICES, TOTAL_COST_ANCHOR } from "@/lib/total-cost";
+import type { CostContents } from "@/lib/total-cost-contents";
 import { setCostSelection, useCostSelection } from "@/lib/total-cost-store";
 import { useSiteFlags } from "@/lib/use-site-flags";
 
@@ -26,7 +27,21 @@ export interface CostNames {
  * Total cost of a project with its support, on the page that already lists every published price. Draws nothing while
  * TOTAL_COST_ENABLED is off. It is a calculation: nothing is ordered, and a quote is asked for with the usual form.
  */
-export function TotalCostCalculator({ locale, names, priceNote, quoteHref, careGuideHref }: { locale: Locale; names: CostNames; priceNote: string; quoteHref: string; careGuideHref: string }) {
+export function TotalCostCalculator({
+  locale,
+  names,
+  contents,
+  priceNote,
+  quoteHref,
+  careGuideHref,
+}: {
+  locale: Locale;
+  names: CostNames;
+  contents: Record<string, CostContents>;
+  priceNote: string;
+  quoteHref: string;
+  careGuideHref: string;
+}) {
   const flags = useSiteFlags();
   const selection = useCostSelection();
   const state = useTotalCostState();
@@ -124,7 +139,7 @@ export function TotalCostCalculator({ locale, names, priceNote, quoteHref, careG
               </p>
             ) : (
               <>
-                <TotalCostResult locale={locale} components={components} state={state} label={label} priceNote={priceNote} />
+                <TotalCostResult locale={locale} components={components} state={state} label={label} contents={contents} priceNote={priceNote} />
                 <div>
                   <ButtonLink href={quoteHref} icon="arrowRight">
                     {t.quote}

@@ -310,9 +310,9 @@ function UploadForm({ base, limits, document, onView }: { base: string; limits: 
   return (
     <form onSubmit={send} className="grid max-w-xl gap-3 rounded-lg border border-white/[0.08] p-3" data-testid={document ? "staff-version-form" : "staff-upload-form"}>
       <h4 className="text-sm font-semibold">{document ? t.upload.newVersion : t.upload.newDoc}</h4>
-      <label className="grid gap-1 text-sm">
+      <label className="grid grid-cols-1 gap-1 text-sm">
         <span>{t.upload.file}</span>
-        <input ref={input} type="file" accept={limits.extensions.map((item) => item.extension).join(",")} />
+        <input ref={input} type="file" className="w-full min-w-0" accept={limits.extensions.map((item) => item.extension).join(",")} />
       </label>
       {!document && (
         <>

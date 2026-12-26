@@ -146,6 +146,8 @@ export const configurator = {
       accessibility_requirements: "Изисквания за достъпност",
       interactive_elements: "Интерактивни елементи",
       care_for_application: "Поддръжка на приложението",
+      "operation:maintenance": "Поддръжка",
+      "operation:security": "Защита",
       "operation:backups": "Резервни копия",
       "operation:monitoring": "Наблюдение",
       "operation:support": "Помощ за екипа",

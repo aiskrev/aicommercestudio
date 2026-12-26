@@ -6,6 +6,7 @@ import { type APIRequestContext, expect, type Page, test } from "@playwright/tes
  * Needs the commercial test stack (scripts/test-commercial-e2e.ps1).
  */
 test.skip(process.env.E2E_COMMERCIAL_STACK !== "1", "needs the commercial test stack (scripts/test-commercial-e2e.ps1)");
+test.describe.configure({ timeout: 150_000 }); // each scenario is a whole visit over five to ten pages
 
 const email = process.env.ADMIN_BOOTSTRAP_EMAIL ?? "";
 const password = process.env.ADMIN_BOOTSTRAP_PASSWORD ?? "";
@@ -46,11 +47,17 @@ test.describe("R01: a shop owner on a phone, in Bulgarian", () => {
     await page.getByTestId("goal-best").tap();
     await expect(page).toHaveURL(/\/bg\/instrumenti\/roi-kalkulator$/);
 
-    await page.goto("/bg/demo-tsentar/protsesi#order_stock");
+    // From the calculator back to the homepage and on to the demonstrations, by the links of the page.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/bg$/);
+    await page.getByRole("main").locator(`a[href="/bg/demo-tsentar"]`).last().click();
+    await expect(page).toHaveURL(/\/bg\/demo-tsentar$/);
+    await page.locator(`a[href="/bg/demo-tsentar/protsesi#order_stock"]`).click();
+    await expect(page).toHaveURL(/protsesi#order_stock$/);
     await expect(page.getByTestId("choose-order_stock")).toBeChecked();
     await page.getByTestId("flow-start").click();
     const mine = page.getByTestId("flow-mine");
-    await mine.getByText("Да е ясно кой одобрява").click();
+    await page.getByTestId("choose-approval").check();
     await expect(page.getByTestId("choose-approval")).toBeChecked();
     await mine.getByTestId("add-to-brief").getByRole("button").click();
     await mine.getByTestId("add-to-brief").getByRole("link").click();
@@ -86,6 +93,9 @@ test("R02: Finder, team and ROI in English; a second option, another period and 
   await form.getByRole("button", { name: "See the result" }).click();
   await page.getByTestId("finder-result").getByTestId("add-to-brief").getByRole("button").first().click();
 
+  // The finder leads to the team tool; a saved configuration stands for filling its steps in.
+  await page.getByTestId("finder-result").getByRole("link", { name: /team/i }).first().click();
+  await expect(page).toHaveURL(/\/en\/tools\/ai-team/);
   const team = { c: ["ecommerce", "s51_250", "support", "slow_response", "v1k_10k"], d: ["support"], a: ["customer_support"], g: {}, p: ["managed_cloud", "shared"] };
   await page.goto(`/en/tools/ai-team?t=${Buffer.from(JSON.stringify(team)).toString("base64url")}`);
   await page.getByTestId("add-to-brief").getByRole("button").first().click();
@@ -105,6 +115,7 @@ test("R02: Finder, team and ROI in English; a second option, another period and 
     ["Human review time", "1"],
     ["Exception and rework rate", "4"],
   ]) await page.getByLabel(label).first().fill(value);
+  await page.getByRole("radio", { name: /^100% / }).check();
   await page.getByRole("radio", { name: "12 months" }).check();
   const breakEven = page.getByTestId("roi-break-even-volume");
   const inOneYear = await breakEven.innerText();
@@ -150,7 +161,8 @@ test("R04: store, ERP and support; the part without a price stays unknown everyw
   await page.getByRole("radio", { name: /Да, имаме лого/ }).check();
   await page.getByRole("radio", { name: "Стандартна дизайн система" }).check();
   await next();
-  await page.getByRole("checkbox", { name: "Поддръжка", exact: true }).check();
+  // Upkeep has a published monthly price; help for the team has none and must stay unknown to the end.
+  for (const name of ["Поддръжка", "Помощ за екипа"]) await page.getByRole("checkbox", { name, exact: true }).check();
   await next();
   await page.getByRole("radio", { name: "Гъвкаво" }).check();
   await page.getByRole("radio", { name: "Предпочитам да обсъдим" }).check();
@@ -178,10 +190,11 @@ test("R04: store, ERP and support; the part without a price stays unknown everyw
   await expect(page.getByTestId("review-result")).toHaveAttribute("data-package", "store_complete");
   expect(await known()).toBe(withErp);
 
-  // The request and the CRM name the part without a price; the sums are the published ones without it.
+  // The request and the CRM name the part without a price and say that the ERP connection is assessed.
   await page.getByTestId("configurator-basket").getByRole("button").first().click();
   await expect(page).toHaveURL(/\/en\/quote-request$/);
-  await expect(page.getByTestId("basket-unpriced")).toContainText("ERP");
+  await expect(page.getByTestId("basket-unpriced")).toContainText("Help for the team");
+  await expect(page.getByTestId("quote-basket")).toContainText("Each integration is assessed by the API available.");
   const form = page.getByTestId("basket-quote-form");
   await form.locator('input[autocomplete="name"]').fill("Acceptance Test");
   await form.locator('input[autocomplete="organization"]').fill("R04 Company");
@@ -197,5 +210,5 @@ test("R04: store, ERP and support; the part without a price stays unknown everyw
   await page.goto("/admin");
   await page.request.post("/api/admin/auth/login", { data: { email, password } });
   await page.goto(`/admin/leads/${lead.id}`);
-  await expect(page.getByRole("main")).toContainText("ERP");
+  for (const text of ["ERP", "Помощ за екипа"]) await expect(page.getByRole("main")).toContainText(text);
 });

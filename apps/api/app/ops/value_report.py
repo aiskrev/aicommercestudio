@@ -11,6 +11,9 @@ watched, the date of its newest record and, where it is a share, its numerator a
 Availability exists only with a named source and the minutes it observed, and it is rounded down, so a month with a
 lost minute never reads 100%. Amounts are never converted between currencies. The same facts always give the same
 report: `fingerprint()` is what makes a regeneration visible or harmless.
+
+Execution records are deleted after a while. A correction made after that repeats the run numbers of the approved
+version (`reported_runs`) instead of counting what is left.
 """
 
 from __future__ import annotations
@@ -233,8 +236,19 @@ class RunFacts:
     #: Summed estimates per currency, and how many runs have no rate.
     cost: dict[str, Decimal] = field(default_factory=dict)
     unpriced: int = 0
-    sources: tuple[str, ...] = ()
     newest: datetime | None = None
+
+    def plus(self, other: RunFacts) -> RunFacts:
+        cost = {currency: self.cost.get(currency, Decimal(0)) for currency in (*self.cost, *other.cost)}
+        for currency, amount in other.cost.items():
+            cost[currency] += amount
+        return RunFacts(
+            total=self.total + other.total,
+            succeeded=self.succeeded + other.succeeded,
+            cost=cost,
+            unpriced=self.unpriced + other.unpriced,
+            newest=max((at for at in (self.newest, other.newest) if at is not None), default=None),
+        )
 
 
 @dataclass(frozen=True)
@@ -248,10 +262,18 @@ class Facts:
     synthetic: bool = False
 
 
-def too_many_reviews(inputs: ReportInputs, runs: RunFacts | None) -> bool:
-    """More reviewed results than recorded runs: one of the two numbers is wrong, so there is no share to show."""
+def runs_cut(month: Month, facts: Facts) -> bool:
+    """Part of the month's execution records may already have been deleted."""
+    return facts.runs_kept_from is not None and facts.runs_kept_from > month.start
+
+
+def too_many_reviews(month: Month, inputs: ReportInputs, facts: Facts) -> bool:
+    """More reviewed results than recorded runs: one of the two numbers is wrong, so there is no share to show.
+
+    Not an error once records of the month may have been deleted: then the runs that are left are not all of them."""
     reviewed = inputs.human_review.reviewed if inputs.human_review else 0
-    return runs is not None and runs.total > 0 and reviewed > runs.total
+    runs = facts.runs
+    return runs is not None and runs.total > 0 and reviewed > runs.total and not runs_cut(month, facts)
 
 
 # --------------------------------------------------------------------------- the report
@@ -502,7 +524,7 @@ def _runs(month: Month, inputs: ReportInputs, facts: Facts) -> list[Metric]:
     else:
         watch = _watch(month, inputs.run_monitoring, runs.total, RUN_RECORDS, runs.newest)
         kept = facts.runs_kept_from
-        if kept is not None and kept > month.start:
+        if kept is not None and runs_cut(month, facts):
             # Part of the month's records may be gone, whatever was watched at the time.
             gone = kept >= month.end and runs.total == 0
             watch = _Watch(
@@ -538,6 +560,9 @@ def _runs(month: Month, inputs: ReportInputs, facts: Facts) -> list[Metric]:
                 watch.share("human_rejections", looked.rejected, looked.reviewed),
             )
         ]
+        if looked.reviewed > runs.total > 0:
+            # Only when records were deleted: a share of the runs that are left would be more than all of them.
+            out[-2] = Metric(key="human_reviews", state="not_measured", unit="percent", reason="retention")
     return [*out, *_run_costs(watch, runs)]
 
 
@@ -691,6 +716,37 @@ def build(month: Month, inputs: ReportInputs, facts: Facts, now: datetime) -> Pa
     )
 
 
+def _midday(day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, 12, tzinfo=ZONE)
+
+
+def reported_runs(payload: Payload) -> tuple[RunFacts, datetime | None] | None:
+    """The run facts an earlier report was made from, and since when its records were kept (None: it had them all).
+
+    None when that report had no run numbers to repeat."""
+    runs = next(m for m in payload.metrics if m.key == "ai_runs")
+    if runs.state == "not_measured":
+        # Nobody watched and nothing was recorded; otherwise the module was off or the records were already gone.
+        return (RunFacts(), None) if runs.reason == "no_source" else None
+    total = int(runs.value or 0)
+    succeeded = next(m for m in payload.metrics if m.key == "ai_success_rate").numerator
+    costs = [m for m in payload.metrics if m.key == "ai_cost_total" and m.currency and m.value is not None]
+    facts = RunFacts(
+        total=total,
+        succeeded=int(succeeded or 0),
+        cost={m.currency: m.value for m in costs if m.currency and m.value is not None},
+        unpriced=total - int(costs[0].denominator or 0) if costs else total,
+        newest=_midday(runs.as_of) if total and runs.as_of else None,
+    )
+    cut = runs.reason == "retention" and runs.covered_from is not None
+    return facts, _midday(runs.covered_from) if cut and runs.covered_from else None
+
+
 def fingerprint(payload: Payload) -> str:
-    body = json.dumps(payload.model_dump(mode="json"), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    """Of what the report says. `covered_from` is left out: once records are being deleted it moves every day although
+    no record changed, and otherwise it repeats the inputs, which are stored and compared on their own."""
+    data = payload.model_dump(mode="json")
+    for metric in data["metrics"]:
+        del metric["covered_from"]
+    body = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(body.encode()).hexdigest()

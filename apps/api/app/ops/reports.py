@@ -8,12 +8,15 @@
   that has not ended cannot be approved.
 * An approved version stays as it is. A correction names its reason, becomes the next version and, once approved, marks
   the earlier one as superseded; the client can still read both.
+* Once the retention rule reaches into the month, a correction keeps the run numbers of the approved version and adds
+  only the runs recorded after it: counting what is left would replace approved numbers with smaller ones.
 """
 
 from __future__ import annotations
 
 import uuid
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any, Literal
@@ -29,7 +32,16 @@ from app.errors import ApiError
 from app.models import utcnow
 from app.ops import observability
 from app.ops import value_report as vr
-from app.ops.models import OpsChange, OpsIncident, OpsRun, OpsValueReport, RecordSource, ReportStatus, RunStatus
+from app.ops.models import (
+    OpsChange,
+    OpsIncident,
+    OpsRateCard,
+    OpsRun,
+    OpsValueReport,
+    RecordSource,
+    ReportStatus,
+    RunStatus,
+)
 from app.ops.tenancy import OpsContext, audit_details, module_enabled, not_found, scoped
 from app.ops.workflows import sanitize
 from app.schemas import StrictModel
@@ -114,6 +126,24 @@ def _touches(month: vr.Month) -> Any:
     )
 
 
+def _run_facts(rows: Sequence[OpsRun], rates: dict[tuple[str, str], list[OpsRateCard]]) -> vr.RunFacts:
+    cost: dict[str, Decimal] = defaultdict(lambda: Decimal(0))
+    unpriced = 0
+    for run in rows:
+        priced = observability.run_cost(run, rates)
+        if priced is None:
+            unpriced += 1
+        else:
+            cost[priced[0]] += priced[1]
+    return vr.RunFacts(
+        total=len(rows),
+        succeeded=sum(1 for run in rows if run.status == RunStatus.SUCCEEDED),
+        cost=dict(cost),
+        unpriced=unpriced,
+        newest=max((run.started_at for run in rows), default=None),
+    )
+
+
 def collect(db: Session, ctx: OpsContext, month: vr.Month, now: datetime) -> vr.Facts:
     incidents = None
     if module_enabled("incidents"):
@@ -141,25 +171,17 @@ def collect(db: Session, ctx: OpsContext, month: vr.Month, now: datetime) -> vr.
         rows = list(
             db.scalars(scoped(ctx, OpsRun).where(OpsRun.started_at >= month.start, OpsRun.started_at < month.end))
         )
-        rates = observability._rate_index(db, ctx)
-        cost: dict[str, Decimal] = defaultdict(lambda: Decimal(0))
-        unpriced = 0
-        for run in rows:
-            priced = observability.run_cost(run, rates)
-            if priced is None:
-                unpriced += 1
-            else:
-                cost[priced[0]] += priced[1]
-        runs = vr.RunFacts(
-            total=len(rows),
-            succeeded=sum(1 for run in rows if run.status == RunStatus.SUCCEEDED),
-            cost=dict(cost),
-            unpriced=unpriced,
-            sources=tuple(sorted({str(run.source) for run in rows})),
-            newest=max((run.started_at for run in rows), default=None),
-        )
-        synthetic = synthetic or RecordSource.SYNTHETIC.value in runs.sources
         kept_from = now - timedelta(days=observability.retention(db, ctx).runs_days)
+        approved = _of_period(db, ctx, month.period, ReportStatus.APPROVED) if kept_from > month.start else None
+        reported = vr.reported_runs(vr.Payload.model_validate(approved.payload)) if approved else None
+        if approved and reported:
+            # A run older than the retention is not added: it may be a counted one, deleted and imported again.
+            rows = [run for run in rows if run.created_at > approved.generated_at and run.started_at >= kept_from]
+            synthetic = synthetic or approved.payload["synthetic"]
+        runs = _run_facts(rows, observability._rate_index(db, ctx))
+        if reported:
+            runs, kept_from = reported[0].plus(runs), reported[1]
+        synthetic = synthetic or any(run.source == RecordSource.SYNTHETIC for run in rows)
     return vr.Facts(
         incidents=incidents, changes_released=changes, runs=runs, runs_kept_from=kept_from, synthetic=synthetic
     )
@@ -172,7 +194,7 @@ def _build(db: Session, ctx: OpsContext, month: vr.Month, inputs: vr.ReportInput
         raise _error(
             status.HTTP_422_UNPROCESSABLE_CONTENT, f"“{wrong}” does not belong to this month.", "ops_report_outside"
         )
-    if vr.too_many_reviews(inputs, facts.runs):
+    if vr.too_many_reviews(month, inputs, facts):
         raise _error(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "More results were reviewed than there are recorded runs.",

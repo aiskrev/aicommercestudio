@@ -137,6 +137,27 @@ describe("LeadWork", () => {
     expect(screen.queryByTestId("lead-work")).toBeNull();
   });
 
+  it("says when the first load fails and offers another try", async () => {
+    fetchMock.mockRejectedValueOnce(new ApiError(500, "Грешка", {}, "error", "req-1"));
+    mount();
+    const problem = await screen.findByRole("alert");
+    expect(problem).toHaveTextContent("Грешка");
+    expect(problem).toHaveTextContent("req-1");
+    expect(screen.getByRole("heading", { name: t.work.title })).toBeInTheDocument();
+    fetchMock.mockResolvedValue(WORK);
+    await userEvent.click(within(problem).getByRole("button"));
+    expect(await screen.findByTestId("lead-work")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows nothing when the server says that the day screen is off", async () => {
+    fetchMock.mockRejectedValue(new ApiError(404, "Not found", {}, "not_found"));
+    const { container } = mount();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("separates the first real reply from the site's confirmation and shows what was taken back", async () => {
     fetchMock.mockResolvedValue(WORK);
     mount();

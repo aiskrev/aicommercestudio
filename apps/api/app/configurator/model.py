@@ -87,6 +87,8 @@ class Review:
     delivery: str
     items: tuple[Item, ...]
     included: tuple[str, ...]
+    #: Everything without a published price, a line of `items` without a band included: the quote list, the proposal
+    #: draft and the questions to the client read only this.
     unpriced: tuple[str, ...]
     assumptions: tuple[str, ...]
     exclusions: tuple[str, ...]
@@ -170,8 +172,9 @@ def review(answers: Answers) -> Review:
         target = MODEL["priced_features"].get(name)
         if target and target != service:
             priced_services.setdefault(target, f"feature:{name}")
-        else:
-            unpriced.append(f"feature:{name}")
+            if pricing.band("service", target):
+                continue
+        unpriced.append(f"feature:{name}")
     for target, reason in priced_services.items():
         items.append(Item("service", target, reason, pricing.band("service", target)))
 
@@ -197,14 +200,20 @@ def review(answers: Answers) -> Review:
 
     # Operations: care plans have published monthly bands; hosting is a third-party cost; the rest is assessed.
     operations = set(answers.operations)
+
+    def care(plan: str, operation: str) -> None:
+        band = pricing.band("care_plan", plan)
+        items.append(Item("care_plan", plan, f"operation:{operation}", band))
+        if band is None:
+            unpriced.append(f"operation:{operation}")
+
     if "maintenance" in operations:
-        plan = definition["care_plan"]
-        if plan:
-            items.append(Item("care_plan", plan, "operation:maintenance", pricing.band("care_plan", plan)))
+        if definition["care_plan"]:
+            care(definition["care_plan"], "maintenance")
         else:
             unpriced.append("care_for_application")
     if "security" in operations:
-        items.append(Item("care_plan", "security", "operation:security", pricing.band("care_plan", "security")))
+        care("security", "security")
     unpriced.extend(f"operation:{name}" for name in ("backups", "monitoring", "support") if name in operations)
 
     assumptions = ["written_scope_before_start", "content_from_client", "one_site_or_system"]
@@ -236,7 +245,7 @@ def review(answers: Answers) -> Review:
     ceiling = MODEL["budget_upper_bound"].get(answers.budget_range)
     if ceiling is not None and one_time > ceiling:
         reasons.append("budget_below_starting_price")
-    if unpriced or any(item.band is None for item in items):
+    if unpriced:  # every line without a band is named there too
         reasons.append("unpriced_requirements")
 
     return Review(

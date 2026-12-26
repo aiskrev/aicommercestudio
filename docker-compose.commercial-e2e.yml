@@ -9,6 +9,10 @@ services:
       PROJECT_CONFIGURATOR_ENABLED: "true"
       PROJECT_BRIEF_ENABLED: "true"
       DEMO_FLOWS_ENABLED: "true"
+      # Parts of the website only; the API shows them in the control panel.
+      OWN_PROJECTS_ENABLED: "true"
+      TOTAL_COST_ENABLED: "true"
+      CARE_GUIDE_ENABLED: "true"
       # The runner's second pass sets E2E_QUOTE_BASKET=false to test the configurator's own quote form.
       QUOTE_BASKET_ENABLED: "${E2E_QUOTE_BASKET:-true}"
       # Every spec signs in as staff through the API.

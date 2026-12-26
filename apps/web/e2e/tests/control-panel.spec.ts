@@ -18,7 +18,7 @@ test("figures carry their source, demonstration records are left out, and the pa
   await expect(page.getByRole("heading", { level: 1, name: "Контролен панел" })).toBeVisible();
   await expect(page.getByTestId("metric-accepted_value")).toContainText("Няма източник");
   await expect(page.getByTestId("metric-received")).toContainText("Няма източник");
-  await expect(page.getByTestId("control-modules").getByRole("listitem")).toHaveCount(14);
+  await expect(page.getByTestId("control-modules").getByRole("listitem")).toHaveCount(18);
   await expect(page.getByTestId("control-technical")).toContainText("site-check --base");
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
 });

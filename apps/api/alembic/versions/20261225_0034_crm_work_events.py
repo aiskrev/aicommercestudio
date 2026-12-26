@@ -6,6 +6,8 @@ no access. Existing rows are not touched and the previous API version keeps work
 
 Nothing is filled in for older enquiries: whether they were answered is not known, and the screens say so.
 
+The downgrade refuses to run while anything is recorded: what people wrote down exists nowhere else.
+
 Revision ID: 0034
 Revises: 0033
 Create Date: 2026-12-25
@@ -83,5 +85,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    events = op.get_bind().execute(sa.text("SELECT count(*) FROM lead_work_events")).scalar_one()
+    if events:
+        raise RuntimeError(f"{events} recorded work events would be lost; export them before the downgrade")
     op.drop_table("lead_work_events")
     op.execute("DROP FUNCTION IF EXISTS lead_work_events_append_only()")

@@ -30,6 +30,7 @@ export const quotation: typeof bgQuotation = {
   expired: "The date until which the quotation is valid has passed. Contact us for a new quotation.",
   superseded: "There is a new version of this quotation. Use the new link you received or contact us.",
   document: { download: "Download as PDF", preparing: "Preparing the file…", failed: "The file could not be downloaded. Try again in a moment.", filename: "quotation" },
+  print: "Print",
   sections: {
     need: "Your need",
     facts: "What we know so far",

@@ -32,6 +32,19 @@ const TABLE: [string, CareAnswers, Partial<CareResult>][] = [
   ],
   ["an AI system whose importance is not known", { need: "ongoing", system: "ai", critical: "unknown" }, { outcome: "ai_managed", level: null, reasons: ["ai_plan", "level_open"] }],
   ["a critical website", { need: "ongoing", system: "website", integrations: "none", critical: "yes" }, { outcome: "care", plan: "website", alternative: "security" }],
+  [
+    "only a review of a website that its own team updates",
+    { need: "ongoing", system: "website", focus: "review", integrations: "none", critical: "yes", caretaker: "own_team", monitoring: "yes" },
+    { outcome: "care", plan: "security", level: null, alternative: null, reasons: ["security_plan", "review_only"], openPoints: ["response_time", "access"] },
+  ],
+  [
+    "only a review of a store that nobody updates",
+    { need: "ongoing", system: "store", platform: "supported", focus: "review", caretaker: "nobody" },
+    { outcome: "care", plan: "security", alternative: "commerce", reasons: ["security_plan", "review_only"] },
+  ],
+  ["only a review of a store on another platform", { need: "ongoing", system: "store", platform: "other", focus: "review" }, { outcome: "care", plan: "security", alternative: null }],
+  ["updates and a review", { need: "ongoing", system: "store", platform: "supported", focus: "both", integrations: "some" }, { outcome: "care", plan: "commerce", alternative: "security", reasons: ["store_plan", "review_too"] }],
+  ["a review with certification", { need: "ongoing", system: "website", focus: "review", beyond: ["certification"] }, { outcome: "none", plan: null, alternative: "security", reasons: ["beyond_certification"] }],
   ["an integration without AI", { need: "ongoing", system: "automation", integrations: "some" }, { outcome: "care", plan: "automation", alternative: null }],
   ["an application on an own server", { need: "ongoing", system: "cloud_app", integrations: "none" }, { outcome: "care", plan: "cloud" }],
   ["a store on a platform the plan does not name", { need: "ongoing", system: "store", platform: "other" }, { outcome: "none", plan: null, alternative: "cloud", reasons: ["other_platform"] }],
@@ -62,12 +75,16 @@ describe("the rules", () => {
 
   it("hold for every combination of answers", () => {
     const outcomes = new Set<string>();
+    const plans = new Set<string>();
+    const levels = new Set<string>();
     const problems: string[] = [];
     const reasons = new Set<string>();
     const points = new Set<string>();
     for (const answers of everyAnswer()) {
       const result = recommendCare(answers);
       outcomes.add(result.outcome);
+      if (result.plan) plans.add(result.plan);
+      if (result.level) levels.add(result.level);
       result.reasons.forEach((reason) => reasons.add(reason));
       result.openPoints.forEach((point) => points.add(point));
       const ongoing = answers.need !== "repair" && answers.need !== "new_work";
@@ -83,11 +100,16 @@ describe("the rules", () => {
         !(answers.need === "repair" && result.outcome !== "repair") &&
         !(answers.need === "new_work" && result.outcome !== "development") &&
         // An AI system never gets a plan for websites, stores or integrations.
-        !(answers.system === "ai" && result.plan !== null);
+        !(answers.system === "ai" && result.plan !== null) &&
+        // The review of security and speed is recommended only to someone who asked for nothing more.
+        (result.plan === "security") === (result.outcome === "care" && answers.focus === "review");
       if (!ok) problems.push(JSON.stringify({ answers, result }));
     }
     expect(problems.slice(0, 3)).toEqual([]);
     expect([...outcomes].sort()).toEqual([...CARE_OUTCOMES].sort());
+    // Every published plan and every level can be the recommendation.
+    expect([...plans].sort()).toEqual(CARE_PLANS.map((plan) => plan.key).sort());
+    expect([...levels].sort()).toEqual(["advanced", "essential", "managed"]);
     expect([...CARE_REASONS].filter((reason) => !reasons.has(reason))).toEqual([]);
     expect([...CARE_OPEN_POINTS].filter((point) => !points.has(point))).toEqual([]);
   });
@@ -95,6 +117,8 @@ describe("the rules", () => {
   it("ignores an answer that no longer applies", () => {
     expect(recommendCare({ need: "ongoing", system: "website", platform: "other", approval: "none" })).toEqual(recommendCare({ need: "ongoing", system: "website" }));
     expect(recommendCare({ need: "repair", system: "store", beyond: ["certification"] }).outcome).toBe("repair");
+    // The review was chosen for a website; the visitor then changed the system.
+    expect(recommendCare({ need: "ongoing", system: "cloud_app", focus: "review" })).toEqual(recommendCare({ need: "ongoing", system: "cloud_app" }));
   });
 
   it("needs only the first two answers", () => {
@@ -103,6 +127,7 @@ describe("the rules", () => {
     expect(questionsFor({ need: "repair", system: "store" })).toEqual(["need", "system"]);
     expect(questionsFor({ system: "store" })).toContain("platform");
     expect(questionsFor({ system: "website" })).not.toContain("approval");
+    expect((["website", "store", "automation", "ai", "cloud_app"] as const).filter((system) => questionsFor({ system }).includes("focus"))).toEqual(["website", "store"]);
   });
 });
 
@@ -122,6 +147,14 @@ describe("the published content behind a recommendation", () => {
       expect(scopes[key].clarify.at(-1), key).toContain(content.carePlans.responseValue);
     }
     for (const level of ["essential", "managed", "advanced"] as const) for (const item of scopes[`ai_level_${level}`].included) expect(published).toContain(JSON.stringify(item).slice(1, -1));
+  });
+
+  it("the plan for security and speed is what the guide says it is", () => {
+    // The rule rests on these published words: a review for websites and stores, after a first one, without updates.
+    const plan = getContent("en").carePlans.plans.security;
+    expect(plan.forWho).toBe("Websites and stores after a security and speed review.");
+    expect(plan.covers.join(" ")).not.toMatch(/update|fix/i);
+    for (const key of ["website", "commerce"] as const) expect(getContent("en").carePlans.plans[key].covers.join(" "), key).toMatch(/update/i);
   });
 
   it("has words for every key and promises no duty hours, response time or availability", () => {

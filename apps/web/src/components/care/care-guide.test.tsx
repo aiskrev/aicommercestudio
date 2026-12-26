@@ -53,7 +53,7 @@ describe("care guide", () => {
     await see(user);
     remove();
     // Only the kind of the outcome, never an answer.
-    expect(events).toEqual([{ name: "care_guide_completed", tool: "funnel", locale: "bg", result: "care" }]);
+    expect(events).toEqual([{ name: "care_guide_completed", tool: "funnel", locale: "bg" }]);
     const result = screen.getByTestId("care-result");
     expect(result).toHaveAttribute("data-outcome", "care");
     expect(screen.getByTestId("care-result-title")).toHaveFocus();
@@ -76,6 +76,30 @@ describe("care guide", () => {
     // Another answer removes the old result at once.
     await choose(user, t.questions.need.label, t.questions.need.options.repair);
     expect(screen.queryByTestId("care-result")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["bg", "/bg/kontakti?usluga=security_performance"],
+    ["en", "/en/contact?service=security_performance"],
+  ] as const)("only a review of security and speed leads to its own plan, in %s", async (locale, contact) => {
+    const user = userEvent.setup();
+    const words = careGuideTexts[locale];
+    const plans = getContent(locale).carePlans.plans;
+    render(<CareGuide locale={locale} scopes={careScopes(getContent(locale))} />);
+    await choose(user, words.questions.need.label, words.questions.need.options.ongoing);
+    expect(screen.queryByRole("group", { name: words.questions.focus.label })).not.toBeInTheDocument();
+    await choose(user, words.questions.system.label, words.questions.system.options.website);
+    await choose(user, words.questions.focus.label, words.questions.focus.options.review);
+    await choose(user, words.questions.caretaker.label, words.questions.caretaker.options.nobody);
+    await user.click(screen.getByRole("button", { name: words.submit }));
+    expect(screen.getByTestId("care-result")).toHaveAttribute("data-plan", "security");
+    expect(screen.getByTestId("care-result-title")).toHaveTextContent(plans.security.name);
+    expect(screen.getByTestId("care-reasons")).toHaveTextContent(words.reasons.security_plan);
+    expect(screen.getByTestId("care-reasons")).toHaveTextContent(words.reasons.review_only);
+    expect(screen.getByTestId("care-excluded")).toHaveTextContent(plans.security.excludes);
+    // Nobody makes the updates, so the plan that includes them is named too.
+    expect(screen.getByTestId("care-alternative")).toHaveTextContent(plans.website.name);
+    expect(screen.getByRole("link", { name: words.contact })).toHaveAttribute("href", contact);
   });
 
   it("says that no public plan fits, with the closest one and without a price", async () => {

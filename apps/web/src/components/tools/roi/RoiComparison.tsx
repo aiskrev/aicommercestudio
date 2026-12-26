@@ -10,7 +10,7 @@ import type { roiTool } from "@/content/bg/tool-roi";
 import type { Locale } from "@/i18n/config";
 import { roiCompareTexts } from "@/i18n/roi-compare";
 import { comparisonFacts } from "@/lib/project-brief-adapters";
-import { ROI_BOUNDS, type RoiDraft, type RoiInputs, validateRoi } from "@/lib/roi";
+import { parseNumber, ROI_BOUNDS, type RoiDraft, type RoiInputs, validateRoi } from "@/lib/roi";
 import { type DifferenceKey, SHARED_FIELDS, VARIANT_FIELDS, VARIANT_KINDS, type VariantField, type VariantKind, type VariantResult, compareVariants } from "@/lib/roi-compare";
 
 type Content = typeof roiTool;
@@ -42,7 +42,12 @@ export function RoiComparison({ content, inputs, locale }: { content: Content; i
 
   function copyFromA() {
     if (!inputs) return;
-    setDraft(Object.fromEntries(VARIANT_FIELDS.map((field) => [field, String(inputs[field]).replace(".", locale === "bg" ? "," : ".")])));
+    // The Bulgarian comma only where it reads back as the same number ("1,125" would be a thousand).
+    const text = (value: number) => {
+      const local = locale === "bg" ? String(value).replace(".", ",") : String(value);
+      return parseNumber(local) === value ? local : String(value);
+    };
+    setDraft(Object.fromEntries(VARIANT_FIELDS.map((field) => [field, text(inputs[field])])));
     setCopied(true);
   }
 

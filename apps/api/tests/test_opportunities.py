@@ -456,6 +456,33 @@ def test_an_empty_enquiry_gives_hints_and_not_inventions():
     assert not drafts._PRICE_RE.search(json.dumps(data)) and not drafts._GUARANTEE_RE.search(json.dumps(data))
 
 
+@pytest.mark.parametrize("client_sections", [True, False])
+@pytest.mark.parametrize("locale", ["bg", "en"])
+def test_the_longest_texts_of_the_record_still_fit_in_a_draft(client_sections, locale):
+    words = ("поръчка " * 500).strip()
+    long = {name: f"{words} "[:3999] + "." for name in ("problem_summary", "scope_summary", "technical_constraints")}
+    assert {len(value) for value in long.values()} == {4000}  # what the form accepts
+    lead, record = _briefed(locale=locale), LeadOpportunity(**long)
+    data = drafts.generate(lead, record, ProposalKind.SOW, client_sections=client_sections).sections()
+    label = {"bg": "Проблем, описан от клиента: ", "en": "Problem as described by the client: "}[locale]
+    parts = data["scope"].split("\n\n") + data["need"].split("\n\n") * client_sections
+    assert sum(part.startswith(label) for part in parts) == 1
+    assert len(data["scope"]) <= 4000 and len(data["need"]) <= 4000
+    # Cut between words and marked; the short goal beside a long problem is left whole.
+    cut = [part for part in parts if part.endswith("…")]
+    assert len(cut) == 3 and all(part.endswith("поръчка…") for part in cut)
+    if client_sections:
+        assert len(data["need"]) > 3900 and data["need"].endswith(".")
+
+
+def test_a_text_that_fits_is_not_touched_and_one_long_word_is_cut_at_the_limit():
+    assert drafts._shorten("два думи", 8) == "два думи"
+    assert drafts._shorten("една две три", 8) == "една…"
+    assert drafts._shorten("една две, три", 10) == "една две…"
+    assert drafts._shorten("https://example.com/" + "a" * 300, 200) == "https://example.com/" + "a" * 179 + "…"
+    assert drafts._paragraphs(["къс", "б " * 40], 30) == "къс\n\n" + "б " * 11 + "б…"
+
+
 def test_the_notes_are_never_cut_in_silence():
     from tests.test_project_brief import roi_item
 
@@ -686,6 +713,15 @@ def test_long_tables_continue_on_the_next_page_with_their_header(locale):
     with_rows = [page for page in found if "Проверява и потвърждава" in page]
     assert len(with_rows) >= 3 and all(header in page for page in with_rows)
     assert ("Страница 1 от" if locale == "bg" else "Page 1 of") in found[0]
+
+
+@pytest.mark.parametrize("locale", ["bg", "en"])
+def test_the_file_states_its_language_and_its_title(locale):
+    pdf = render_pdf(_document(COMPLETE, locale, "Оферта за магазин"))
+    assert f"/Lang ({locale})".encode() in pdf
+    (info,) = [body for body in pdf_text._objects(pdf).values() if b"/Title" in body]
+    assert "Оферта за магазин".encode("utf-16-be") in pdf_text._literal(info)
+    assert b"/DisplayDocTitle true" in pdf
 
 
 def test_a_long_title_does_not_run_into_the_brand_and_a_heading_is_never_alone():

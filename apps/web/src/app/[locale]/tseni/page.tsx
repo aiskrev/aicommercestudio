@@ -19,6 +19,7 @@ import { AI_MANAGED_PRICES, CARE_PLAN_PRICES, type PriceItem, priceText, SERVICE
 import { routes } from "@/lib/routes";
 import { buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { type AiLevel, TOTAL_COST_ANCHOR } from "@/lib/total-cost";
+import { costContents } from "@/lib/total-cost-contents";
 import { WORKSHOP_KEYS, WORKSHOP_SLUGS } from "@/lib/workshop-slugs";
 
 /** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
@@ -168,6 +169,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tseni
           carePlans: namesOf(content.carePlans.plans),
           aiLevels: Object.fromEntries(content.aiManaged.packages.items.map((item) => [item.key, item.name])) as Record<AiLevel, string>,
         }}
+        contents={costContents(locale)}
         priceNote={dict.prices.note}
         quoteHref={href(`${routes.contact}?tip=oferta`)}
         careGuideHref={href(`${routes.carePlans}#${CARE_GUIDE_ANCHOR}`)}

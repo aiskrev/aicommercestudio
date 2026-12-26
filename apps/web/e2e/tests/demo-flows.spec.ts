@@ -29,7 +29,7 @@ test.describe("switched off", () => {
     await page.goto("/bg/demo-tsentar");
     await expect(page.getByTestId("demo-section-interactive")).toBeVisible();
     await expect(page.getByTestId("demo-section-flows")).toHaveCount(0);
-    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("protsesi");
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("demo-tsentar/protsesi");
     expect((await request.post("/api/public/demos/flows/quote_request/run", { data: { case: "normal", decisions: [] } })).status()).toBe(404);
   });
 });

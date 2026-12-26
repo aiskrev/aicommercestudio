@@ -71,6 +71,8 @@
   "accessibility_requirements",
   "interactive_elements",
   "care_for_application",
+  "operation:maintenance",
+  "operation:security",
   "operation:backups",
   "operation:monitoring",
   "operation:support"

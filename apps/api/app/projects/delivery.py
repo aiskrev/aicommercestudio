@@ -51,10 +51,12 @@ from app.projects.delivery_schemas import (
 )
 from app.projects.doc_models import DocumentApproval, ProjectDocument, ProjectDocumentVersion
 from app.projects.models import CommercialProject, ProjectEvent, ProjectMilestone, ProjectStatus
+from app.projects.review import up_to_date
 from app.projects.service import APPROVER_ROLES, ProjectError, _audit, _event, _milestones, _scope, _stale, _touch
 
 S = ProjectStatus
 #: A scope that was not approved yet is changed in the offer; a finished project starts new work with a new offer.
+#: Proposing and answering follow the same rule: what was not answered before the completion waits for the maintenance.
 CHANGE_STATUSES = (S.APPROVED.value, S.IN_PROGRESS.value, S.CLIENT_REVIEW.value, S.MAINTENANCE.value)
 #: The list is final only when there is something to hand over.
 HANDOVER_STATUSES = (S.CLIENT_REVIEW.value, S.COMPLETED.value, S.MAINTENANCE.value)
@@ -187,7 +189,7 @@ def overview_out(
     pending += [
         overview.Pending("decide_change", change.title, version=change.number)
         for change in changes
-        if change.state == "proposed"
+        if change.state == "proposed" and project.status in CHANGE_STATUSES
     ]
     counts = None
     if documents_on():
@@ -204,7 +206,12 @@ def overview_out(
             total=len(documents),
             waiting_decision=sum(1 for item in documents.values() if item.state() == "waiting"),
             changed_since_review=sum(
-                1 for key, item in documents.items() if key in reviewed and reviewed[key] != item.version.number
+                1
+                for key, item in documents.items()
+                if key in reviewed
+                and not up_to_date(
+                    item.version.number, reviewed[key], own=item.version.uploaded_by_account_id == viewer
+                )
             ),
         )
     scope = _scope(project)
@@ -375,8 +382,9 @@ def client_changes(db: Session, project: CommercialProject, account_id: uuid.UUI
     """What was put to the customer. A draft was not; None while the module is off."""
     if not changes_on():
         return None
+    can_decide = role in APPROVER_ROLES and project.status in CHANGE_STATUSES
     return [
-        ChangeOut(**_change_values(change, account_id, can_decide=role in APPROVER_ROLES))
+        ChangeOut(**_change_values(change, account_id, can_decide=can_decide))
         for change in _changes(db, project)
         if change.proposed_at is not None
     ]
@@ -588,6 +596,7 @@ def decide_change(
         return False  # the same answer again changes nothing
     if change.state != "proposed":
         raise ProjectError(409, "change_closed", "This change was already answered or withdrawn.")
+    _allowed_now(project)
     if change.revision != payload.expected_revision:
         raise _change_stale()
     note = (payload.note or "").strip()

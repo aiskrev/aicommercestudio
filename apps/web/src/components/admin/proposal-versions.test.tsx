@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CrmFeaturesProvider } from "@/components/admin/CrmFeaturesContext";
@@ -121,6 +121,28 @@ describe("proposal with the added sections", () => {
     expect(diff).toHaveTextContent("Етап 1: март");
     expect(diff).toHaveTextContent(x.compare.reordered);
     expect(fetchMock).toHaveBeenCalledWith("/api/admin/leads/l1/proposals/p1/diff?from=1&to=2", undefined);
+  });
+
+  it("never shows the difference of versions that are no longer chosen", async () => {
+    const answers = new Map<string, { resolve: (value: unknown) => void; reject: (reason: unknown) => void }>();
+    fetchMock.mockImplementation((path: string) => new Promise((resolve, reject) => answers.set(path.split("?")[1], { resolve, reject })));
+    const result = (before: string) => ({ from_version: 1, to_version: 2, changes: [{ group: "price", section: "commercial", field: "pricing_basis", before, after: "нова цена", added: [], removed: [], reordered: false }] });
+    mount({ ...proposal, current_version: 3, versions: [meta(1), meta(2), meta(3)] }, false);
+    await open();
+    const compare = within(screen.getByTestId("proposal-compare"));
+    const run = () => fireEvent.click(compare.getByRole("button", { name: x.compare.run }));
+    run();
+    fireEvent.change(compare.getByLabelText(x.compare.from), { target: { value: "1" } });
+    await act(async () => answers.get("from=2&to=3")!.resolve(result("цена от версия 2")));
+    expect(screen.queryByTestId("proposal-diff")).toBeNull();
+
+    run();
+    fireEvent.change(compare.getByLabelText(x.compare.to), { target: { value: "2" } });
+    run();
+    await act(async () => answers.get("from=1&to=2")!.resolve(result("цена от версия 1")));
+    await act(async () => answers.get("from=1&to=3")!.reject(new ApiError(500, "Стара грешка")));
+    expect(screen.getByTestId("proposal-diff")).toHaveTextContent("цена от версия 1");
+    expect(compare.queryByRole("alert")).toBeNull();
   });
 
   it("starts a new version of an approved proposal without changing it", async () => {

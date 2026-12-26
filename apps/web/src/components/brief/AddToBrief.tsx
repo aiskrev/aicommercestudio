@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/primitives";
@@ -23,17 +23,26 @@ export function AddToBrief({ locale, tool, facts, label, merge = false, classNam
   const enabled = useSiteFlags().projectBrief;
   const state = useBrief(enabled);
   const [message, setMessage] = useState("");
+  const added = useRef(false);
+  const review = useRef<HTMLAnchorElement>(null);
   const t = briefTexts[locale];
-  if (!enabled) return null;
 
   const stored = state?.brief.items.find((item) => item.tool === tool);
   const wanted = merge && stored ? merged(facts, stored.facts) : facts;
   const current = state ? toItem(state.spec, tool, wanted) : null;
   const same = stored && current && !differs(stored, current);
+  // The button goes away once the result is in the summary: the focus moves to the link beside it, not to the top of the page.
+  useEffect(() => {
+    if (!added.current || !same) return;
+    added.current = false;
+    review.current?.focus();
+  }, [same]);
+  if (!enabled) return null;
   const status = same ? t.added : stored && !merge ? t.changed : message;
 
   async function add() {
     setMessage("");
+    added.current = true;
     try {
       const next = await changeBrief((brief, spec) => {
         const existing = brief.items.find((item) => item.tool === tool);
@@ -57,7 +66,7 @@ export function AddToBrief({ locale, tool, facts, label, merge = false, classNam
           </Button>
         )}
         {stored && (
-          <Link href={localizePath(locale, routes.projectBrief)} className="link inline-flex min-h-6 items-center gap-2 text-sm">
+          <Link ref={review} href={localizePath(locale, routes.projectBrief)} className="link inline-flex min-h-6 items-center gap-2 text-sm">
             {t.review}
             <Icon name="arrowRight" className="h-4 w-4" />
           </Link>

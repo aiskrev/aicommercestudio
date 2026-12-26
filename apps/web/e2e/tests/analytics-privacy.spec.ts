@@ -29,15 +29,19 @@ const ANSWERS: [string, string][] = [
 async function sendEnquiry(page: Page) {
   await page.locator("#contact-service").selectOption("automation");
   await page.locator("#contact-name").fill("Measured Visitor");
+  await page.locator("#contact-company").fill("Measured Company"); // required unless CONTACT_COMPANY_OPTIONAL is on
   await page.locator("#contact-email").fill(`analytics-${Date.now()}@example.com`);
   await page.locator("#contact-message").fill("Secret plan with a budget of 48213 euro.");
   await page.locator("#contact-privacy_acknowledged").check();
   await page.locator("form button[type=submit]").click();
 }
+/** The default stack takes five enquiries an hour from one address; the commercial test stack takes these too. */
+const needsManyEnquiries = () => test.skip(process.env.E2E_COMMERCIAL_STACK !== "1", "sends more enquiries than the default stack accepts");
 const saved = (page: Page) => expect(page.getByTestId("contact-success")).toBeVisible({ timeout: 15_000 });
 
 for (const answer of ["off", "broken", "unreachable", "silent"] as const) {
   test(`an enquiry is saved while the statistics are ${answer}`, async ({ page }) => {
+    needsManyEnquiries();
     const { requests } = await endpoint(page, answer);
     await page.goto("/en/contact");
     await expect.poll(() => requests.length, { timeout: 10_000 }).toBeGreaterThan(0);
@@ -51,6 +55,7 @@ for (const answer of ["off", "broken", "unreachable", "silent"] as const) {
 }
 
 test("a refusal sends nothing, from the first page to a saved enquiry", async ({ page }) => {
+  needsManyEnquiries();
   await page.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true, configurable: true }));
   const { requests } = await endpoint(page, "on");
   await page.goto("/en");
@@ -75,6 +80,7 @@ test("a refusal on an open page stops the measuring there and then", async ({ pa
 });
 
 test("a lost answer counts once, only after the enquiry is saved, and no typed value is ever sent", async ({ page }) => {
+  needsManyEnquiries();
   const { events, labels } = await endpoint(page, "on");
   await page.goto("/en/tools/roi-calculator?utm_source=letter&email=me@example.com");
   for (const [label, value] of ANSWERS) await page.getByLabel(label).fill(value);
@@ -98,12 +104,14 @@ test("a lost answer counts once, only after the enquiry is saved, and no typed v
 test("Back is a new view of the same page, and a goal is counted once per choice", async ({ page }) => {
   const { events, labels } = await endpoint(page, "on");
   await page.goto("/en");
+  // The first view has arrived: from here on the page moves without a reload and every event is seen.
+  await expect.poll(() => events().length, { timeout: 20_000 }).toBe(1);
   await page.getByTestId("goal-support").check({ force: true });
   await page.getByTestId("goal-best").click();
   await expect(page).toHaveURL(/\/en\/care-plans$/);
   await page.waitForTimeout(1600);
   await page.goBack();
   await expect(page.getByTestId("goal-support")).toBeChecked();
-  await expect.poll(() => events().filter((event) => event.type === "view").map((event) => event.path), { timeout: 10_000 }).toEqual(["/en", "/en/care-plans", "/en"]);
+  await expect.poll(() => events().filter((event) => event.type === "view").map((event) => event.path), { timeout: 20_000 }).toEqual(["/en", "/en/care-plans", "/en"]);
   expect(labels().filter((label) => label?.startsWith("funnel:goal_selected"))).toEqual(["funnel:goal_selected=support"]);
 });

@@ -24,6 +24,11 @@ class Version(Protocol):
     published_at: datetime | None
 
 
+def up_to_date(current: int, reviewed: int | None, *, own: bool) -> bool:
+    """Nothing new for this member: they marked the current version, or it is the one they sent themselves."""
+    return own or reviewed == current
+
+
 def since_review(
     versions: Sequence[Version],
     *,
@@ -46,7 +51,7 @@ def since_review(
         reviewed_version=reviewed_version,
         reviewed_at=reviewed_at,
         current_version=current.number,
-        up_to_date=own_current or reviewed_version == current.number,
+        up_to_date=up_to_date(current.number, reviewed_version, own=own_current),
         reviewed_version_available=reviewed_version is None or reviewed_version in by_number,
         compared_with=base.number if changed and base else None,
         new_versions=[

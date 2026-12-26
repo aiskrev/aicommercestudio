@@ -242,10 +242,13 @@ def place(facts: Facts, day: date, schedule: Schedule) -> Placement:
 
     expiring: list[Reason] = []
     limit = day + timedelta(days=schedule.quotation_expiring_days)
+    newest = max((quotation.published_at for quotation in facts.quotations), default=None)
     for quotation in facts.quotations:
         if quotation.valid_until is None:
             continue
         if quotation.status == "expired":
+            if quotation.published_at < newest:
+                continue  # a later quotation took its place, whatever became of that one
             expiring.append(Reason("quotation_expired", on=quotation.valid_until))
         elif quotation.status == "published":
             # A date brings the enquiry back by itself; a quotation without one is not a next step.

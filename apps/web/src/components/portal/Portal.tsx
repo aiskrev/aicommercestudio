@@ -14,7 +14,7 @@ import { useFreshData } from "@/lib/use-fresh-data";
  * server; nothing here takes or sends an organisation id. Sign-in is password, then a TOTP code.
  */
 
-type View = "loading" | "unavailable" | "login" | "mfa" | "app";
+type View = "loading" | "failed" | "unavailable" | "login" | "mfa" | "app";
 
 const CSRF_COOKIE = "acs_portal_csrf";
 
@@ -74,17 +74,25 @@ interface Incident { number: number; title: string; severity: string; impact: st
 type PortalData = { dashboard: Dashboard; agents: Agent[]; evaluations: Evaluation[]; incidents: Incident[] };
 type Loaded = { view: View; data?: PortalData };
 
-/** The session decides what is shown: unavailable (portal off), sign-in, second factor or the data. */
+/** The answers that say something about the access itself: the session is over (401) or the portal is off (404). */
+const refused = (response: Response) => response.status === 401 || response.status === 404;
+
+/**
+ * The session decides what is shown: unavailable (portal off), sign-in, second factor or the data. Every other failure
+ * (a server error, a limit, no network) is thrown: it says nothing about the session.
+ */
 async function fetchAll(): Promise<Loaded> {
-  const response = await call("/dashboard");
-  if (response.status === 404) return { view: "unavailable" };
-  if (response.status === 401) {
-    const body = await response.json().catch(() => ({}));
+  const first = await call("/dashboard");
+  const responses = first.ok ? [first, ...(await Promise.all(["/agents", "/evaluations", "/incidents"].map((path) => call(path))))] : [first];
+  const refusal = responses.find(refused);
+  if (refusal?.status === 404) return { view: "unavailable" };
+  if (refusal) {
+    const body = await refusal.json().catch(() => ({}));
     return { view: body.code === "portal_mfa_required" ? "mfa" : "login" };
   }
-  if (!response.ok) return { view: "login" };
-  const [agents, evaluations, incidents] = await Promise.all(["/agents", "/evaluations", "/incidents"].map((p) => call(p).then((r) => r.json())));
-  return { view: "app", data: { dashboard: await response.json(), agents, evaluations, incidents } };
+  if (responses.some((response) => !response.ok)) throw new Error("The portal did not answer.");
+  const [dashboard, agents, evaluations, incidents] = await Promise.all(responses.map((response) => response.json()));
+  return { view: "app", data: { dashboard, agents, evaluations, incidents } };
 }
 
 export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en" }) {
@@ -95,23 +103,34 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
   const language = useLanguageSwitch(locale);
   const date = (v: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bg-BG", { dateStyle: "medium" }).format(new Date(v));
 
+  // The number of the newest state. An answer that was asked for earlier, for example before a sign-out, is dropped.
+  const newest = useRef(0);
+
   const apply = useCallback((result: Loaded) => {
+    newest.current += 1;
     setData(result.data ?? null);
     setView(result.view);
+    if (result.data) setError(null);
   }, []);
-  const load = useCallback(() => fetchAll().then(apply), [apply]);
-  // A lost connection keeps the page as it is; a refusal from the server empties it.
-  const refresh = useCallback(() => void load().catch(() => undefined), [load]);
+  // Only a refusal empties the page. Without an answer it stays as it is, or offers another try when it shows nothing.
+  const load = useCallback(async () => {
+    const request = (newest.current += 1);
+    const result = await fetchAll().catch(() => null);
+    if (request !== newest.current) return;
+    if (result) apply(result);
+    else setView((current) => (current === "loading" ? "failed" : current));
+  }, [apply]);
   const clear = useCallback(() => apply({ view: "loading" }), [apply]);
-  useFreshData(refresh, clear);
+  useFreshData(load, clear);
   const ended = useCallback(() => {
     apply({ view: "login" });
     setError(t.sessionExpired);
   }, [apply, t.sessionExpired]);
 
   useEffect(() => {
-    fetchAll().then(apply);
-  }, [apply]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
   async function signIn(event: FormEvent) {
     event.preventDefault();
@@ -129,20 +148,44 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
     setError(null);
     const response = await call("/login/mfa", { method: "POST", body: JSON.stringify({ code: form.code }) });
     setForm({ ...form, code: "" });
-    if (response.ok) return load();
+    if (response.ok) {
+      setView("loading");
+      return load();
+    }
     setError(response.status === 401 ? t.sessionExpired : t.invalidCode);
     if (response.status === 401) setView("login");
   }
 
   async function signOut() {
-    await call("/logout", { method: "POST" });
-    setData(null);
-    setView("login");
+    setError(null);
+    const response = await call("/logout", { method: "POST" }).catch(() => null);
+    // The sign-in form means that the session is over; while the server has not said so, the page does not claim it.
+    if (!response || !(response.ok || refused(response))) return setError(t.signOutFailed);
+    apply({ view: "login" });
   }
 
   const errorBox = error && <p role="alert" className="rounded-lg border border-line-strong bg-surface-1 px-3 py-2 text-sm text-danger">{error}</p>;
 
   if (view === "loading") return <Shell t={t} onLanguage={language}><p className="text-fg-muted">…</p></Shell>;
+  if (view === "failed") {
+    return (
+      <Shell t={t} onLanguage={language}>
+        <Card title={t.loadFailed} testId="portal-failed">
+          <p role="alert" className="mb-4 text-sm text-fg-secondary">{t.loadFailedText}</p>
+          <button
+            type="button"
+            className="btn btn-md btn-primary"
+            onClick={() => {
+              clear();
+              void load();
+            }}
+          >
+            {t.retry}
+          </button>
+        </Card>
+      </Shell>
+    );
+  }
   if (view === "unavailable") {
     return (
       <Shell t={t} onLanguage={language}>
@@ -180,6 +223,7 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
         <p className="text-lg text-fg" data-testid="portal-organization">{d.dashboard.organization}</p>
         <button type="button" className="btn btn-sm btn-secondary" onClick={signOut}>{t.signOut}</button>
       </div>
+      {errorBox}
       <p className="rounded-lg border border-line-default bg-surface-1 px-4 py-3 text-sm text-fg-secondary" role="note" data-testid="portal-not-connected">{t.notConnected}</p>
       <p className="text-xs text-fg-subtle">{t.readOnly}</p>
       <div className="grid gap-4 sm:grid-cols-3">

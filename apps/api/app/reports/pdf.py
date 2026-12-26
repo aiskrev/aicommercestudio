@@ -150,6 +150,9 @@ def render_pdf(document: ReportDocument) -> bytes:
         bottomMargin=18 * mm,
         title=document.title,
         author=document.brand,
+        # A screen reader takes its voice from the language, and a viewer shows the title instead of the file name.
+        lang=document.locale,
+        displayDocTitle=True,
     )
     width = A4[0] - 36 * mm
     story: list = [

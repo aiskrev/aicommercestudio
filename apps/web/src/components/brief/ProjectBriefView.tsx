@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Alert, Button, buttonClass } from "@/components/ui/primitives";
 import { briefTexts } from "@/i18n/brief";
@@ -37,6 +37,14 @@ export function briefSummaryText(brief: Brief, spec: BriefSpec, locale: Locale):
 export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHrefs: Record<string, string> }) {
   const state = useBrief();
   const [message, setMessage] = useState("");
+  // The pressed button disappears with the summary or its line: the focus goes to what is left, not to the top of the page.
+  const removed = useRef(false);
+  const latest = state?.brief;
+  useEffect(() => {
+    if (!removed.current) return;
+    removed.current = false;
+    document.getElementById(latest && isEmptyBrief(latest) ? "brief-empty-text" : "brief-results-title")?.focus();
+  }, [latest]);
   const t = briefTexts[locale];
   if (!state) return <div className="min-h-64" aria-busy="true" />;
   const { brief, spec } = state;
@@ -44,7 +52,9 @@ export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHr
   if (isEmptyBrief(brief)) {
     return (
       <div className="panel grid justify-items-start gap-5 p-6 sm:p-8" data-testid="brief-empty">
-        <p className="text-fg-secondary">{t.empty}</p>
+        <p id="brief-empty-text" tabIndex={-1} className="text-fg-secondary focus:outline-none">
+          {t.empty}
+        </p>
         <Link href={localizePath(locale, routes.tools)} className={buttonClass("primary")}>
           {t.openTools}
         </Link>
@@ -108,7 +118,7 @@ export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHr
             ["questions", t.questions, spec.questions],
           ] as const
         ).map(([list, legend, options]) => (
-          <fieldset key={list}>
+          <fieldset key={list} className={brief[list].length > 0 ? undefined : "print:hidden"}>
             <legend className="field-label">{legend}</legend>
             <div className="mt-1 grid gap-2 sm:grid-cols-2">
               {Object.entries(options).map(([key, text]) => (
@@ -124,7 +134,7 @@ export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHr
 
       <section aria-labelledby="brief-results-title" className="grid gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="brief-results-title" className="t-h3-lg">
+          <h2 id="brief-results-title" tabIndex={-1} className="t-h3-lg focus:outline-none">
             {t.results}
           </h2>
           {canHaveAmounts && (
@@ -132,6 +142,7 @@ export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHr
               {hasAmounts ? t.amountsOut : t.amountsIn}
             </Button>
           )}
+          {brief.items.length > 0 && <p className="w-full text-sm text-fg-muted">{t.asAdded}</p>}
         </div>
         {brief.items.map((item) => {
           const rules = spec.tools[item.tool];
@@ -146,7 +157,11 @@ export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHr
                       {t.openTool}
                     </Link>
                   )}
-                  <button type="button" className="link min-h-6" aria-label={t.removeItemLabel.replace("{title}", title)} onClick={() => void changeBrief((current) => withoutItem(current, item.tool))}>
+                  <button type="button" className="link min-h-6" aria-label={t.removeItemLabel.replace("{title}", title)} onClick={() => {
+                      removed.current = true;
+                      void changeBrief((current) => withoutItem(current, item.tool));
+                    }}
+                  >
                     {t.removeItem}
                   </button>
                 </div>
@@ -198,6 +213,7 @@ export function ProjectBriefView({ locale, toolHrefs }: { locale: Locale; toolHr
             type="button"
             variant="secondary"
             onClick={() => {
+              removed.current = true;
               void clearBrief();
               setMessage(t.cleared);
             }}

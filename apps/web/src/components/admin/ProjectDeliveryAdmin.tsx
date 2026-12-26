@@ -1,10 +1,11 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
 
 import type { Change, Handover, Result } from "@/components/account/ProjectDelivery";
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { Panel } from "@/components/admin/ui";
+import { useVersionedForm } from "@/components/admin/use-versioned-form";
 import { Alert, Button, buttonClass } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
 import { adminDeliveryTexts } from "@/i18n/admin/project-delivery";
@@ -87,7 +88,7 @@ function Results<P extends DeliveryProject>({ project, canWrite, onDone }: Props
   const { documents, reload } = useDocuments(project.id);
   type Link = { criterion: number; kind: "document" | "stage"; id: string; title: string | null };
   const saved = (from: P): Link[] => from.results.flatMap((row) => row.links.map((link) => ({ criterion: row.criterion, kind: link.kind, id: link.id, title: link.title })));
-  const [links, setLinks] = useState<Link[]>(() => saved(project));
+  const { value: links, setValue: setLinks, version, commit } = useVersionedForm(project.revision, saved(project), (list) => list.map((link) => [link.criterion, link.kind, link.id]));
   const stages = project.milestones.filter((row): row is { id: string; title: string } => row.id !== null);
 
   function add(criterion: number, value: string) {
@@ -98,10 +99,10 @@ function Results<P extends DeliveryProject>({ project, canWrite, onDone }: Props
   }
   async function save() {
     const next = await send("/results", "PUT", {
-      expected_revision: project.revision,
+      expected_revision: version,
       links: links.map((link) => ({ criterion: link.criterion, ...(link.kind === "document" ? { document_id: link.id } : { milestone_id: link.id }) })),
     });
-    if (next) setLinks(saved(next));
+    if (next) commit(next.revision, saved(next));
   }
 
   return (
@@ -167,6 +168,7 @@ function Changes<P extends DeliveryProject>({ project, canWrite, onDone, changes
   const [editing, setEditing] = useState<StaffChange | null>(null);
   const set = (change: Partial<typeof EMPTY>) => setForm((current) => ({ ...current, ...change }));
   const requests = project.events.filter((event) => event.kind === "change_request");
+  const id = useId();
   const priced = form.price === "increase" || form.price === "decrease";
   const timed = form.time === "longer" || form.time === "shorter";
 
@@ -222,18 +224,20 @@ function Changes<P extends DeliveryProject>({ project, canWrite, onDone, changes
                   {t.fields.price}: {t.prices[change.price_kind]}{change.price_amount && ` (${change.price_amount} ${change.currency})`} · {t.fields.time}: {t.times[change.time_kind]}
                   {change.time_days && ` (${change.time_days})`}
                 </span>
+                {change.price_amount && <span className="text-slate-400">{labels.tax}</span>}
                 {change.decision_note && <span className="text-slate-300">{fmt(t.note, { note: change.decision_note })}</span>}
                 {canWrite && (change.state === "draft" || change.state === "proposed") && (
                   <span className="mt-1 flex flex-wrap gap-2">
                     {change.state === "draft" && (
                       <>
                         <button type="button" className={buttonClass("secondary", "sm")} disabled={busy} onClick={() => start(change)}>{t.editButton}</button>
-                        <button type="button" className={buttonClass("primary", "sm")} disabled={busy} onClick={() => step(change, "propose")}>{t.propose}</button>
+                        <button type="button" className={buttonClass("primary", "sm")} disabled={busy || editing?.id === change.id} aria-describedby={editing?.id === change.id ? id : undefined} onClick={() => step(change, "propose")}>{t.propose}</button>
                       </>
                     )}
                     <button type="button" className={buttonClass("secondary", "sm")} disabled={busy} onClick={() => step(change, "withdraw")}>{t.withdraw}</button>
                   </span>
                 )}
+                {editing?.id === change.id && change.state === "draft" && canWrite && <span id={id} className="text-amber-200">{t.beingEdited}</span>}
               </li>
             ))}
           </ul>
@@ -298,31 +302,40 @@ function Changes<P extends DeliveryProject>({ project, canWrite, onDone, changes
   );
 }
 
+/** The list as the API takes it; also what counts as a change of the form. */
+const handoverLines = (items: HandoverLine[]) =>
+  items.map((row) => ({
+    key: row.key,
+    state: row.state,
+    holder: row.holder,
+    note: (row.note ?? "").trim(),
+    internal_note: (row.internal_note ?? "").trim(),
+    document_id: row.document_id,
+  }));
+
 function HandoverEditor<P extends DeliveryProject>({ project, canWrite, onDone }: Props<P>) {
   const { locale } = useAdminI18n();
   const t = adminDeliveryTexts[locale].handover;
   const labels = deliveryTexts[locale].handover;
   const { busy, send, alert } = useSend(project, onDone);
   const { documents, reload } = useDocuments(project.id);
-  const [items, setItems] = useState(project.handover.items);
+  const { value: items, setValue: setItems, version, dirty, commit } = useVersionedForm(project.revision, project.handover.items, handoverLines);
+  const id = useId();
   const set = (key: HandoverLine["key"], change: Partial<HandoverLine>) => setItems((list) => list.map((row) => (row.key === key ? { ...row, ...change } : row)));
   const { published_at: published, blocking } = project.handover;
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const next = await send("/handover", "PUT", {
-      expected_revision: project.revision,
-      items: items.map((row) => ({
-        key: row.key,
-        state: row.state,
-        holder: row.holder,
-        note: (row.note ?? "").trim(),
-        internal_note: (row.internal_note ?? "").trim(),
-        document_id: row.document_id,
-      })),
-    });
-    if (next) setItems(next.handover.items);
+    const next = await send("/handover", "PUT", { expected_revision: version, items: handoverLines(items) });
+    if (next) commit(next.revision, next.handover.items);
   }
+  // What keeps the list from being shown. Hiding it is always possible: that publishes nothing.
+  const reasons = published
+    ? []
+    : [
+        ...(blocking.length > 0 ? [{ id: `${id}-blocking`, text: fmt(t.blocking, { lines: blocking.map((key) => labels.keys[key]).join(", ") }) }] : []),
+        ...(dirty ? [{ id: `${id}-unsaved`, text: t.unsaved }] : []),
+      ];
 
   return (
     <Panel title={t.title}>
@@ -364,14 +377,15 @@ function HandoverEditor<P extends DeliveryProject>({ project, canWrite, onDone }
             )}
           </fieldset>
         ))}
-        {blocking.length > 0 && !published && <p className="text-amber-200">{fmt(t.blocking, { lines: blocking.map((key) => labels.keys[key]).join(", ") })}</p>}
+        {reasons.map((reason) => <p key={reason.id} id={reason.id} className="text-amber-200">{reason.text}</p>)}
         {canWrite && (
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" loading={busy}>{t.save}</Button>
             <button
               type="button"
               className={buttonClass("secondary", "sm")}
-              disabled={busy || (!published && blocking.length > 0)}
+              disabled={busy || reasons.length > 0}
+              aria-describedby={reasons.map((reason) => reason.id).join(" ") || undefined}
               onClick={() => void send("/handover/publication", "POST", { expected_revision: project.revision, published: !published })}
             >
               {published ? t.hide : t.publish}

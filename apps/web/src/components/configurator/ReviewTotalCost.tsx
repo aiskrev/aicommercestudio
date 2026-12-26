@@ -19,6 +19,7 @@ export function ReviewTotalCost({
   review,
   features,
   itemName,
+  packagesHref,
   state,
 }: {
   locale: Locale;
@@ -26,6 +27,7 @@ export function ReviewTotalCost({
   review: ConfiguratorReview;
   features: string[];
   itemName: (kind: string, key: string) => string;
+  packagesHref: string;
   state: TotalCostState;
 }) {
   const enabled = useSiteFlags().totalCost;
@@ -51,7 +53,7 @@ export function ReviewTotalCost({
           <span>{t.form.includeSupport}</span>
         </label>
       )}
-      <TotalCostResult locale={locale} components={components} state={state} label={label} headingLevel="h4" />
+      <TotalCostResult locale={locale} components={components} state={state} label={label} contents={{ [`package:${review.package}`]: { href: `${packagesHref}#${review.package}` } }} headingLevel="h4" />
     </section>
   );
 }

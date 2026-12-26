@@ -178,6 +178,7 @@ REPLY = event(1, "reply", local(2026, 6, 15, 12, 0))
 LATER = today.TaskFact("Обадете се", DAY + timedelta(days=2))
 LATE = today.TaskFact("Обадете се", DAY - timedelta(days=1))
 SENT = today.QuotationFact("published", local(2026, 6, 16, 9, 0), valid_until=DAY + timedelta(days=30))
+EXPIRED = today.QuotationFact("expired", SENT.published_at - timedelta(days=1), DAY - timedelta(days=2))
 
 
 @pytest.mark.parametrize(
@@ -230,6 +231,31 @@ SENT = today.QuotationFact("published", local(2026, 6, 16, 9, 0), valid_until=DA
         ),
         (
             {"quotations": [today.QuotationFact("expired", SENT.published_at, DAY - timedelta(days=1))]},
+            "quotation_expiring",
+            "quotation_expired",
+            "client",
+        ),
+        (
+            {"quotations": [EXPIRED, SENT]},
+            "waiting_client",
+            "quotation_sent",
+            "client",
+        ),
+        (
+            {"quotations": [EXPIRED, today.QuotationFact("accepted", SENT.published_at, decided_at=NOW)]},
+            "waiting_team",
+            "quotation_accepted",
+            "team",
+        ),
+        (
+            {"quotations": [EXPIRED, today.QuotationFact("declined", SENT.published_at, decided_at=NOW)]},
+            "waiting_team",
+            "quotation_declined",
+            "team",
+        ),
+        # The later one ran out too: it counts, once.
+        (
+            {"quotations": [EXPIRED, today.QuotationFact("expired", SENT.published_at, DAY - timedelta(days=1))]},
             "quotation_expiring",
             "quotation_expired",
             "client",
@@ -728,6 +754,12 @@ def test_migration_0034_on_a_populated_database():
                 ),
                 {"l": lead},
             )
+        # What a person wrote down is never dropped in silence; an empty table goes and comes back.
+        with pytest.raises(RuntimeError, match="1 recorded work events"):
+            command.downgrade(cfg, "0033")
+        with engine.begin() as conn:
+            assert conn.execute(text("SELECT body FROM lead_work_events")).scalars().all() == ["x"]
+            conn.execute(text("DELETE FROM lead_work_events"))
         command.downgrade(cfg, "0033")
         assert _counts(engine) == before
         command.upgrade(cfg, "0034")

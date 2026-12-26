@@ -97,7 +97,7 @@ export const OWN_PROJECTS: readonly OwnProject[] = [
       {
         value: { bg: "266", en: "266" },
         metric: { bg: "публични адреса, по 133 на език", en: "public addresses, 133 per language" },
-        method: { bg: "преброени в картата на сайта", en: "counted in the sitemap" },
+        method: { bg: "преброени в картата на сайта, преди да добавим тази страница", en: "counted in the sitemap, before this page was added" },
         date: COUNTED,
         source: { url: "https://ai-commercestudio.com/sitemap.xml" },
       },

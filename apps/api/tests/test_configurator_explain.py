@@ -239,6 +239,38 @@ def test_an_offer_that_left_the_schedule_is_assessed_and_never_free(monkeypatch)
     assert "unpriced_requirements" in review.review_reasons
 
 
+def test_every_line_without_a_price_is_also_named_as_unpriced(monkeypatch):
+    chosen = {
+        "project_type": "online_store",
+        "products": "up_to_500",
+        "features": ["payments", "invoicing", "crm", "erp", "seo", "ai_assistant"],
+        "operations": ["maintenance", "security", "support"],
+    }
+    _, priced, _ = explained(**chosen)
+    assert priced.unpriced == ("operation:support",)
+    real = pricing.band
+    gone = {"integrations", "commerce", "security"}
+    monkeypatch.setattr(pricing, "band", lambda group, key: None if key in gone else real(group, key))
+    _, review, result = explained(**chosen)
+    assert {item.reason for item in review.items if item.band is None} <= set(review.unpriced)
+    # Every feature that leads to the service without a price is named, though it is one line.
+    assert review.unpriced == (
+        "feature:invoicing",
+        "feature:crm",
+        "feature:erp",
+        "operation:maintenance",
+        "operation:security",
+        "operation:support",
+    )
+    assert set(review.unpriced) <= set(model.UNPRICED_KEYS) and "unpriced_requirements" in review.review_reasons
+    found = drivers(result)
+    assert all(found[key].effect == "assessment" for key in review.unpriced)
+    assert found["feature:invoicing"].item == "integrations" and found["operation:maintenance"].item == "commerce"
+    left = [item for item in priced.items if item.key not in gone]
+    assert review.one_time_from == sum(item.band.from_ for item in left if not item.band.recurring)
+    assert review.monthly_from == sum(item.band.from_ for item in left if item.band.recurring)
+
+
 # --- The API ----------------------------------------------------------------------------------------------
 
 

@@ -43,7 +43,7 @@ describe("ToolGuide", () => {
     await user.click(screen.getByRole("radio", { name: t.goal.options.reliability }));
     await user.click(screen.getByRole("button", { name: t.submit }));
     remove();
-    expect(events).toEqual([{ name: "guide_completed", tool: "funnel", locale: "bg", result: "observability" }]);
+    expect(events).toEqual([{ name: "guide_completed", tool: "funnel", locale: "bg" }]);
   });
 
   it("recommends one tool with a reason, time, inputs and result, and follows a changed answer", async () => {

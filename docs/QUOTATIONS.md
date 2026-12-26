@@ -41,7 +41,9 @@ With `PROPOSAL_DOCUMENTS_ENABLED` on:
 * Another open quotation of the same enquiry needs a choice (409 `other_quotation_live`): `other_live: "replace"` or
   `"keep"`. With `keep` an answer to one does not answer the other.
 * The holder of the link can download the approved text as a PDF (`POST /api/public/quotations/document`, own rate limit).
-  It carries no staff note and no contact detail; after the validity date it says so.
+  It carries no staff note and no contact detail; after the validity date it says so. The file states its language and
+  title, but it is not a tagged PDF: the library (reportlab) cannot write the structure tree, so the page behind the link is
+  the accessible version. The same page has a print button.
 
 A superseded row is stored as `withdrawn` with `superseded_by_id`, so code that knows only the older states keeps working.
 The meaning of the client's answer does not change (BLOCKER-COM-ACCEPT-01 stays open).

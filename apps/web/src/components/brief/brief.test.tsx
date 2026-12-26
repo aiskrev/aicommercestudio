@@ -12,6 +12,7 @@ import { EMPTY_BRIEF, differs, factText, readBrief, toBriefPayload, toItem, with
 import { roiFacts } from "@/lib/project-brief-adapters";
 import type { BriefSpec } from "@/lib/project-brief-spec";
 import rawSpec from "@/lib/project-brief-spec.json";
+import { briefTexts } from "@/i18n/brief";
 import { BRIEF_MAX_AGE_MS, BRIEF_STORAGE_KEY, clearBrief, openBrief, resetBriefStore } from "@/lib/project-brief-store";
 import { calculateRoi, type RoiInputs } from "@/lib/roi";
 import vectors from "@/lib/roi.vectors.json";
@@ -80,6 +81,8 @@ describe("adding a result", () => {
     await user.click(await screen.findByRole("button", { name: "Добави към запитване" }));
     expect(await screen.findByText(/Нищо не е изпратено/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Преглед на резюмето/ })).toHaveAttribute("href", "/bg/proektno-rezyume");
+    // The pressed button is gone; the keyboard goes on from the link beside it.
+    expect(screen.getByRole("link", { name: /Преглед на резюмето/ })).toHaveFocus();
     rerender(<AddToBrief locale="bg" tool="roi" facts={{ ...facts, volume: 500 }} />);
     expect(await screen.findByText(/вече е различен/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Обнови в резюмето" }));
@@ -149,6 +152,59 @@ describe("summary page", () => {
     expect(stored()).toBeNull();
   });
 
+  it("keeps the keyboard focus on the page after a result is removed and after everything is cleared", async () => {
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry", items: [toItem(spec, "roi", facts), toItem(spec, "agents", { agents: ["lead_qualification"] })] });
+    const user = userEvent.setup();
+    render(<ProjectBriefView locale="en" toolHrefs={{}} />);
+    await user.click((await screen.findAllByRole("button", { name: /Remove/ }))[0]);
+    await waitFor(() => expect(document.getElementById("brief-results-title")).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "Clear everything" }));
+    await waitFor(() => expect(document.getElementById("brief-empty-text")).toHaveFocus());
+  });
+
+  it.each(["bg", "en"] as const)("%s: says next to the results that they are as they were when added", async (locale) => {
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry", items: [toItem(spec, "roi", facts)] });
+    const { unmount } = render(<ProjectBriefView locale={locale} toolHrefs={{}} />);
+    const results = (await screen.findByTestId("brief-item-roi")).closest("section")!;
+    expect(within(results).getByText(briefTexts[locale].asAdded)).toBeInTheDocument();
+    unmount();
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry" });
+    render(<ProjectBriefView locale={locale} toolHrefs={{}} />);
+    await screen.findByTestId("project-brief");
+    expect(screen.queryByText(briefTexts[locale].asAdded)).not.toBeInTheDocument();
+  });
+
+  it.each(["bg", "en"] as const)("%s: prints with the browser, and only what is included", async (locale) => {
+    const t = briefTexts[locale];
+    const [chosen, other] = Object.keys(spec.constraints);
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry", constraints: [chosen], items: [toItem(spec, "roi", facts)] });
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
+    const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
+    const user = userEvent.setup();
+    render(<ProjectBriefView locale={locale} toolHrefs={{ roi: "/bg/x" }} />);
+    await user.click(await screen.findByRole("button", { name: t.print }));
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(network).not.toHaveBeenCalled();
+    print.mockRestore();
+
+    // The paper gets what has no `print:hidden` on it or around it.
+    const onPaper = (node: Element) => node.closest('[class~="print:hidden"]') === null;
+    const roi = screen.getByTestId("brief-item-roi");
+    const label = (key: string) => within(roi).getByText(spec.tools.roi.facts[key].label[locale]);
+    expect(onPaper(label("net_monthly"))).toBe(true);
+    expect(onPaper(label("hourly_cost"))).toBe(false); // left out until the visitor includes it
+    expect(onPaper(screen.getByText(t.notOffer))).toBe(true);
+    expect(onPaper(screen.getByText(t.asAdded))).toBe(true);
+    expect(onPaper(screen.getByLabelText(t.goal))).toBe(true);
+    expect(onPaper(screen.getByLabelText(spec.constraints[chosen][locale]))).toBe(true);
+    expect(onPaper(screen.getByLabelText(spec.constraints[other][locale]))).toBe(false);
+    expect(onPaper(screen.getByRole("group", { name: t.questions }))).toBe(false); // nothing chosen, no empty heading
+    expect([...screen.getAllByRole("button"), ...screen.getAllByRole("link")].filter(onPaper)).toEqual([]);
+    // The clipboard text says the same.
+    expect(onPaper(within(roi).getAllByRole("checkbox")[0])).toBe(false);
+  });
+
   it("warns about a result of an older version", async () => {
     save({ ...EMPTY_BRIEF, items: [{ ...toItem(spec, "roi", facts), version: "2025-01" }] });
     render(<ProjectBriefView locale="bg" toolHrefs={{}} />);
@@ -210,6 +266,103 @@ describe("contact form", () => {
     expect(keys).not.toContain("volume");
     expect(keys).not.toContain("hourly_cost");
     expect(stored()).toBeNull();
+  });
+
+  it("every kind of line can be removed before sending, also with the keyboard", async () => {
+    save({
+      ...EMPTY_BRIEF,
+      goal: "stop_manual_entry",
+      nextStep: Object.keys(spec.nextSteps)[0],
+      constraints: Object.keys(spec.constraints).slice(0, 2),
+      questions: Object.keys(spec.questions).slice(0, 2),
+      items: [toItem(spec, "agents", { agents: ["lead_qualification"] })],
+    });
+    const sent = api([accepted()]);
+    const user = userEvent.setup();
+    render(<ContactForm {...props} initialService="seo" attachBrief />);
+    await user.click(await screen.findByText("Вижте какво се изпраща"));
+    const press = async (label: string) => {
+      screen.getByRole("button", { name: `Премахни ${label}` }).focus();
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.queryByRole("button", { name: `Премахни ${label}` })).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText("Вижте какво се изпраща")).toHaveFocus());
+    };
+    await press("Цел");
+    await press("Предпочитан следващ ход");
+    await press(Object.values(spec.constraints)[0].bg);
+    await press(Object.values(spec.questions)[1].bg);
+    // The summary itself is changed, so the page of the summary shows the same.
+    expect(stored().brief).toMatchObject({ constraints: [Object.keys(spec.constraints)[1]], questions: [Object.keys(spec.questions)[0]] });
+    await fillIn(user);
+    await user.click(submit());
+    await screen.findByTestId("contact-success");
+    const brief = sent[0].body.project_brief as Record<string, unknown>;
+    expect(brief).not.toHaveProperty("goal");
+    expect(brief).not.toHaveProperty("next_step");
+    expect(brief.constraints).toEqual([Object.keys(spec.constraints)[1]]);
+    expect(brief.open_questions).toEqual([Object.keys(spec.questions)[0]]);
+  });
+
+  it("removing the last line leaves the keyboard in the form", async () => {
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry" });
+    api([]);
+    const user = userEvent.setup();
+    render(<ContactForm {...props} attachBrief />);
+    await user.click(await screen.findByText("Вижте какво се изпраща"));
+    await user.click(screen.getByRole("button", { name: "Премахни Цел" }));
+    await waitFor(() => expect(screen.queryByTestId("contact-brief")).not.toBeInTheDocument());
+    await waitFor(() => expect(byId("message")).toHaveFocus());
+    expect(stored()).toBeNull();
+  });
+
+  it("the way to change the summary is an ordinary page load once something is typed, so the browser asks first", async () => {
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry" });
+    api([]);
+    const user = userEvent.setup();
+    render(<ContactForm {...props} attachBrief />);
+    const link = async () => screen.findByRole("link", { name: "Промени резюмето" });
+    const before = await link();
+    await user.type(byId("name"), "Тест");
+    const after = await link();
+    expect(after).toHaveAttribute("href", before.getAttribute("href"));
+    // Another element: the one of the router is gone.
+    expect(after).not.toBe(before);
+    const leaving = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(true);
+  });
+
+  it("Back after a sent summary: nothing is attached and nothing is sent again", async () => {
+    save({ ...EMPTY_BRIEF, goal: "stop_manual_entry", items: [toItem(spec, "roi", facts)] });
+    const sent = api([accepted()]);
+    const user = userEvent.setup();
+    const { unmount } = render(<ContactForm {...props} initialService="seo" attachBrief />);
+    await screen.findByTestId("contact-brief");
+    await fillIn(user);
+    await user.click(submit());
+    await screen.findByTestId("contact-success");
+    unmount();
+    // The address still says that the visitor came from the summary.
+    render(<ContactForm {...props} initialService="seo" attachBrief />);
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/form-token"))).toHaveLength(2));
+    expect(screen.queryByTestId("contact-brief")).not.toBeInTheDocument();
+    for (const field of ["name", "email", "message"]) expect(byId(field), field).toHaveValue("");
+    expect(sent).toHaveLength(1);
+  });
+
+  it("does not say that a summary was sent when every line of it was left out", async () => {
+    save({ ...EMPTY_BRIEF, items: [toItem(spec, "agents", { agents: ["lead_qualification"] })] });
+    const sent = api([accepted()]);
+    const user = userEvent.setup();
+    render(<ContactForm {...props} initialService="seo" attachBrief />);
+    await user.click(await screen.findByText("Вижте какво се изпраща"));
+    await user.click(screen.getByRole("button", { name: /^Премахни / }));
+    await fillIn(user);
+    await user.click(submit());
+    const success = await screen.findByTestId("contact-success");
+    expect(sent[0].body).not.toHaveProperty("project_brief");
+    expect(success).not.toHaveTextContent("Приложеното резюме е изпратено");
+    expect(stored()).not.toBeNull();
   });
 
   it("offers a stored brief without attaching it, and a changed enquiry is a new operation", async () => {

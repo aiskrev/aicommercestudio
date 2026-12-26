@@ -265,10 +265,15 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
       {quotation.status === "expired" && <Alert tone="warning">{t.expired}</Alert>}
       {quotation.status === "superseded" && <Alert tone="warning">{t.superseded}</Alert>}
 
-      {quotation.document && (
-        <div className="flex flex-wrap items-center gap-3" data-testid="quotation-document">
-          <Button type="button" variant="secondary" icon="download" loading={file === "busy"} loadingLabel={t.document.preparing} onClick={() => void download()}>
-            {t.document.download}
+      {content && (
+        <div className="flex flex-wrap items-center gap-3 print:hidden" data-testid="quotation-actions">
+          {quotation.document && (
+            <Button type="button" variant="secondary" icon="download" loading={file === "busy"} loadingLabel={t.document.preparing} data-testid="quotation-document" onClick={() => void download()}>
+              {t.document.download}
+            </Button>
+          )}
+          <Button type="button" variant="ghost" onClick={() => window.print()}>
+            {t.print}
           </Button>
           {file === "failed" && (
             <p role="alert" className="field-error">
@@ -295,7 +300,7 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
       )}
 
       {quotation.open && (
-        <section aria-labelledby="quotation-answer-title" className="grid gap-4 border-t border-line-subtle pt-8" data-testid="quotation-answer">
+        <section aria-labelledby="quotation-answer-title" className="grid gap-4 border-t border-line-subtle pt-8 print:hidden" data-testid="quotation-answer">
           <h3 id="quotation-answer-title" className="t-h3-lg">
             {t.answer.title}
           </h3>

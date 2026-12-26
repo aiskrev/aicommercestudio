@@ -32,8 +32,7 @@ class Visitor {
     this.cost.fields += 1;
     this.cost.retyped += retyped;
   }
-  async choose(locator) {
-    await locator.check();
+    await locator.check({ force: true }); // some choices are drawn over their radio button
     this.cost.actions += 1;
   }
 }

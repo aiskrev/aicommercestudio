@@ -459,6 +459,12 @@ def test_migration_0033_on_a_populated_database():
             command.downgrade(cfg, "0032")
         with engine.begin() as conn:
             conn.execute(text("DELETE FROM leads WHERE company IS NULL"))
+            conn.execute(text("UPDATE leads SET project_brief = '{\"goal\": \"x\"}' WHERE company = 'Фирма А'"))
+        with pytest.raises(RuntimeError, match="1 enquiries carry a project brief"):
+            command.downgrade(cfg, "0032")
+        with engine.begin() as conn:
+            assert conn.execute(text("SELECT count(project_brief) FROM leads")).scalar_one() == 1
+            conn.execute(text("UPDATE leads SET project_brief = NULL"))
         command.downgrade(cfg, "0032")
         command.upgrade(cfg, "0033")
         with engine.begin() as conn:

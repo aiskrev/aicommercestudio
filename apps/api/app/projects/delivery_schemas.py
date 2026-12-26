@@ -147,7 +147,8 @@ class ChangeIn(StrictModel):
     reason: Annotated[str, Field(max_length=1000), AfterValidator(sanitize)] = ""
     scope_impact: Annotated[str, Field(min_length=3, max_length=2000), AfterValidator(sanitize)]
     price_kind: PriceKind
-    # In euro, like the offers. Present exactly when the price goes up or down.
+    # In euro, like the offers. Present exactly when the price goes up or down. Nothing is added for VAT, as for the
+    # published prices (`tax_treatment` in price_schedule.json); the pages say so next to the amount.
     price_amount: Annotated[Decimal, Field(gt=0, le=Decimal("1000000"), decimal_places=2)] | None = None
     time_kind: TimeKind
     time_days: Annotated[int, Field(ge=1, le=730)] | None = None

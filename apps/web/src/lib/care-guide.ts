@@ -12,6 +12,8 @@ export const CARE_QUESTIONS = {
   system: ["website", "store", "automation", "ai", "cloud_app", "other", "unknown"],
   /** Asked for a store only: the published store plan names two platforms. */
   platform: ["supported", "other", "unknown"],
+  /** Asked for a website or a store: the review of security and speed is a plan of its own, without updates and fixes. */
+  focus: ["upkeep", "review", "both", "unknown"],
   integrations: ["none", "some", "unknown"],
   critical: ["yes", "no", "unknown"],
   caretaker: ["own_team", "supplier", "nobody", "unknown"],
@@ -36,7 +38,12 @@ export const REQUIRED_QUESTIONS = ["need", "system"] as const satisfies readonly
 /** The questions that apply to the answers so far, in order. */
 export function questionsFor(draft: CareDraft): CareQuestion[] {
   if (draft.need === "repair" || draft.need === "new_work") return ["need", "system"];
-  return (Object.keys(CARE_QUESTIONS) as CareQuestion[]).filter((key) => (key === "platform" ? draft.system === "store" : key === "approval" ? draft.system === "ai" : true));
+  const applies: Partial<Record<CareQuestion, boolean>> = {
+    platform: draft.system === "store",
+    focus: draft.system === "website" || draft.system === "store",
+    approval: draft.system === "ai",
+  };
+  return (Object.keys(CARE_QUESTIONS) as CareQuestion[]).filter((key) => applies[key] ?? true);
 }
 
 /** The results, also the values of the anonymous event about a finished guide. */
@@ -50,6 +57,8 @@ export const CARE_REASONS = [
   "store_plan",
   "automation_plan",
   "cloud_plan",
+  "security_plan",
+  "review_only",
   "ai_plan",
   "level_essential",
   "level_managed",
@@ -57,6 +66,7 @@ export const CARE_REASONS = [
   "level_open",
   "integrations_plan",
   "critical_review",
+  "review_too",
   "one_time_work",
   "new_scope",
   "other_platform",
@@ -95,10 +105,20 @@ export interface CareResult {
   openPoints: CareOpenPoint[];
 }
 
-const PLAN_REASON: Record<Exclude<CarePlanKey, "security">, CareReason> = { website: "website_plan", commerce: "store_plan", automation: "automation_plan", cloud: "cloud_plan" };
+const PLAN_REASON: Record<CarePlanKey, CareReason> = {
+  website: "website_plan",
+  commerce: "store_plan",
+  automation: "automation_plan",
+  cloud: "cloud_plan",
+  security: "security_plan",
+};
 
-/** The published offer for a kind of system, before anything else is considered. */
-function offerFor({ system, platform }: CareAnswers): Exclude<CareOffer, "security"> | null {
+/**
+ * The published offer for a kind of system, before anything else is considered. The plan for security and speed is
+ * published for websites and stores without naming a platform, and it is only a review: it fits when nothing more is wanted.
+ */
+function offerFor({ system, platform, focus }: CareAnswers): CareOffer | null {
+  if (focus === "review") return "security";
   switch (system) {
     case "website":
       return "website";
@@ -176,6 +196,12 @@ export function recommendCare(answers: CareAnswers): CareResult {
       reasons: ["ai_plan", level ? `level_${level}` : "level_open", ...(given.integrations === "some" ? (["integrations_plan"] as const) : []), ...unclear],
     });
   }
+  if (offer === "security") {
+    // Somebody has to make the updates: when nobody is known to, the plan that includes them is named as well.
+    const updated = given.caretaker === "own_team" || given.caretaker === "supplier";
+    return result("care", { plan: "security", alternative: updated ? null : offerFor({ ...given, focus: undefined }), reasons: ["security_plan", "review_only", ...unclear] });
+  }
+  if (given.focus === "both") return result("care", { plan: offer, alternative: "security", reasons: [PLAN_REASON[offer], "review_too", ...unclear] });
   const integrations = given.integrations === "some" && offer !== "automation";
   const critical = given.critical === "yes" && (offer === "website" || offer === "commerce");
   return result("care", {

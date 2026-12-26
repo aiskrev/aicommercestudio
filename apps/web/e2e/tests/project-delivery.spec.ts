@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { CRITERION, customer, seedProject, staff, staffCall } from "./support/delivery";
+import { closePages, CRITERION, customer, seedProject, staff, staffCall } from "./support/delivery";
 
 // The delivery side of a customer's project (docs/COMMERCIAL_PROJECTS.md): what is expected from whom, a scope change
 // with its effect, results per criterion, the handover list, and an empty page after the access ends. Needs the legal
@@ -13,6 +13,7 @@ const HANDOVER = ["code", "domain", "access", "instructions", "tests", "backups"
 test.describe("the delivery side of a project", () => {
   test.skip(!legalStack, "needs the legal e2e stack (scripts/test-legal-e2e.ps1)");
   test.describe.configure({ mode: "serial" });
+  test.afterEach(async ({ browser }) => closePages(browser));
 
   const title = `E2E изпълнение ${Date.now()}`;
   let projectId = "";
@@ -104,6 +105,7 @@ test.describe("the delivery side of a project", () => {
     for (const [path, scheme] of [["/bg/konto/izrabotka", "dark"], ["/en/account/delivery", "light"]] as const) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await open(page, path);
+      await expect(page.locator("input[type=file]").first()).toBeVisible(); // the documents come last and hold the widest field
       const sizes = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
       expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
       expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations.map((violation) => violation.id)).toEqual([]);
@@ -115,8 +117,8 @@ test.describe("the delivery side of a project", () => {
     await open(page);
     const second = await page.context().newPage();
     await open(second);
-    await page.goto("/bg/konto");
-    await page.getByRole("button", { name: "Изход" }).first().click();
+    await page.goto("/bg/konto/sigurnost");
+    await page.getByRole("button", { name: "Изход", exact: true }).click();
     await page.waitForURL(/\/konto\/vhod/);
     await page.goBack().catch(() => null);
     await page.goBack().catch(() => null);

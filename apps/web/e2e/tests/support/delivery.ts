@@ -103,3 +103,8 @@ export async function seedProject(browser: Browser, title: string, move: boolean
   }
   return { admin, project: project as { id: string; reference: string; revision: number } };
 }
+
+/** Every sign-in opens a context of its own; pages left open keep drawing and slow the next scenario down. */
+export async function closePages(browser: Browser): Promise<void> {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+}

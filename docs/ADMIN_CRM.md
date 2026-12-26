@@ -62,7 +62,7 @@ Every open enquiry is shown **once**, in the first group that applies, with ever
 | --- | --- | --- |
 | 1 | New, no owner | status new and no owner |
 | 2 | Overdue | a follow-up, the next step or a date set by hand has passed |
-| 3 | Quotations about to expire | a published quotation without an answer whose validity ends within `quotation_expiring_days`, or has ended |
+| 3 | Quotations about to expire | a published quotation without an answer whose validity ends within `quotation_expiring_days`, or has ended while no later quotation was published |
 | 4 | Waiting for us | no reply recorded, the client wrote last, the client answered a quotation, or something is due today |
 | 5 | No next step | nothing is planned |
 | 6 | Waiting for the client | we replied last or published a quotation |

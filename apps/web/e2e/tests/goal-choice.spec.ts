@@ -27,6 +27,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("every goal reaches a service or a tool with one choice and one click, in both languages", async ({ page }) => {
+  test.setTimeout(120_000); // every goal, its page and its service in both languages
   for (const locale of ["bg", "en"] as const) {
     for (const goal of GOALS) {
       await page.goto(`/${locale}`);

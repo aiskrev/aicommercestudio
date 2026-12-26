@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { Charge, ExternalKey } from "@/lib/total-cost";
+import type { Charge, ExternalKey, Need } from "@/lib/total-cost";
 
 const bg = {
   title: "Общо за проекта и поддръжката",
@@ -34,6 +34,9 @@ const bg = {
     skippedTitle: "Не се брои втори път",
     skipped: "„{item}“ вече влиза в „{because}“.",
   },
+  needs: { required: "Задължително", optional: "По избор", depends: "Зависи от решението" } satisfies Record<Need, string>,
+  needsNote: "„Задължително“ е това, без което избраното не работи. Каквото е „по избор“, можете да махнете.",
+  contents: { title: "Какво включва „{item}“", included: "Включено", excluded: "Не е включено", more: "Пълно описание" },
   charges: { one_time: "Еднократно", monthly: "На месец", yearly: "На година", usage: "Според употребата, на месец" } satisfies Record<Charge, string>,
   overPeriod: "за периода",
   origins: { published: "публикувана начална цена", own: "ваше допускане" },
@@ -93,6 +96,9 @@ const en: typeof bg = {
     skippedTitle: "Not counted twice",
     skipped: "“{item}” is already part of “{because}”.",
   },
+  needs: { required: "Required", optional: "Optional", depends: "Depends on the solution" },
+  needsNote: "“Required” is what your choice does not work without. You can remove what is “optional”.",
+  contents: { title: "What “{item}” includes", included: "Included", excluded: "Not included", more: "Full description" },
   charges: { one_time: "One-time", monthly: "Per month", yearly: "Per year", usage: "By usage, per month" },
   overPeriod: "over the period",
   origins: { published: "published starting price", own: "your assumption" },

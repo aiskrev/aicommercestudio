@@ -31,6 +31,14 @@ and an amount with its origin, or no amount.
   (`configurator-model.json`: `included_features`).
 * **Other providers.** Hosting, domain, platform and system licences, AI usage, payment and courier fees: the published
   list of what the prices do not include. We publish no amount for them, so they start unknown.
+* **Needed or not.** Every line says it in words (`CostComponent.need`): required (the project, the domain, the hosting of a
+  site), optional (additional services, support, conditions chosen in the configurator) or "depends on the solution" (the
+  platform, system licences, AI usage, payment and courier fees, the hosting of a store: one platform includes it).
+* **What is included.** The line of a package, a support plan or an AI level opens the published lists "included" and "not
+  included" and links to the full description (`lib/total-cost-contents.ts`). The configurator result links to the package. The
+  lists never change the sum.
+
+`/bg/proektni-paketi` ↔ `/en/project-packages` links to the calculation while the switch is on.
 
 The configurator result uses the review the server just computed, so it cannot show another price than the lines above
 it. The chosen period and own amounts stay when a condition changes; the sum does not.
@@ -43,6 +51,7 @@ every question.
 | Result | When |
 | --- | --- |
 | `care` + plan | Ongoing care for a website, a Shopify or WooCommerce store, an automation without AI, or an application on a server |
+| `care` + Security & Performance Care | Ongoing care for a website or a store when the visitor wants **only** a periodic review of security and speed. The published plan contains no updates or fixes, so the result says so, and names the plan that has them when nobody is known to make them. Whoever wants both gets the plan for the website or the store with this one beside it |
 | `ai_managed` + level | Ongoing care for an AI system. The level stays open while it is not known how critical the system is |
 | `repair` | One problem: a separate task, never a monthly plan |
 | `development` | Something new: a separate project |

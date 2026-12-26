@@ -36,34 +36,10 @@
       ]
     },
     "guide_completed": {
-      "when": "the tool guide shows a recommendation",
-      "values": [
-        "advisor",
-        "readiness",
-        "team",
-        "roi",
-        "finder",
-        "solution",
-        "agents",
-        "cloud_maturity",
-        "devops_maturity",
-        "observability",
-        "ecommerce_architecture",
-        "data_integration",
-        "ai_governance",
-        "ai_ops_readiness",
-        "finops"
-      ]
+      "when": "the tool guide shows a recommendation"
     },
     "care_guide_completed": {
-      "when": "the care guide shows its answer",
-      "values": [
-        "care",
-        "ai_managed",
-        "repair",
-        "development",
-        "none"
-      ]
+      "when": "the care guide shows its answer"
     },
     "brief_updated": {
       "when": "a tool result is added to the summary or replaced in it",

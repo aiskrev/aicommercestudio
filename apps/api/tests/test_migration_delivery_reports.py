@@ -1,7 +1,7 @@
 """Migrations 0036 (project delivery) and 0037 (value reports) on a populated database; synthetic data only.
 
-Old projects and stages keep every value and get neutral defaults. The downgrade is allowed while it loses no answer of
-a customer and no approved report, and the upgrade can be repeated after it.
+Old projects and stages keep every value and get neutral defaults. The downgrade is allowed while it loses nothing a
+person wrote or marked and no approved report, and the upgrade can be repeated after it.
 """
 
 from __future__ import annotations
@@ -126,7 +126,64 @@ def test_the_downgrade_never_drops_a_customers_answer(migrated):
         )
     with pytest.raises(RuntimeError, match="1 scope changes"):
         command.downgrade(cfg, _before(cfg))
+    # One without an answer is still text that exists nowhere else.
+    for state in ("proposed", "draft"):
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE project_changes SET state = :s, decided_at = NULL"), {"s": state})
+        with pytest.raises(RuntimeError, match="1 scope changes"):
+            command.downgrade(cfg, _before(cfg))
     with engine.begin() as conn:
-        conn.execute(text("UPDATE project_changes SET state = 'draft', decided_at = NULL"))
+        conn.execute(text("DELETE FROM project_changes"))
+    command.downgrade(cfg, _before(cfg))
+    assert not NEW_TABLES & _tables(engine)
+
+
+def test_the_downgrade_names_everything_the_older_schema_has_no_place_for(migrated):
+    cfg, engine, _before_counts = migrated
+    command.upgrade(cfg, "0036")
+    records = [
+        (
+            "INSERT INTO project_handover_items (id, project_id, key, note) "
+            "SELECT gen_random_uuid(), id, 'code', 'x' FROM commercial_projects",
+            "DELETE FROM project_handover_items",
+            "1 handover lines",
+        ),
+        (
+            "UPDATE commercial_projects SET handover_published_at = now()",
+            "UPDATE commercial_projects SET handover_published_at = NULL",
+            "1 published handover lists",
+        ),
+        (
+            "INSERT INTO project_result_links (id, project_id, criterion, milestone_id) "
+            "SELECT gen_random_uuid(), project_id, 0, id FROM project_milestones",
+            "DELETE FROM project_result_links",
+            "1 result links",
+        ),
+        (
+            "WITH d AS (INSERT INTO project_documents (id, project_id, title, category, origin) SELECT "
+            "gen_random_uuid(), id, 'План', 'design', 'staff' FROM commercial_projects RETURNING id) "
+            "INSERT INTO document_reviews (id, document_id, account_id, version) "
+            "SELECT gen_random_uuid(), d.id, w.owner_account_id, 1 FROM d, customer_workspaces w "
+            "JOIN commercial_projects p ON p.workspace_id = w.id",
+            "DELETE FROM project_documents",
+            "1 document review marks",
+        ),
+        (
+            "UPDATE project_milestones SET waiting_on = 'client', dependency = 'Текстове'",
+            "UPDATE project_milestones SET waiting_on = 'none', dependency = NULL",
+            "1 stages with a dependency",
+        ),
+    ]
+    for add, _remove, _words in records:
+        with engine.begin() as conn:
+            conn.execute(text(add))
+    with pytest.raises(RuntimeError, match=", ".join(words for _add, _remove, words in records)):
+        command.downgrade(cfg, _before(cfg))
+    for index, (_add, remove, words) in enumerate(records):
+        with pytest.raises(RuntimeError, match=f"^{words}"):
+            command.downgrade(cfg, _before(cfg))
+        assert _tables(engine) >= NEW_TABLES - {"ops_value_reports"}, index
+        with engine.begin() as conn:
+            conn.execute(text(remove))
     command.downgrade(cfg, _before(cfg))
     assert not NEW_TABLES & _tables(engine)

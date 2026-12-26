@@ -1,11 +1,12 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type Dispatch, type FormEvent, type ReactNode, type SetStateAction, useId, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { ADMIN_REPORT_STYLES } from "@/components/admin/ops/report-styles";
 import { ActionError, Button, Field, fill, fmtDate, TONE } from "@/components/admin/ops/shared";
 import { EmptyState, ErrorState, LoadingState, Panel, Pill } from "@/components/admin/ui";
+import { useVersionedForm } from "@/components/admin/use-versioned-form";
 import { ValueReportView } from "@/components/reports/ValueReportView";
 import { adminReportTexts } from "@/i18n/admin/value-report";
 import { adminFetch, ApiError } from "@/lib/admin-api";
@@ -42,23 +43,23 @@ export function ReportsTab({ base, permissions }: { base: string; permissions: s
   const [saved, setSaved] = useState(false);
 
   /** Every action answers with the whole report, which replaces the one on the screen. */
-  async function run(path: string, method: "GET" | "POST" | "PUT" = "GET", body?: object): Promise<boolean> {
+  async function run(path: string, method: "GET" | "POST" | "PUT" = "GET", body?: object): Promise<Report | null> {
     setBusy(true);
     setError(null);
     setSaved(false);
     try {
-      setReport(await adminFetch<Report>(`${base}/reports${path}`, body ? { method, body: JSON.stringify(body) } : { method }));
+      const next = await adminFetch<Report>(`${base}/reports${path}`, body ? { method, body: JSON.stringify(body) } : { method });
+      setReport(next);
       if (method !== "GET") list.reload();
-      return true;
+      return next;
     } catch (reason) {
       if (!(reason instanceof ApiError)) setError(t.failed);
       else setError(t.errors[reason.code] ?? (reason.status === 403 ? t.forbidden : reason.status === 422 ? t.invalid : reason.message));
-      return false;
+      return null;
     } finally {
       setBusy(false);
     }
   }
-  const step = (name: "regenerate" | "approve") => report && void run(`/${report.id}/${name}`, "POST", { expected_version: report.lock_version });
 
   return (
     <div className="grid gap-6" data-testid="ops-reports">
@@ -101,49 +102,87 @@ export function ReportsTab({ base, permissions }: { base: string; permissions: s
       </Panel>
 
       {report && (
-        <div key={`${report.id}-${report.lock_version}`} className="grid gap-6" data-testid="ops-report" data-status={report.status}>
-          <Panel title={`${reportMonth(report.period, locale)}, ${fill(t.version, { version: report.version })} · ${t.statuses[report.status]}`}>
-            <div className="grid gap-3 text-sm text-slate-300">
-              <p>{fill(t.prepared, { date: fmtDate(report.generated_at, locale), who: report.prepared_by ?? "—" })}</p>
-              {report.approved_at && <p>{fill(t.approvedBy, { date: fmtDate(report.approved_at, locale), who: report.approved_by ?? "—" })}</p>}
-              {report.correction_reason && <p>{fill(t.reason, { reason: report.correction_reason })}</p>}
-              {report.late_records > 0 && (
-                <p role="note" className="text-amber-200">{fill(report.status === "draft" ? t.late : t.lateApproved, { count: report.late_records })}</p>
-              )}
-              {report.status === "draft" && (
-                <>
-                  <p className="text-slate-400">{report.complete ? t.approveHint : t.notFinished}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {write && <Button busy={busy} onClick={() => step("regenerate")}>{t.regenerate}</Button>}
-                    {permissions.includes("reports.approve") && (
-                      <Button variant="primary" busy={busy} disabled={!report.complete || report.late_records > 0} onClick={() => step("approve")}>{t.approve}</Button>
-                    )}
-                  </div>
-                </>
-              )}
-              {report.status === "approved" && write && <Correction busy={busy} onSend={(reason) => run(`/${report.id}/correction`, "POST", { reason })} />}
-              {saved && <p role="status" className="text-emerald-200">{t.saved}</p>}
-            </div>
-          </Panel>
-          {report.status === "draft" && write && (
-            <InputsForm
-              inputs={report.inputs}
-              busy={busy}
-              onSave={async (inputs) => {
-                if (await run(`/${report.id}`, "PUT", { expected_version: report.lock_version, inputs })) setSaved(true);
-              }}
-            />
-          )}
+        <OpenReport
+          key={report.id}
+          report={report}
+          permissions={permissions}
+          busy={busy}
+          saved={saved}
+          run={run}
+          onSaved={() => setSaved(true)}
+        >
           <Panel title={t.preview}>
             <ValueReportView locale={locale} report={report.payload} styles={ADMIN_REPORT_STYLES} />
           </Panel>
-        </div>
+        </OpenReport>
       )}
     </div>
   );
 }
 
-function Correction({ busy, onSend }: { busy: boolean; onSend: (reason: string) => Promise<boolean> }) {
+type OpenReportProps = {
+  report: Report;
+  permissions: string[];
+  busy: boolean;
+  saved: boolean;
+  run: (path: string, method: "POST" | "PUT", body: object) => Promise<Report | null>;
+  onSaved: () => void;
+  /** The preview; it comes from outside, so typing in the form does not draw it again. */
+  children: ReactNode;
+};
+
+/** One report. Its entered data outlives a new version of the report; no action uses the old data while there is unsaved input. */
+function OpenReport({ report, permissions, busy, saved, run, onSaved, children }: OpenReportProps) {
+  const { locale } = useAdminI18n();
+  const t = adminReportTexts[locale];
+  const write = permissions.includes("reports.write");
+  const form = useVersionedForm(report.lock_version, toForm(report.inputs));
+  const unsaved = useId();
+  const describedBy = form.dirty ? unsaved : undefined;
+  const step = (name: "regenerate" | "approve") => void run(`/${report.id}/${name}`, "POST", { expected_version: report.lock_version });
+
+  async function save(inputs: ReportInputs) {
+    const next = await run(`/${report.id}`, "PUT", { expected_version: form.version, inputs });
+    if (!next) return;
+    form.commit(next.lock_version, toForm(next.inputs));
+    onSaved();
+  }
+
+  return (
+    <div className="grid gap-6" data-testid="ops-report" data-status={report.status}>
+      <Panel title={`${reportMonth(report.period, locale)}, ${fill(t.version, { version: report.version })} · ${t.statuses[report.status]}`}>
+        <div className="grid gap-3 text-sm text-slate-300">
+          <p>{fill(t.prepared, { date: fmtDate(report.generated_at, locale), who: report.prepared_by ?? "—" })}</p>
+          {report.approved_at && <p>{fill(t.approvedBy, { date: fmtDate(report.approved_at, locale), who: report.approved_by ?? "—" })}</p>}
+          {report.correction_reason && <p>{fill(t.reason, { reason: report.correction_reason })}</p>}
+          {report.late_records > 0 && (
+            <p role="note" className="text-amber-200">{fill(report.status === "draft" ? t.late : t.lateApproved, { count: report.late_records })}</p>
+          )}
+          {report.status === "draft" && (
+            <>
+              <p className="text-slate-400">{report.complete ? t.approveHint : t.notFinished}</p>
+              <div className="flex flex-wrap gap-2">
+                {write && <Button busy={busy} disabled={form.dirty} describedBy={describedBy} onClick={() => step("regenerate")}>{t.regenerate}</Button>}
+                {permissions.includes("reports.approve") && (
+                  <Button variant="primary" busy={busy} disabled={!report.complete || report.late_records > 0 || form.dirty} describedBy={describedBy} onClick={() => step("approve")}>{t.approve}</Button>
+                )}
+              </div>
+              {form.dirty && <p id={unsaved} className="text-amber-200">{t.unsaved}</p>}
+            </>
+          )}
+          {report.status === "approved" && write && <Correction busy={busy} onSend={(reason) => run(`/${report.id}/correction`, "POST", { reason })} />}
+          {saved && !form.dirty && <p role="status" className="text-emerald-200">{t.saved}</p>}
+        </div>
+      </Panel>
+      {report.status === "draft" && write && (
+        <InputsForm form={form.value} setForm={form.setValue} dirty={form.dirty} busy={busy} onSave={save} onDiscard={form.discard} />
+      )}
+      {children}
+    </div>
+  );
+}
+
+function Correction({ busy, onSend }: { busy: boolean; onSend: (reason: string) => Promise<unknown> }) {
   const { locale } = useAdminI18n();
   const t = adminReportTexts[locale];
   const [reason, setReason] = useState("");
@@ -163,10 +202,18 @@ function Correction({ busy, onSend }: { busy: boolean; onSend: (reason: string) 
   );
 }
 
-function InputsForm({ inputs, busy, onSave }: { inputs: ReportInputs; busy: boolean; onSave: (inputs: ReportInputs) => Promise<void> }) {
+type InputsFormProps = {
+  form: ReportForm;
+  setForm: Dispatch<SetStateAction<ReportForm>>;
+  dirty: boolean;
+  busy: boolean;
+  onSave: (inputs: ReportInputs) => Promise<void>;
+  onDiscard: () => void;
+};
+
+function InputsForm({ form, setForm, dirty, busy, onSave, onDiscard }: InputsFormProps) {
   const { locale } = useAdminI18n();
   const t = adminReportTexts[locale];
-  const [form, setForm] = useState<ReportForm>(() => toForm(inputs));
   const [problem, setProblem] = useState<string | null>(null);
   const part = <K extends keyof ReportForm>(key: K, change: Partial<ReportForm[K]>) => setForm((current) => ({ ...current, [key]: { ...(current[key] as object), ...change } }));
 
@@ -239,7 +286,20 @@ function InputsForm({ inputs, busy, onSave }: { inputs: ReportInputs; busy: bool
             <textarea className="field" rows={3} value={form[key]} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} />
           </Field>
         ))}
-        <div><Button type="submit" variant="primary" busy={busy}>{t.save}</Button></div>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="primary" busy={busy}>{t.save}</Button>
+          {dirty && (
+            <Button
+              busy={busy}
+              onClick={() => {
+                setProblem(null);
+                onDiscard();
+              }}
+            >
+              {t.discard}
+            </Button>
+          )}
+        </div>
         <ActionError message={problem} />
       </form>
     </Panel>

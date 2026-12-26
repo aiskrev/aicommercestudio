@@ -5,8 +5,9 @@ Expanding only: two columns on `project_milestones` with a default for the exist
 rewritten and the previous API version keeps working on this schema. The runtime role has no access; the API role gets
 the rights the code uses (reading marks and result links can be removed, changes and handover lines cannot).
 
-The downgrade drops the new tables and columns; it refuses to run while a customer has answered a scope change, because
-that answer exists nowhere else.
+The downgrade drops the new tables and columns; it refuses to run while any of them holds something a person wrote or
+marked (scope changes, handover lists, result links, review marks, what a stage waits for), because it exists nowhere
+else.
 
 Revision ID: 0036
 Revises: 0035
@@ -167,12 +168,26 @@ def upgrade() -> None:
     op.execute(f"GRANT SELECT, INSERT, UPDATE ON project_changes, project_handover_items TO {API}")
 
 
+#: What the older schema has no place for, in the words of the refusal.
+RECORDED = {
+    "scope changes": "project_changes",
+    "handover lines": "project_handover_items",
+    "published handover lists": "commercial_projects WHERE handover_published_at IS NOT NULL",
+    "result links": "project_result_links",
+    "document review marks": "document_reviews",
+    "stages with a dependency": "project_milestones WHERE waiting_on <> 'none' OR dependency IS NOT NULL",
+}
+
+
 def downgrade() -> None:
-    answered = (
-        op.get_bind().execute(sa.text("SELECT count(*) FROM project_changes WHERE decided_at IS NOT NULL")).scalar_one()
-    )
-    if answered:
-        raise RuntimeError(f"{answered} scope changes were answered by a customer; export them before the downgrade")
+    bind = op.get_bind()
+    counts = {
+        name: bind.execute(sa.text(f"SELECT count(*) FROM {rows}")).scalar_one()  # noqa: S608 - fixed names
+        for name, rows in RECORDED.items()
+    }
+    lost = ", ".join(f"{count} {name}" for name, count in counts.items() if count)
+    if lost:
+        raise RuntimeError(f"{lost} would be lost; export them before the downgrade")
     op.drop_table("project_handover_items")
     op.drop_index("uq_project_changes_open_title", table_name="project_changes")
     op.drop_table("project_changes")

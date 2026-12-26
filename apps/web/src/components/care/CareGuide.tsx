@@ -9,7 +9,7 @@ import { ChoiceQuestion } from "@/components/tools/ToolUi";
 import { Alert, Button, ButtonLink, Section, SectionHeading } from "@/components/ui/primitives";
 import { careGuideTexts } from "@/i18n/care-guide";
 import { type Locale, localizePath } from "@/i18n/config";
-import { trackFunnelChoice } from "@/lib/analytics";
+import { trackFunnelEvent } from "@/lib/analytics";
 import { careFacts } from "@/lib/care-brief";
 import {
   BEYOND_PLANS,
@@ -73,7 +73,7 @@ export function CareGuide({ locale, scopes }: { locale: Locale; scopes: CareScop
       return;
     }
     const found = recommendCare(draft);
-    trackFunnelChoice("care_guide_completed", locale, found.outcome);
+    trackFunnelEvent("care_guide_completed", locale);
     setResult(found);
   }
 
