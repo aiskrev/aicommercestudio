@@ -37,7 +37,9 @@ def main(base: str, output: str | None = None) -> int:
     }
     if output:
         Path(output).write_text(
-            json.dumps({**summary, "complete": report.complete, "findings": report.findings}, ensure_ascii=False, indent=1),
+            json.dumps(
+                {**summary, "complete": report.complete, "findings": report.findings}, ensure_ascii=False, indent=1
+            ),
             encoding="utf-8",
         )
     print(json.dumps(summary))

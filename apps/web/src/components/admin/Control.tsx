@@ -308,7 +308,7 @@ function Technical() {
       {data && (
         <Panel title={t.modules.title}>
           <p className="mb-4 text-sm text-slate-400">{t.modules.lead}</p>
-          <ul className="grid gap-2 text-sm sm:grid-cols-2" data-testid="control-modules">
+          <ul className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2" data-testid="control-modules">
             {data.modules.map((module) => (
               <li key={module.key} className="flex justify-between gap-4 border-b border-white/[0.06] pb-2">
                 <span className="text-slate-200">{t.modules.names[module.key] ?? module.key}</span>
