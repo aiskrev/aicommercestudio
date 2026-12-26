@@ -2,10 +2,12 @@
 
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
+import { DocumentReview, type SinceReview } from "@/components/account/DocumentReview";
 import { Alert, Button } from "@/components/ui/primitives";
 import type { Locale } from "@/i18n/config";
 import { projectTexts } from "@/i18n/projects";
 import { AccountError, projectsFetch } from "@/lib/account-api";
+import { accessLost } from "@/lib/use-fresh-data";
 
 type Approval = {
   id: string;
@@ -43,6 +45,7 @@ type Doc = {
   versions: Version[];
   comments: Comment[];
   can_add_version: boolean;
+  since_review?: SinceReview | null;
 };
 type Limits = {
   max_bytes: number;
@@ -86,6 +89,10 @@ export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Loca
     setView(next);
     onActivity?.();
   };
+  // The project around the panel asks the server again and removes everything when the access is gone.
+  const failed = (reason: unknown) => {
+    if (accessLost(reason)) onActivity?.();
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -107,12 +114,12 @@ export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Loca
       ) : (
         <ul className="grid gap-6" data-testid="documents-list">
           {view.documents.map((doc) => (
-            <DocumentCard key={doc.id} locale={locale} projectId={projectId} doc={doc} view={view} onChanged={changed} />
+            <DocumentCard key={doc.id} locale={locale} projectId={projectId} doc={doc} view={view} onChanged={changed} onFailed={failed} />
           ))}
         </ul>
       )}
       {view.limits.client_upload ? (
-        <UploadForm locale={locale} projectId={projectId} limits={view.limits} onChanged={changed} />
+        <UploadForm locale={locale} projectId={projectId} limits={view.limits} onChanged={changed} onFailed={failed} />
       ) : (
         <p className="text-body-sm text-fg-muted">{t.upload.closed}</p>
       )}
@@ -123,7 +130,7 @@ export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Loca
 function Section({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
     <section className="grid min-w-0 gap-4 [overflow-wrap:anywhere] [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full [&>*]:min-w-0" aria-labelledby="p-documents" data-section="documents">
-      <h3 id="p-documents" className="t-h3">
+      <h3 id="p-documents" tabIndex={-1} className="t-h3 scroll-mt-24">
         {projectTexts[locale].documents.title}
       </h3>
       {children}
@@ -153,7 +160,9 @@ function problem(reason: unknown, locale: Locale, area: "upload" | "approval" | 
   return projectTexts[locale].network;
 }
 
-function DocumentCard({ locale, projectId, doc, view, onChanged }: { locale: Locale; projectId: string; doc: Doc; view: View; onChanged: (view: View) => void }) {
+type Callbacks = { onChanged: (view: View) => void; onFailed: (reason: unknown) => void };
+
+function DocumentCard({ locale, projectId, doc, view, onChanged, onFailed }: { locale: Locale; projectId: string; doc: Doc; view: View } & Callbacks) {
   const t = projectTexts[locale].documents;
   const latest = doc.versions[doc.versions.length - 1];
   return (
@@ -164,6 +173,17 @@ function DocumentCard({ locale, projectId, doc, view, onChanged }: { locale: Loc
           {t.categories[doc.category] ?? doc.category} · {doc.origin === "staff" ? t.from.team : t.from.client}
         </p>
       </header>
+      {doc.since_review && (
+        <DocumentReview
+          locale={locale}
+          projectId={projectId}
+          documentId={doc.id}
+          since={doc.since_review}
+          size={(bytes) => kilobytes(bytes, locale)}
+          onChanged={onChanged}
+          onFailed={onFailed}
+        />
+      )}
       <ol className="grid min-w-0 gap-3 [&>li]:min-w-0" data-testid="document-versions">
         {[...doc.versions].reverse().map((version) => (
           <li key={version.number} data-version={version.number} className="grid gap-1">
@@ -196,10 +216,10 @@ function DocumentCard({ locale, projectId, doc, view, onChanged }: { locale: Loc
         ))}
       </ol>
       {latest.approval?.state === "pending" && (
-        <ApprovalDecision locale={locale} projectId={projectId} approval={latest.approval} canDecide={view.can_decide} onChanged={onChanged} />
+        <ApprovalDecision locale={locale} projectId={projectId} approval={latest.approval} canDecide={view.can_decide} onChanged={onChanged} onFailed={onFailed} />
       )}
-      <Comments locale={locale} projectId={projectId} doc={doc} onChanged={onChanged} />
-      {doc.can_add_version && <UploadForm locale={locale} projectId={projectId} limits={view.limits} document={doc} onChanged={onChanged} />}
+      <Comments locale={locale} projectId={projectId} doc={doc} onChanged={onChanged} onFailed={onFailed} />
+      {doc.can_add_version && <UploadForm locale={locale} projectId={projectId} limits={view.limits} document={doc} onChanged={onChanged} onFailed={onFailed} />}
     </li>
   );
 }
@@ -220,7 +240,7 @@ function ApprovalLine({ locale, approval }: { locale: Locale; approval: Approval
   );
 }
 
-function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }: { locale: Locale; projectId: string; approval: Approval; canDecide: boolean; onChanged: (view: View) => void }) {
+function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged, onFailed }: { locale: Locale; projectId: string; approval: Approval; canDecide: boolean } & Callbacks) {
   const t = projectTexts[locale].documents.approval;
   const [comment, setComment] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -242,6 +262,7 @@ function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }:
       );
     } catch (reason) {
       setMessage({ tone: "error", text: problem(reason, locale, "approval") });
+      onFailed(reason);
     } finally {
       setBusy(null);
     }
@@ -282,7 +303,7 @@ function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }:
   );
 }
 
-function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; projectId: string; doc: Doc; onChanged: (view: View) => void }) {
+function Comments({ locale, projectId, doc, onChanged, onFailed }: { locale: Locale; projectId: string; doc: Doc } & Callbacks) {
   const t = projectTexts[locale].documents.comments;
   const latest = doc.versions[doc.versions.length - 1];
   const [body, setBody] = useState("");
@@ -305,6 +326,7 @@ function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; proje
       setMessage({ tone: "success", text: t.sent });
     } catch (reason) {
       setMessage({ tone: "error", text: problem(reason, locale, "comment") });
+      onFailed(reason);
     } finally {
       setBusy(false);
     }
@@ -344,7 +366,7 @@ function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; proje
   );
 }
 
-function UploadForm({ locale, projectId, limits, document, onChanged }: { locale: Locale; projectId: string; limits: Limits; document?: Doc; onChanged: (view: View) => void }) {
+function UploadForm({ locale, projectId, limits, document, onChanged, onFailed }: { locale: Locale; projectId: string; limits: Limits; document?: Doc } & Callbacks) {
   const t = projectTexts[locale].documents;
   const input = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
@@ -377,6 +399,7 @@ function UploadForm({ locale, projectId, limits, document, onChanged }: { locale
       if (input.current) input.current.value = "";
     } catch (reason) {
       setMessage({ tone: "error", text: problem(reason, locale, "upload") });
+      onFailed(reason);
     } finally {
       setBusy(false);
     }

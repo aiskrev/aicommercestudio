@@ -2,14 +2,27 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 
+import { Block } from "@/components/account/Block";
 import { DocumentsPanel } from "@/components/account/DocumentsPanel";
+import {
+  type Change,
+  type Handover,
+  type Overview,
+  ProjectChanges,
+  ProjectHandover,
+  ProjectOverview,
+  ProjectResults,
+  type Result,
+} from "@/components/account/ProjectDelivery";
 import { Alert, Button } from "@/components/ui/primitives";
 import { type Locale, localizePath } from "@/i18n/config";
+import { deliveryTexts, fillText } from "@/i18n/project-delivery";
 import { type ProjectTexts, projectTexts } from "@/i18n/projects";
 import { AccountError, projectsFetch } from "@/lib/account-api";
 import { routes } from "@/lib/routes";
+import { accessLost, useFreshData } from "@/lib/use-fresh-data";
 
 type Status = "draft" | "quotation" | "awaiting_approval" | "approved" | "in_progress" | "client_review" | "completed" | "maintenance";
 type Summary = { id: string; reference: string; title: string; status: Status; updated_at: string; open_requests: number };
@@ -40,13 +53,21 @@ type Detail = Summary & {
   milestones: Milestone[];
   events: ProjectEvent[];
   allowed_actions: string[];
+  overview?: Overview;
+  results?: Result[];
+  /** null while scope changes are switched off: the page then does not mention them. */
+  changes?: Change[] | null;
+  handover?: Handover | null;
 };
 type Decision = "approve_scope" | "accept_completion" | "request_changes";
 
-/** The history line of a document event (a publication, a request for a decision, a decision), from its meta. */
-function documentEventText(event: ProjectEvent, t: ProjectTexts): string | null {
-  const meta = event.meta as { action?: string; document?: string; version?: number } | null;
-  if (!meta?.action || !meta.document) return null;
+/** The history line of an event with an action (a document, a scope change, the handover list), from its meta. */
+function actionEventText(event: ProjectEvent, locale: Locale, t: ProjectTexts): string | null {
+  const meta = event.meta as { action?: string; document?: string; version?: number; change?: number; title?: string } | null;
+  if (!meta?.action) return null;
+  const delivery = deliveryTexts[locale].events[meta.action as keyof (typeof deliveryTexts)["bg"]["events"]];
+  if (delivery) return fillText(delivery, meta);
+  if (!meta.document) return null;
   const key = meta.action as keyof ProjectTexts["documents"]["events"];
   const template = t.documents.events[key];
   return template ? template.replace("{document}", meta.document).replace("{version}", String(meta.version ?? "")) : null;
@@ -90,17 +111,24 @@ function ProjectList({ locale }: { locale: Locale }) {
   const [rows, setRows] = useState<Summary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    projectsFetch<Summary[]>("", locale, t.network)
-      .then((list) => active && setRows(list))
-      .catch((reason) => active && setError(fail(reason) || t.failed));
-    return () => {
-      active = false;
-    };
+  const load = useCallback(async () => {
+    try {
+      setRows(await projectsFetch<Summary[]>("", locale, t.network));
+      setError(null);
+    } catch (reason) {
+      if (accessLost(reason)) setRows(null);
+      setError(fail(reason) || t.failed);
+    }
   }, [locale, t.network, t.failed, fail]);
+  const clear = useCallback(() => setRows(null), []);
+  useFreshData(load, clear);
 
-  if (error) return <Alert tone="error" role="alert">{error}</Alert>;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  if (error && !rows) return <Alert tone="error" role="alert">{error}</Alert>;
   if (!rows) return <p role="status">{t.loading}</p>;
   if (rows.length === 0) return <p data-testid="projects-empty">{t.empty}</p>;
   return (
@@ -133,14 +161,6 @@ function List({ items }: { items: string[] }) {
   ) : null;
 }
 
-function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-2" aria-labelledby={`p-${id}`} data-section={id}>
-      <h3 id={`p-${id}`} className="t-h3">{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 function ProjectView({ locale, id }: { locale: Locale; id: string }) {
   const t = projectTexts[locale];
@@ -151,10 +171,15 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
   const load = useCallback(async () => {
     try {
       setProject(await projectsFetch<Detail>(`/${encodeURIComponent(id)}`, locale, t.network));
+      setError(null);
     } catch (reason) {
+      // A lost connection keeps what is on the screen; a refusal removes it.
+      if (accessLost(reason)) setProject(null);
       setError(fail(reason) || t.failed);
     }
   }, [id, locale, t.network, t.failed, fail]);
+  const clear = useCallback(() => setProject(null), []);
+  useFreshData(load, clear);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -166,7 +191,7 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
       ← {t.back}
     </Link>
   );
-  if (error) {
+  if (error && !project) {
     return (
       <div className="grid gap-4" data-testid="project-error">
         {back}
@@ -189,6 +214,8 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
         {t.statusHints[project.status] && <Alert tone="info">{t.statusHints[project.status]}</Alert>}
       </header>
 
+      {project.overview && <ProjectOverview locale={locale} overview={project.overview} />}
+
       {project.summary && (
         <Block id="summary" title={t.sections.summary}>
           <p className="max-w-3xl whitespace-pre-wrap text-fg-secondary">{project.summary}</p>
@@ -208,7 +235,8 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
           </p>
           {scope.scope.trim() && <p className="max-w-3xl whitespace-pre-wrap text-fg-secondary">{scope.scope}</p>}
           {(["deliverables", "assumptions", "exclusions", "acceptance_criteria"] as const).map((key) =>
-            scope[key].length ? (
+            // The criteria are listed below together with what meets each of them.
+            scope[key].length && !(key === "acceptance_criteria" && project.results?.length) ? (
               <div key={key}>
                 <h4 className="t-label">{t.scope[key]}</h4>
                 <List items={scope[key]} />
@@ -216,6 +244,12 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
             ) : null,
           )}
         </Block>
+      )}
+
+      {project.results && <ProjectResults locale={locale} results={project.results} />}
+
+      {project.changes && (
+        <ProjectChanges locale={locale} projectId={project.id} changes={project.changes} network={t.network} onDone={setProject} onLost={() => void load()} />
       )}
 
       <Block id="milestones" title={t.sections.milestones}>
@@ -273,9 +307,11 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
         </Block>
       )}
 
-      <Decisions locale={locale} project={project} onDone={setProject} />
+      <Decisions locale={locale} project={project} onDone={setProject} onLost={() => void load()} />
 
       <DocumentsPanel locale={locale} projectId={project.id} onActivity={() => void load()} />
+
+      {project.handover && <ProjectHandover locale={locale} handover={project.handover} />}
 
       <Block id="history" title={t.sections.history}>
         {project.events.length === 0 ? (
@@ -288,8 +324,8 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
                   {stamp(event.created_at, locale)} · {event.mine ? t.authors.mine : t.authors[event.author]} · {t.events[event.kind]}
                   {event.state && ` · ${t.requestStates[event.state]}`}
                 </span>
-                {documentEventText(event, t) ? (
-                  <span>{documentEventText(event, t)}{event.body && `: ${event.body}`}</span>
+                {actionEventText(event, locale, t) ? (
+                  <span>{actionEventText(event, locale, t)}{event.body && `: ${event.body}`}</span>
                 ) : event.kind === "status" && event.meta?.to ? (
                   <span>
                     {t.statusChange
@@ -306,13 +342,13 @@ function ProjectView({ locale, id }: { locale: Locale; id: string }) {
         )}
       </Block>
 
-      {project.allowed_actions.includes("support") && <RequestForm locale={locale} project={project} onDone={setProject} />}
+      {project.allowed_actions.includes("support") && <RequestForm locale={locale} project={project} onDone={setProject} onLost={() => void load()} />}
     </article>
   );
 }
 
 /** The buttons the server says this member may press now; the page only follows `allowed_actions`. */
-function Decisions({ locale, project, onDone }: { locale: Locale; project: Detail; onDone: (project: Detail) => void }) {
+function Decisions({ locale, project, onDone, onLost }: { locale: Locale; project: Detail; onDone: (project: Detail) => void; onLost: () => void }) {
   const t = projectTexts[locale];
   const fail = useFailure(locale);
   const [sending, setSending] = useState<Decision | null>(null);
@@ -341,6 +377,7 @@ function Decisions({ locale, project, onDone }: { locale: Locale; project: Detai
       setConfirmed(false);
     } catch (reason) {
       setMessage(fail(reason));
+      if (accessLost(reason)) onLost();
     } finally {
       setSending(null);
     }
@@ -375,7 +412,7 @@ function Decisions({ locale, project, onDone }: { locale: Locale; project: Detai
   );
 }
 
-function RequestForm({ locale, project, onDone }: { locale: Locale; project: Detail; onDone: (project: Detail) => void }) {
+function RequestForm({ locale, project, onDone, onLost }: { locale: Locale; project: Detail; onDone: (project: Detail) => void; onLost: () => void }) {
   const t = projectTexts[locale];
   const fail = useFailure(locale);
   const [kind, setKind] = useState<"change_request" | "support">("support");
@@ -394,6 +431,7 @@ function RequestForm({ locale, project, onDone }: { locale: Locale; project: Det
       setStatus({ tone: "success", text: t.requestSent });
     } catch (reason) {
       setStatus({ tone: "error", text: fail(reason) });
+      if (accessLost(reason)) onLost();
     } finally {
       setSending(false);
     }

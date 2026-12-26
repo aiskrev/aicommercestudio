@@ -8,9 +8,12 @@ import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { useAdminRole } from "@/components/admin/AdminRole";
 import { DocumentsAdmin } from "@/components/admin/DocumentsAdmin";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { deliveryProblem, type DeliveryProject, ProjectDeliveryAdmin } from "@/components/admin/ProjectDeliveryAdmin";
 import { EmptyState, ErrorState, LoadingState, Panel } from "@/components/admin/ui";
 import { Alert, Button, buttonClass } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
+import { adminDeliveryTexts } from "@/i18n/admin/project-delivery";
+import { deliveryTexts, fillText } from "@/i18n/project-delivery";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -35,6 +38,8 @@ interface Milestone {
   description: string | null;
   indicative_timing: string | null;
   status: "planned" | "in_progress" | "done";
+  waiting_on: "none" | "client" | "third_party";
+  dependency: string | null;
 }
 interface HistoryEntry {
   id: string;
@@ -46,7 +51,7 @@ interface HistoryEntry {
   meta: { from?: string | null; to?: string } | null;
   created_at: string;
 }
-interface StaffProject extends ProjectRow {
+interface StaffProject extends ProjectRow, Pick<DeliveryProject, "results" | "changes" | "handover"> {
   summary: string | null;
   revision: number;
   lead_id: string | null;
@@ -64,11 +69,10 @@ interface StaffProject extends ProjectRow {
   staff_transitions: ProjectStatus[];
 }
 
-/** What a failed call says: a stale project is named, the rest uses the server's own message. */
+/** What a failed call says: the known refusals are named, the rest uses the server's own message. */
 function useProblem() {
-  const { t } = useAdminI18n();
-  return (error: unknown) =>
-    error instanceof ApiError ? (error.status === 409 && error.code === "project_stale" ? t.projects.errors.stale : error.message) : t.projects.errors.failed;
+  const { locale } = useAdminI18n();
+  return (error: unknown) => deliveryProblem(error, locale);
 }
 
 /** The staff list of projects, with the management view of one project chosen by `?id=`. */
@@ -196,6 +200,7 @@ function ProjectManager({ id }: { id: string }) {
       {canWrite ? <Milestones project={project} onDone={replace} /> : null}
       {canWrite && <PostForm project={project} onDone={replace} />}
       <DocumentsAdmin projectId={project.id} />
+      <ProjectDeliveryAdmin project={project} canWrite={canWrite} onDone={replace} />
       <NotificationsPanel projectId={project.id} />
       <History project={project} canWrite={canWrite} onDone={replace} />
     </div>
@@ -400,8 +405,9 @@ function Details({ project, onDone }: { project: StaffProject; onDone: (project:
 }
 
 function Milestones({ project, onDone }: { project: StaffProject; onDone: (project: StaffProject) => void }) {
-  const { t } = useAdminI18n();
+  const { t, locale } = useAdminI18n();
   const p = t.projects;
+  const w = adminDeliveryTexts[locale].milestone;
   const problem = useProblem();
   const [rows, setRows] = useState<Milestone[]>(project.milestones);
   const [busy, setBusy] = useState(false);
@@ -419,15 +425,26 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
     setBusy(true);
     setNotice(null);
     try {
-      onDone(
-        await adminFetch<StaffProject>(`/api/admin/projects/${project.id}/milestones`, {
-          method: "PUT",
-          body: JSON.stringify({
-            expected_revision: project.revision,
-            milestones: rows.filter((row) => row.title.trim()).map((row) => ({ ...(row.id ? { id: row.id } : {}), title: row.title.trim(), description: (row.description ?? "").trim(), indicative_timing: (row.indicative_timing ?? "").trim(), status: row.status })),
-          }),
+      const next = await adminFetch<StaffProject>(`/api/admin/projects/${project.id}/milestones`, {
+        method: "PUT",
+        body: JSON.stringify({
+          expected_revision: project.revision,
+          milestones: rows
+            .filter((row) => row.title.trim())
+            .map((row) => ({
+              ...(row.id ? { id: row.id } : {}),
+              title: row.title.trim(),
+              description: (row.description ?? "").trim(),
+              indicative_timing: (row.indicative_timing ?? "").trim(),
+              status: row.status,
+              waiting_on: row.waiting_on,
+              dependency: (row.dependency ?? "").trim(),
+            })),
         }),
-      );
+      });
+      // The new stages have ids now; saving again without them would replace the stages and lose what points to them.
+      setRows(next.milestones);
+      onDone(next);
       setNotice({ ok: true, text: p.saved });
     } catch (error) {
       setNotice({ ok: false, text: problem(error) });
@@ -464,6 +481,20 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
               <span>{p.milestoneFields.timing}</span>
               <input className="field" maxLength={120} value={row.indicative_timing ?? ""} onChange={(event) => set(index, { indicative_timing: event.target.value })} />
             </label>
+            <label className="grid gap-1 text-sm">
+              <span>{w.waitingOn}</span>
+              <select className="field" value={row.waiting_on} onChange={(event) => set(index, { waiting_on: event.target.value as Milestone["waiting_on"] })}>
+                {(["none", "client", "third_party"] as const).map((value) => (
+                  <option key={value} value={value}>
+                    {w.waiting[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">
+              <span>{w.dependency}</span>
+              <input className="field" maxLength={300} value={row.dependency ?? ""} onChange={(event) => set(index, { dependency: event.target.value })} />
+            </label>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               <button type="button" className={buttonClass("secondary", "sm")} onClick={() => swap(index, index - 1)} disabled={index === 0}>
                 {p.up}
@@ -478,7 +509,7 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
           </fieldset>
         ))}
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={buttonClass("secondary", "sm")} disabled={rows.length >= 20} onClick={() => setRows((list) => [...list, { id: null, title: "", description: "", indicative_timing: "", status: "planned" }])}>
+          <button type="button" className={buttonClass("secondary", "sm")} disabled={rows.length >= 20} onClick={() => setRows((list) => [...list, { id: null, title: "", description: "", indicative_timing: "", status: "planned", waiting_on: "none", dependency: "" }])}>
             {p.addMilestone}
           </button>
           <Button size="sm" loading={busy} onClick={() => void save()}>
@@ -550,12 +581,14 @@ function PostForm({ project, onDone }: { project: StaffProject; onDone: (project
 }
 
 /** One history line: a status change, a document event (a publication, a request for a decision, a decision) or the text. */
-function eventText(event: HistoryEntry, p: ReturnType<typeof useAdminI18n>["t"]["projects"]): string | null {
+function eventText(event: HistoryEntry, p: ReturnType<typeof useAdminI18n>["t"]["projects"], locale: "bg" | "en"): string | null {
   const meta = event.meta as { from?: string | null; to?: string; document?: string; version?: number; action?: string } | null;
   const note = event.body ? `: ${event.body}` : "";
   if (event.kind === "status" && meta?.to) {
     return `${meta.from ? p.statuses[meta.from as ProjectStatus] : "—"} → ${p.statuses[meta.to as ProjectStatus]}${note}`;
   }
+  const delivery = deliveryTexts[locale].events[meta?.action as keyof (typeof deliveryTexts)["bg"]["events"]];
+  if (meta && delivery) return `${fillText(delivery, meta)}${note}`;
   if (meta?.document) return `${meta.document} · v${meta.version ?? ""} · ${meta.action ?? ""}${note}`;
   return event.body;
 }
@@ -576,7 +609,7 @@ function History({ project, canWrite, onDone }: { project: StaffProject; canWrit
                 {event.state && ` · ${p.requestStates[event.state]}`}
               </span>
               <span className="whitespace-pre-wrap text-slate-200">
-                {eventText(event, p)}
+                {eventText(event, p, locale)}
               </span>
               {canWrite && event.state === "open" && <ReplyForm project={project} request={event.id} onDone={onDone} />}
             </li>

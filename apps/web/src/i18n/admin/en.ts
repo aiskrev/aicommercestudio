@@ -606,7 +606,6 @@ export const adminEn: AdminDictionary = {
       emailHint: "It must be a verified customer account. The system does not create accounts.",
       projectTitle: "Project title",
       summary: "Summary",
-      linkQuotation: "Start from the accepted quotation of this inquiry",
       submit: "Create the draft",
       created: "The draft is created.",
       existing: "Projects of this inquiry",
