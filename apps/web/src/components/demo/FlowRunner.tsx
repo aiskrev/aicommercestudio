@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { AddToBrief } from "@/components/brief/AddToBrief";
 import { MOTION_EVENT, motionPaused } from "@/components/motion/pause";
@@ -91,6 +91,11 @@ export function FlowRunner({ locale, links }: { locale: Locale; links: Record<De
     return () => window.clearTimeout(timer);
   }, [playing, run, complete, shown]);
 
+  // A new result is announced by its heading. In the same step as the result: a later focus could take the keyboard away.
+  useLayoutEffect(() => {
+    if (run) heading.current?.focus();
+  }, [run]);
+
   // The step buttons disappear after the last step: a keyboard user continues at the decision, not at the top.
   useEffect(() => {
     if (complete && document.activeElement === document.body) outcome.current?.focus({ preventScroll: true });
@@ -138,7 +143,6 @@ export function FlowRunner({ locale, links }: { locale: Locale; links: Record<De
       setDecisions(path);
       setShown(Math.max(1, Math.min(from + 1, reached(next))));
       setPlaying(!still());
-      requestAnimationFrame(() => heading.current?.focus());
     } catch {
       if (ticket === request.current) setError(errors.failed);
     } finally {

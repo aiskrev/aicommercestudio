@@ -16,6 +16,16 @@ const GOALS = [
 const choose = (page: Page, key: string) => page.getByTestId(`goal-${key}`).check({ force: true });
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+// The pages are made again at runtime, so a switched-on part is in the HTML and nothing moves under the pointer. Right after
+// the start of a new image the first page may still be the one from the build.
+test.beforeAll(async ({ request }) => {
+  if (!configurator) return;
+  test.setTimeout(120_000);
+  for (const [path, entry] of [["/bg", "/bg/konfigurator"], ["/en", "/en/configurator"]]) {
+    await expect.poll(async () => (await request.get(path)).text(), { timeout: 90_000, intervals: [1000, 5000] }).toContain(`href="${entry}"`);
+  }
+});
+
 test("every goal reaches a service or a tool with one choice and one click, in both languages", async ({ page }) => {
   for (const locale of ["bg", "en"] as const) {
     for (const goal of GOALS) {

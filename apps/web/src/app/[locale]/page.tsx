@@ -39,6 +39,9 @@ import { quoteWithService, routes } from "@/lib/routes";
 import { buildMetadata, faqJsonLd } from "@/lib/seo";
 import { toolHrefs, toolMinutes } from "@/lib/tools";
 
+/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const { v5 } = getContent(locale);

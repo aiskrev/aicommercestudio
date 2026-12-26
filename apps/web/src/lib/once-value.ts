@@ -18,9 +18,10 @@ async function inTime<T>(answer: Promise<T>): Promise<T> {
 }
 
 /**
- * One answer for the whole page load, asked at most once. The first render in the browser uses `fallback`, as the server
- * did, even in a part of the page that becomes interactive after the answer has arrived, so the two never differ.
- * A failed or slow request gives `fallback` and is repeated on the next mount.
+ * One answer for the whole page load, asked at most once. The first render in the browser uses `rendered`, what the server
+ * put in the HTML (`fallback` unless given), even in a part of the page that becomes interactive after the answer has
+ * arrived, so the two never differ.
+ * A failed or slow request changes nothing and is repeated on the next mount.
  */
 export function onceValue<T>(fallback: T, ask: () => Promise<T>) {
   let value: T | undefined;
@@ -30,7 +31,6 @@ export function onceValue<T>(fallback: T, ask: () => Promise<T>) {
     listeners.add(listener);
     return () => listeners.delete(listener);
   };
-  const current = () => (value === undefined ? fallback : value);
 
   function load(): Promise<T> {
     if (value !== undefined) return Promise.resolve(value);
@@ -53,11 +53,11 @@ export function onceValue<T>(fallback: T, ask: () => Promise<T>) {
     return pending;
   }
 
-  function useValue(): T {
+  function useValue(rendered: T = fallback): T {
     useEffect(() => {
       void load();
     }, []);
-    return useSyncExternalStore(subscribe, current, () => fallback);
+    return useSyncExternalStore(subscribe, () => (value === undefined ? rendered : value), () => rendered);
   }
 
   /** Test helper: forget the answer, or set it. */

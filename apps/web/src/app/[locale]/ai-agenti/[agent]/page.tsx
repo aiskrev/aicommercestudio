@@ -21,6 +21,9 @@ import { contactWithService, routes } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { isToolAvailable, toolByKey, toolHrefs } from "@/lib/tools";
 
+/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
+export const revalidate = 60;
+
 export const dynamicParams = false;
 
 const RISK_BADGE: Record<RiskLevel, string> = { low: "badge-success", medium: "badge-accent", high: "badge-warning" };

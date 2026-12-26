@@ -21,6 +21,9 @@ import { buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { type AiLevel, TOTAL_COST_ANCHOR } from "@/lib/total-cost";
 import { WORKSHOP_KEYS, WORKSHOP_SLUGS } from "@/lib/workshop-slugs";
 
+/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/tseni">) {
   const locale = await resolveLocale(params);
   const t = getContent(locale).pricingPage;

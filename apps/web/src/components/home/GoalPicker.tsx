@@ -34,7 +34,9 @@ export function GoalPicker({ locale, text, links, unsureHref }: { locale: Locale
     // On a slow connection a goal can be chosen before, or while, the page becomes interactive. The inputs are
     // uncontrolled, so React does not reset such a choice, and it is read here.
     const early = choices.current?.querySelector<HTMLInputElement>("input:checked")?.value as GoalKey | undefined;
-    if (early) setGoal((current) => current ?? early);
+    if (!early) return;
+    remember(early);
+    setGoal((current) => current ?? early);
   }, []);
 
   function choose(key: GoalKey) {

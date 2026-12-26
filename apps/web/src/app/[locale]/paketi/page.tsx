@@ -21,6 +21,9 @@ import { contactWithService, routes } from "@/lib/routes";
 import { buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { CARE_MATRIX_ANCHOR } from "@/lib/site-nav";
 
+/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/paketi">) {
   const locale = await resolveLocale(params);
   const t = getContent(locale).carePlans;

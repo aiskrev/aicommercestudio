@@ -4,16 +4,18 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClass, cx } from "@/components/ui/primitives";
 import { onceValue } from "@/lib/once-value";
+import { useServerSwitches } from "@/lib/server-switches";
 
 /** Reads the runtime flag once per page load (the pages that show the link are prerendered). */
 const store = onceValue(false, async () => {
   const response = await fetch("/api/configurator-flag", { cache: "no-store" });
-  const data: { enabled?: unknown } = response.ok ? await response.json() : {};
+  if (!response.ok) throw new Error(String(response.status));
+  const data: { enabled?: unknown } = await response.json();
   return data.enabled === true;
 });
 
 export const loadConfiguratorEnabled = store.load;
-export const useConfiguratorEnabled = store.useValue;
+export const useConfiguratorEnabled = () => store.useValue(useServerSwitches().configurator);
 /** Test helper: forget the answer between tests. */
 export const resetConfiguratorEnabledCache = () => store.reset();
 
