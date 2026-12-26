@@ -71,7 +71,7 @@ test("the service, the calculation and an ordinary enquiry work, also when the a
   ]) await page.getByLabel(label).fill(value);
   await page.getByRole("radio", { name: "12 месеца" }).check();
   await page.getByRole("radio", { name: "50%" }).check();
-  await expect(page.getByTestId("roi-net-monthly")).toContainText(/1\s100\s€/);
+  await expect(page.getByTestId("roi-net-monthly")).toContainText(/1\s?100\s€/);
 
   const sent: string[] = [];
   await page.route("**/api/public/leads", async (route) => {

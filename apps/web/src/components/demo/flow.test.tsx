@@ -96,6 +96,7 @@ describe("FlowRunner", () => {
     window.location.hash = "#order_stock";
     const { unmount } = render(<FlowRunner locale="bg" links={links} />);
     expect(screen.getByTestId("choose-order_stock")).toBeChecked();
+    expect(document.getElementById("order_stock")).toContainElement(screen.getByTestId("choose-order_stock")); // the page opens at it
     expect(screen.getByTestId("flow-badge")).toHaveTextContent(t.badge);
     expect(screen.getByTestId("flow-empty")).toBeInTheDocument();
     unmount();

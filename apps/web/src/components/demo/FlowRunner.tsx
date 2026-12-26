@@ -171,6 +171,7 @@ export function FlowRunner({ locale, links }: { locale: Locale; links: Record<De
           <span className="text-fg-muted">{t.badgeLong}</span>
         </p>
         <Choices
+          anchors
           legend={t.processLabel}
           name={`${id}-flow`}
           value={flow}
@@ -341,13 +342,14 @@ export function FlowRunner({ locale, links }: { locale: Locale; links: Record<De
   );
 }
 
-function Choices<Key extends string>({ legend, name, value, options, onChange }: { legend: string; name: string; value: Key | null; options: { key: Key; title: string; text?: string }[]; onChange: (key: Key) => void }) {
+/** `anchors`: every choice can be the target of a link (/protsesi#order_stock), so the page opens at it. */
+function Choices<Key extends string>({ legend, name, value, options, onChange, anchors = false }: { legend: string; name: string; value: Key | null; options: { key: Key; title: string; text?: string }[]; onChange: (key: Key) => void; anchors?: boolean }) {
   return (
     <fieldset className="min-w-0">
       <legend className="t-label">{legend}</legend>
       <div className="mt-2 grid gap-2 md:grid-cols-3">
         {options.map((option) => (
-          <label key={option.key} className="fc-choice">
+          <label key={option.key} id={anchors ? option.key : undefined} className={anchors ? "fc-choice scroll-mt-32" : "fc-choice"}>
             <input type="radio" name={name} value={option.key} checked={value === option.key} onChange={() => onChange(option.key)} data-testid={`choose-${option.key}`} />
             <span className="h-full">
               <span className="fc-choice-mark" aria-hidden="true" />

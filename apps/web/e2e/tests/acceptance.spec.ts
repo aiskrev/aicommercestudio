@@ -11,7 +11,7 @@ test.describe.configure({ timeout: 150_000 }); // each scenario is a whole visit
 const email = process.env.ADMIN_BOOTSTRAP_EMAIL ?? "";
 const password = process.env.ADMIN_BOOTSTRAP_PASSWORD ?? "";
 type Fact = { key: string; origin: string; value: unknown };
-type Lead = { id: string; company: string | null; service_details: Record<string, unknown> | null; project_brief: { items: { tool: string; facts: Fact[] }[] } | null };
+type Lead = { id: string; company: string | null; quote_basket: Record<string, unknown> | null; project_brief: { items: { tool: string; facts: Fact[] }[] } | null };
 
 async function onlyLead(request: APIRequestContext, address: string): Promise<Lead> {
   expect((await request.post("/api/admin/auth/login", { data: { email, password } })).status(), "staff sign-in").toBe(200);
@@ -43,7 +43,9 @@ test.describe("R01: a shop owner on a phone, in Bulgarian", () => {
     const address = `r01-${Date.now()}@example.com`;
     await page.goto("/bg");
     await page.waitForLoadState("networkidle");
-    await page.getByTestId("goal-stop_manual_transfer").tap({ force: true });
+    // The card, not the hidden input: a forced tap does not wait for the page to stop scrolling and can land on a neighbour.
+    await page.getByTestId("goal-stop_manual_transfer").locator("xpath=..").tap();
+    await expect(page.getByTestId("goal-stop_manual_transfer")).toBeChecked();
     await page.getByTestId("goal-best").tap();
     await expect(page).toHaveURL(/\/bg\/instrumenti\/roi-kalkulator$/);
 
@@ -55,6 +57,7 @@ test.describe("R01: a shop owner on a phone, in Bulgarian", () => {
     await page.locator(`a[href="/bg/demo-tsentar/protsesi#order_stock"]`).click();
     await expect(page).toHaveURL(/protsesi#order_stock$/);
     await expect(page.getByTestId("choose-order_stock")).toBeChecked();
+    await expect(page.locator("#order_stock")).toBeInViewport();
     await page.getByTestId("flow-start").click();
     const mine = page.getByTestId("flow-mine");
     await page.getByTestId("choose-approval").check();
@@ -139,14 +142,18 @@ test("R02: Finder, team and ROI in English; a second option, another period and 
 
   const enquiry = sent.filter((entry) => entry.includes("/api/public/leads"));
   expect(enquiry).toHaveLength(1);
-  for (const secret of ["48213", "37.45", "2173", "Orion", "hourly_cost", "implementation_cost"]) {
+  for (const secret of ["48213", "37.45", "Orion", "hourly_cost", "implementation_cost"]) {
     expect(sent.filter((entry) => entry.includes(secret)), secret).toEqual([]);
   }
+  // The volume is no amount of money: it stays in the summary the visitor attached, and goes nowhere else.
+  expect(enquiry[0]).toContain("2173");
+  expect(sent.filter((entry) => entry.includes("2173"))).toEqual(enquiry);
   const lead = await onlyLead(request, address);
   expect(lead.project_brief!.items.map((item) => item.tool).sort()).toEqual(["finder", "roi_comparison", "team"]);
 });
 
 test("R04: store, ERP and support; the part without a price stays unknown everywhere, and no old sum is left", async ({ page, request }) => {
+  test.skip(process.env.E2E_QUOTE_BASKET === "0", "the request goes through the quote basket");
   const address = `r04-${Date.now()}@example.com`;
   const known = () => page.getByTestId("total-cost-result").getAttribute("data-known");
   await page.goto("/bg/konfigurator");
@@ -205,10 +212,10 @@ test("R04: store, ERP and support; the part without a price stays unknown everyw
 
   const lead = await onlyLead(request, address);
   expect(lead.company).toBe("R04 Company");
-  const review = JSON.stringify(lead.service_details);
-  expect(review).toContain("erp");
+  expect(JSON.stringify(lead.quote_basket)).toContain("erp");
   await page.goto("/admin");
   await page.request.post("/api/admin/auth/login", { data: { email, password } });
   await page.goto(`/admin/leads/${lead.id}`);
-  for (const text of ["ERP", "Помощ за екипа"]) await expect(page.getByRole("main")).toContainText(text);
+  // The admin area opens in the language the browser used last, here English.
+  for (const text of ["ERP connection", "Needs an assessment before a quote: Help for the team."]) await expect(page.getByRole("main")).toContainText(text);
 });
