@@ -20,8 +20,8 @@ from app.config import get_settings
 from app.main import app
 from app.models import AuditLog, Lead
 from app.routers import public
-from tests.test_catalogue_api import staff_client
 from tests.conftest import TEST_DATABASE_URL, alembic_config, lead_payload, recreate_database, valid_token
+from tests.test_catalogue_api import staff_client
 
 VECTORS = json.loads((Path(__file__).parent / "fixtures" / "roi.vectors.json").read_text(encoding="utf-8"))
 SNAKE = {
