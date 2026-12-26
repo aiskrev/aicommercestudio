@@ -68,7 +68,7 @@ test.describe("switched on (commercial test stack)", () => {
     await expect(page).toHaveURL(/\/bg\/proektno-rezyume$/);
 
     const roi = page.getByTestId("brief-item-roi");
-    await expect(roi).toContainText("1100");
+    await expect(roi).toContainText(/1\s100\s€/);
     // The visitor leaves one line out and says why they are here.
     await roi.getByRole("checkbox", { name: /Месечни разходи за поддръжка/ }).uncheck();
     await page.getByLabel("Цел", { exact: true }).selectOption("stop_manual_entry");
@@ -133,7 +133,7 @@ test.describe("switched on (commercial test stack)", () => {
     const panel = page.getByTestId("lead-brief-roi");
     await expect(panel).toContainText("Въведено от клиента");
     await expect(panel).toContainText("Изчислено или от каталог");
-    await expect(panel).toContainText("1100");
+    await expect(panel).toContainText(/1\s100\s€/);
   });
 
   test("without amounts: none in the request, the address or the storage of the sent page", async ({ page, request }) => {

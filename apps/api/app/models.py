@@ -260,7 +260,8 @@ class Lead(Base):
     phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     # Results the visitor chose to send (docs/PROJECT_BRIEF.md), validated against app/brief/spec.json.
-    project_brief: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    # An enquiry without results holds an empty field (SQL NULL), not the JSON value null.
+    project_brief: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
     # Repeat protection: digest of the browser's operation id, and of the content sent with it.
     submission_key_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     submission_fingerprint: Mapped[str | None] = mapped_column(String(64), nullable=True)

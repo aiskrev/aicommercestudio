@@ -156,6 +156,8 @@ def test_an_older_page_still_works(client, on, db):
     assert client.post("/api/public/leads", json=lead_payload()).status_code == 201
     lead = db.scalar(select(Lead))
     assert lead.project_brief is None and lead.submission_key_hash is None and lead.submission_fingerprint is None
+    # Empty in the database too, so that "has results" can be counted there.
+    assert db.scalar(select(func.count()).select_from(Lead).where(Lead.project_brief.is_not(None))) == 0
 
 
 def test_production_refuses_the_brief_until_the_storage_is_disclosed():
