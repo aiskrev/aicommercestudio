@@ -14,6 +14,8 @@ import {
   trackingAllowed,
 } from "@/lib/site-analytics";
 
+const allowed = () => trackingAllowed(navigator as Navigator & { globalPrivacyControl?: boolean });
+
 /**
  * Anonymous page views, clicks and tool events for the dashboard under /admin/analytics. No cookie, no
  * storage, nothing typed into a field. The server decides whether statistics are on (it answers
@@ -28,8 +30,9 @@ export function SiteTracker({ locale }: { locale: Locale }) {
 
   // One collector for the page load; clicks, tool events and leaving the page are wired once.
   useEffect(() => {
-    if (!trackingAllowed(navigator as Navigator & { globalPrivacyControl?: boolean })) return;
-    const instance = createCollector({ send: postEvents });
+    if (!allowed()) return;
+    // The refusal can also come while the page is open: then what is waiting is dropped and nothing more is sent.
+    const instance = createCollector({ send: async (events) => (allowed() ? postEvents(events) : { enabled: false }) });
     collector.current = instance;
 
     const onClick = (event: MouseEvent) => {
