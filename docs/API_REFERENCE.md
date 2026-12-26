@@ -354,12 +354,20 @@ viewers reach only the catalogue, never customer data).
 | GET | `/api/projects` | The workspace's projects, newest first, drafts excluded: `[{id, reference, title, status, updated_at, open_requests}]`. |
 | GET | `/api/projects/{project_id}` | One project: summary, `scope` (copy of the accepted quotation's approved version) and `scope_version`, `milestones`, `events` (staff appear as `team`, internal notes never), contract and invoice references, maintenance plan, `revision`, and `allowed_actions` decided by the server. |
 | POST | `/api/projects/{project_id}/decision` | `{expected_revision, action: approve_scope\|accept_completion\|request_changes, note?}` → the project. Owner and `billing` only (403 `role_not_allowed`); a repeat returns the recorded result; 409 `project_stale`, `project_transition`; 422 `note_required`. |
+| POST | `/api/projects/{project_id}/changes/{change_id}/decision` | Needs `PROJECT_CHANGES_ENABLED` (404 while off). `{expected_revision, decision: agree\|decline, note?}` → the project. Owner and `billing` only (403 `role_not_allowed`); once: a repeat returns the recorded answer; 404 `change_not_found`; 409 `change_stale`, `change_closed`; 422 `note_required`. |
 | POST | `/api/projects/{project_id}/requests` → 201 | `{kind: change_request\|support, body}` (3–2000 characters) → the project. Every member may send. |
 | GET | `/api/admin/projects` | Administrator. All projects, newest activity first, with the customer's e-mail; `?status=` and `?lead_id=` filters; 422 `invalid_status`. |
 | GET | `/api/admin/projects/{project_id}` | Administrator. One project with internal notes, the customer, the inquiry and the possible staff moves. |
-| POST | `/api/admin/leads/{lead_id}/projects` → 201 | Administrator. `{account_email, title, summary?, quotation_id?, contract_reference?}` creates a draft for a verified, non-erased account; the same request again returns the first project (200). 422 `account_not_found`; 409 `quotation_not_accepted`. |
+| POST | `/api/admin/leads/{lead_id}/projects` → 201 | Administrator. `{account_email, title, summary?, quotation_id?, contract_reference?}` creates a draft for a verified, non-erased account from an accepted quotation; the same request again returns the first project (200). 422 `account_not_found`, `quotation_required`; 409 `quotation_not_accepted`, `project_title_exists`. |
 | PATCH | `/api/admin/projects/{project_id}` | Administrator. `{expected_revision, title?, summary?, contract_reference?, clear_contract_reference?, invoice_references?, maintenance_plan?, maintenance_note?}`. 409 `project_stale`. |
-| PUT | `/api/admin/projects/{project_id}/milestones` | Administrator. `{expected_revision, milestones: [{id?, title, description?, indicative_timing?, status}]}` (20 at most) replaces the plan. |
+| PUT | `/api/admin/projects/{project_id}/milestones` | Administrator. `{expected_revision, milestones: [{id?, title, description?, indicative_timing?, status, waiting_on?: none\|client\|third_party, dependency?}]}` (20 at most) replaces the plan. |
+| PUT | `/api/admin/projects/{project_id}/results` | Administrator. `{expected_revision, links: [{criterion, document_id? \| milestone_id?}]}` replaces the links between acceptance criteria and results. 422 `criterion_unknown`, `document_unknown`, `milestone_unknown`. |
+| PUT | `/api/admin/projects/{project_id}/handover` | Administrator. `{expected_revision, items: [{key, state, holder, note?, internal_note?, document_id?}]}`, every line once; text that looks like a credential answers 422. |
+| POST | `/api/admin/projects/{project_id}/handover/publication` | Administrator. `{expected_revision, published}`. 409 `handover_too_early`; 422 `handover_incomplete`. |
+| POST | `/api/admin/projects/{project_id}/changes` → 201 | Administrator, with `PROJECT_CHANGES_ENABLED`. `{title, reason?, scope_impact, price_kind, price_amount?, time_kind, time_days?, request_id?}` creates a draft. 409 `change_not_allowed`, `change_title_exists`; 404 `request_not_found`. |
+| PUT | `/api/admin/projects/{project_id}/changes/{change_id}` | Administrator. The same fields with `expected_revision`; drafts only (409 `change_locked`, `change_stale`). |
+| POST | `/api/admin/projects/{project_id}/changes/{change_id}/propose` | Administrator. `{expected_revision}` shows the change to the customer and fixes its text. |
+| POST | `/api/admin/projects/{project_id}/changes/{change_id}/withdraw` | Administrator. `{expected_revision}`; an answered change stays (409 `change_closed`). |
 | POST | `/api/admin/projects/{project_id}/transition` | Administrator. `{expected_revision, to, note?}`; `to` never includes `approved` (422). 409 `project_transition`, `project_stale`; 422 `note_required`. |
 | POST | `/api/admin/projects/{project_id}/events` → 201 | Administrator. `{kind: update\|delivery, visibility: client\|internal, body}`; a client-visible note on a draft is refused (409 `project_draft`). |
 | POST | `/api/admin/projects/{project_id}/requests/{request_id}/reply` | Administrator. `{body, state: answered\|closed}` answers a customer's request. |
@@ -382,6 +390,7 @@ customer's upload also `PROJECT_CLIENT_UPLOADS_ENABLED` (404 while off). A file 
 | POST | `/api/projects/{project_id}/documents/{document_id}/versions` → 201 | A new version of a document the customer's side started; `X-Expected-Version` required. 409 `version_conflict`, `version_limit`, `document_origin`. |
 | GET | `/api/projects/{project_id}/documents/{document_id}/versions/{number}/download` | The file as an attachment (authorized and logged). 409 `document_not_scanned`, `document_infected`; 410 `document_purged`. |
 | POST | `/api/projects/{project_id}/documents/{document_id}/comments` → 201 | `{version, body}` feedback on a published version. |
+| POST | `/api/projects/{project_id}/documents/{document_id}/review` | `{version}` marks the version the member has read; `since_review` of the document then compares with it. Every member, for themselves. 409 `version_conflict`. |
 | POST | `/api/projects/{project_id}/approvals/{approval_id}/decision` | `{expected_version, decision: approve\|reject, comment?}`. Owner and `billing` only (403 `role_not_allowed`); once: a repeat returns the recorded result; 409 `approval_closed`, `approval_superseded`, `version_conflict`; 422 `note_required`. |
 | GET | `/api/admin/projects/{project_id}/documents` | Administrator. Every document, drafts, scan results and uploader included. |
 | POST | `/api/admin/projects/{project_id}/documents` → 201 | Administrator. Upload a draft (raw body, as above; any category). |
@@ -686,6 +695,13 @@ See [AI_OPERATIONS_PORTAL.md](AI_OPERATIONS_PORTAL.md), [AI_OBSERVABILITY.md](AI
 | GET | `/api/ops/organizations/{organization_id}/changes/{change_id}` | `changes.read` | change with timeline and `evidence_simulated` |
 | POST | `/api/ops/organizations/{organization_id}/changes/{change_id}/transition` | per step | `{to, expected_version, note?, evaluation_run_id?, release_note?}`: human_approval needs a run of the change's version; approved/rejected need `changes.approve` and a person other than the author; approved needs the registry version approved; released needs a release note (recorded, nothing deployed) |
 | POST | `/api/ops/organizations/{organization_id}/changes/{change_id}/notes` | `changes.write` | plain-text note or evidence → 204 |
+| GET | `/api/ops/organizations/{organization_id}/reports` | `reports.read` | monthly reports, newest first; module `reports` (off by default, 404) |
+| POST | `/api/ops/organizations/{organization_id}/reports` | `reports.write` | `{period: YYYY-MM, inputs}` → 201, or the open draft (200); 409 `ops_report_approved`, 422 `ops_report_future`, `ops_report_outside`, `ops_report_reviews` |
+| GET | `/api/ops/organizations/{organization_id}/reports/{report_id}` | `reports.read` | one version with its inputs, payload and `late_records` |
+| PUT | `/api/ops/organizations/{organization_id}/reports/{report_id}` | `reports.write` | `{expected_version, inputs}`; drafts only (409 `ops_report_locked`, `ops_stale`) |
+| POST | `/api/ops/organizations/{organization_id}/reports/{report_id}/regenerate` | `reports.write` | `{expected_version}` reads the records again; the same facts change nothing |
+| POST | `/api/ops/organizations/{organization_id}/reports/{report_id}/approve` | `reports.approve` | `{expected_version}`; 409 `ops_report_month_open`, `ops_report_outdated`, `ops_stale` |
+| POST | `/api/ops/organizations/{organization_id}/reports/{report_id}/correction` | `reports.write` | `{reason}` → the next version as a draft |
 | GET | `/api/ops/organizations/{organization_id}/portal-users` | `portal_users.read` | client accounts (404 while `CLIENT_PORTAL_ENABLED` is off) |
 | POST | `/api/ops/organizations/{organization_id}/portal-users` | `portal_users.write` | invite a client user → 201 with a one-time `/portal/activate#<token>` path; 409 `ops_demo_portal` for demo organisations |
 | POST | `/api/ops/organizations/{organization_id}/portal-users/{user_id}/recovery` | `portal_users.write` | one-time recovery link (resets password and second factor) |
@@ -805,6 +821,8 @@ Only while `CLIENT_PORTAL_ENABLED=true` (404 otherwise). Separate client identit
 | POST | `/api/portal/logout` | CSRF → 204 |
 | GET | `/api/portal/me` | e-mail, name, organisation name |
 | GET | `/api/portal/dashboard` | agents by status, open incidents, evaluation count, `telemetry.connected=false` |
+| GET | `/api/portal/reports` | approved and superseded monthly reports of the client's own organisation; 404 while the module `reports` is off |
+| GET | `/api/portal/reports/{period}/versions/{version}` | one version; a draft answers 404 |
 | GET | `/api/portal/agents` | name, status, environment, approved version number (no prompt or tools) |
 | GET | `/api/portal/evaluations` | run summaries with `simulated` |
 | GET | `/api/portal/incidents` | number, title, severity, impact, status, dates, client summary (no internal notes) |
