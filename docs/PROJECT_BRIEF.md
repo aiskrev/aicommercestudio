@@ -54,6 +54,9 @@ and the server's check. Labels come from the current contract; a key that no lon
 enquiry opens after a tool changes. Only administrators see it. The list, the search, the export and the audit log do
 not contain it (the audit entry names the tools only).
 
+The panel also names the chosen service, the source and the format version, and says where the staff notes are. When the
+contract does not load, the stored keys are shown.
+
 ## Open decision (BLOCKER-BRIEF-STORAGE-01)
 
 The cookie policy lists every storage key. Proposed text for section 2, not published and not approved:
