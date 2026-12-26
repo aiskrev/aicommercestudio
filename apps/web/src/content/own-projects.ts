@@ -30,12 +30,12 @@ export const OWN_PROJECTS: readonly OwnProject[] = [
           "Сайтът да се ползва от телефон и само с клавиатура.",
         ],
         options: [
-          { title: "Платформа за готови сайтове", text: "Най-бързо начало. Инструментите и работата със запитвания остават за отделна разработка." },
+          { title: "Платформа за готови сайтове", text: "Бързо начало. Инструментите и работата със запитвания остават за отделна разработка." },
           { title: "Система за управление на съдържание", text: "Удобна, когато много хора променят текстове всеки ден. Добавя още една система за поддръжка." },
           { title: "Собствена уеб система", text: "Страниците, инструментите и запитванията са в един проект и минават през едни и същи проверки.", chosen: true },
         ],
         why: [
-          "Текстовете са част от кода. Така страниците са бързи, а всяка промяна се проверява и се вижда в историята.",
+          "Текстовете са част от кода, затова всяка промяна в тях минава през същите проверки и остава в историята.",
           "Където е възможно, сметките стават в браузъра и числата на посетителя остават при него.",
           "Приложението се сваля от сайта, а подписаният файл стои в публично хранилище, където може да се сравни.",
         ],
@@ -63,12 +63,12 @@ export const OWN_PROJECTS: readonly OwnProject[] = [
           "The site has to work on a phone and with the keyboard alone.",
         ],
         options: [
-          { title: "A website builder", text: "The fastest start. The tools and the handling of enquiries still need separate development." },
+          { title: "A website builder", text: "A quick start. The tools and the handling of enquiries still need separate development." },
           { title: "A content management system", text: "Convenient when many people change texts every day. It adds one more system to maintain." },
           { title: "Our own web system", text: "The pages, the tools and the enquiries are one project and go through the same checks.", chosen: true },
         ],
         why: [
-          "The texts are part of the code. The pages are fast, and every change is checked and visible in the history.",
+          "The texts are part of the code, so every change to them goes through the same checks and stays in the history.",
           "Where possible, the calculations run in the browser and the visitor's numbers stay with them.",
           "The app is downloaded from the site, and the signed file is in a public repository where it can be compared.",
         ],
