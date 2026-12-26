@@ -40,7 +40,7 @@ backups/
 apps/web/e2e/screenshots/
 
 # Local evidence of the roadmap programme (docs/roadmap/aics-20)
-reports/
+/reports/
 
 # Lighthouse lab results (summaries are copied into docs/)
 apps/web/e2e/perf-results/
