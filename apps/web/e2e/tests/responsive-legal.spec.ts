@@ -79,6 +79,7 @@ for (const size of WIDTHS) {
     test("the contact form's consent controls fit and the long Bulgarian label wraps", async ({ page }, testInfo) => {
       await page.goto("/bg/kontakti");
       await page.waitForLoadState("networkidle");
+      await expect(page.locator("form[data-waiting]")).toHaveCount(0); // the prerendered form is replaced once
       const marketing = page.getByRole("checkbox", { name: /Желая да получавам новини/ });
       await expect(marketing).toBeVisible();
       await marketing.scrollIntoViewIfNeeded();

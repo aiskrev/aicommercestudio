@@ -65,13 +65,26 @@ def admins(ctx: Admin, db: DbSession, response: Response) -> list[PersonOut]:
     return sorted((PersonOut(id=a.id, name=a.full_name) for a in rows), key=lambda p: p.name.lower())
 
 
-@router.put("/leads/{lead_id}/owner", response_model=OwnerOut, summary="Set or clear the owner of an enquiry")
+@router.put(
+    "/leads/{lead_id}/owner",
+    response_model=OwnerOut,
+    responses={409: {"description": "`expected_owner_id` is stale"}},
+    summary="Set or clear the owner of an enquiry",
+)
 def set_owner(
     lead_id: uuid.UUID, payload: OwnerIn, request: Request, ctx: Admin, db: DbSession, background: BackgroundTasks
 ) -> OwnerOut:
     lead = _lead(db, lead_id, lock=True)
     try:
-        changed = service.set_owner(db, lead, payload.owner_id, ctx.user, client_ip_hash(request))
+        changed = service.set_owner(
+            db,
+            lead,
+            payload.owner_id,
+            ctx.user,
+            client_ip_hash(request),
+            check_expected="expected_owner_id" in payload.model_fields_set,
+            expected_owner_id=payload.expected_owner_id,
+        )
     except service.CrmError as exc:
         db.rollback()
         raise _raise(exc) from exc

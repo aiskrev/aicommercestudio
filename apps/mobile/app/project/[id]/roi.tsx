@@ -4,6 +4,7 @@ import { type ScrollViewInstance, View } from "react-native";
 
 import { fill } from "@/core/content";
 import { HORIZONS, REALIZATION_OPTIONS, ROI_BOUNDS, type RoiField, calculateScenarios } from "@/core/generated/roi";
+import { AddToEnquiry } from "@/features/enquiry/AddToEnquiry";
 import { RoiResultView } from "@/features/roi/ResultView";
 import { ROI_MODEL_VERSION, calculate, editField, sameInputs, savedRoi, toRoiForm } from "@/features/roi/model";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -122,7 +123,7 @@ export default withProject(function Roi({ project, records }) {
       {view === "result" && inputs && results ? (
         <>
           {current ? <Notice tone="success">{fill(t.project.savedAt, { date: formatDate(saved!.savedAt, locale) })}</Notice> : null}
-          <RoiResultView inputs={inputs} results={results} modelVersion={ROI_MODEL_VERSION} />
+          <RoiResultView inputs={inputs} results={results} modelVersion={ROI_MODEL_VERSION} action={<AddToEnquiry project={project} records={records} tool="roi" draft={form} hint={t.enquiry.addRoi} />} />
         </>
       ) : null}
       {view === "result" && !inputs ? <Notice tone="warning">{t.roi.fixFields}</Notice> : null}

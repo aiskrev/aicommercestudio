@@ -47,7 +47,7 @@ function renderBuilder(locale: "en" | "bg" = "en") {
   );
 }
 
-const card = (title: string) => new RegExp(`^${title.replace(/[()]/g, "\\$&")}`);
+const card = (title: string) => new RegExp(`^${title.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}`);
 const next = (user: User, label = ui.next) => user.click(screen.getByRole("button", { name: label }));
 
 async function reachSecurity(user: User) {
@@ -130,7 +130,7 @@ describe("AI solution builder", () => {
       "review",
       "output",
     ]);
-    const vector = within(diagram).getByRole("button", { name: new RegExp(t.components["input:vector_index"].title.replace(/[()]/g, "\\$&")) });
+    const vector = within(diagram).getByRole("button", { name: new RegExp(t.components["input:vector_index"].title.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")) });
     await user.click(vector);
     expect(vector).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("region", { name: t.result.detailsLabel })).toHaveTextContent(t.components["input:vector_index"].text);
@@ -300,6 +300,7 @@ describe("agent library browser", () => {
   const renderLibrary = () =>
     render(
       <AgentLibraryBrowser
+        locale="en"
         content={lib}
         cards={cards}
         departmentNames={Object.fromEntries(Object.entries(team.departments.options).map(([k, v]) => [k, v.title])) as never}

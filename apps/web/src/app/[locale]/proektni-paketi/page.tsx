@@ -1,5 +1,6 @@
 import { ConfiguratorEntry } from "@/components/configurator/ConfiguratorEntry";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { OptionalJumpLink } from "@/components/pricing/OptionalJumpLink";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { Faq } from "@/components/sections/Faq";
 import { PriceTag } from "@/components/sections/PriceTag";
@@ -10,11 +11,16 @@ import { UiPreview } from "@/components/v5/UiPreview";
 import { getContent, serviceByKey } from "@/content";
 import { getDictionary } from "@/i18n";
 import { localizePath } from "@/i18n/config";
+import { totalCostTexts } from "@/i18n/total-cost";
 import { resolveLocale } from "@/lib/params";
 import { priceText } from "@/lib/prices";
 import { MAINTENANCE_CARE_PLANS, PROJECT_PACKAGES, carePlanPrice, packagePrice } from "@/lib/project-packages";
 import { quoteWithService, routes } from "@/lib/routes";
 import { buildMetadata, collectionPageJsonLd, faqJsonLd } from "@/lib/seo";
+import { TOTAL_COST_ANCHOR } from "@/lib/total-cost";
+
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/proektni-paketi">) {
   const locale = await resolveLocale(params);
@@ -73,6 +79,11 @@ export default async function ProjectPackagesPage({ params }: PageProps<"/[local
             {pricingPage.title}
           </ButtonLink>
         </div>
+        <ul className="mt-4 empty:hidden">
+          <OptionalJumpLink flag="totalCost" page={href(routes.pricing)} anchor={TOTAL_COST_ANCHOR}>
+            {totalCostTexts[locale].jump}
+          </OptionalJumpLink>
+        </ul>
       </PageHero>
 
       <Section size="wide">

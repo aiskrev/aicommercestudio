@@ -18,4 +18,14 @@ describe("the localized 404 page", () => {
     expect(document.title).toMatch(/\| A\.I\. Commerce Studio$/);
     expect(document.title).not.toMatch(/^Страницата/);
   });
+
+  it.each([
+    ["/bg/prilozhenie/nqma?q=1", "Пишете ни.", "/bg/kontakti"],
+    ["/en/app/nothing", "Write to us.", "/en/contact"],
+  ])("offers a person to ask, without passing the wrong address on: %s", (address, name, href) => {
+    pathname.value = address;
+    const page = render(<NotFound />);
+    expect(page.getByRole("link", { name })).toHaveAttribute("href", href);
+    expect(page.getAllByRole("link")).toHaveLength(3);
+  });
 });

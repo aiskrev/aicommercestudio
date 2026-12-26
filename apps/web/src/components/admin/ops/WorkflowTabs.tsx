@@ -73,7 +73,7 @@ export function IncidentsTab({ base, agents, permissions }: { base: string; agen
             ))}
           </ul>
           {write && (
-            <form onSubmit={create} className="mt-5 grid gap-3 border-t border-white/[0.06] pt-4" data-testid="ops-new-incident">
+            <form method="post" onSubmit={create} className="mt-5 grid gap-3 border-t border-white/[0.06] pt-4" data-testid="ops-new-incident">
               <h3 className="text-sm font-semibold text-white">{t.new}</h3>
               <Field label={t.titleLabel}><input required minLength={3} className="field" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
               <div className="grid gap-3 sm:grid-cols-3">
@@ -196,7 +196,7 @@ export function ChangesTab({ base, agents, permissions }: { base: string; agents
             ))}
           </ul>
           {write && (
-            <form onSubmit={create} className="mt-5 grid gap-3 border-t border-white/[0.06] pt-4">
+            <form method="post" onSubmit={create} className="mt-5 grid gap-3 border-t border-white/[0.06] pt-4">
               <h3 className="text-sm font-semibold text-white">{t.new}</h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={c.agent}>

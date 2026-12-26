@@ -2,6 +2,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ToolCard } from "@/components/tools/ToolCard";
+import { ToolGuide } from "@/components/tools/ToolGuide";
 import { type DirectoryTool, ToolsDirectory } from "@/components/tools/ToolsDirectory";
 import { PageHero, Section, SectionHeading } from "@/components/ui/primitives";
 import { getContent } from "@/content";
@@ -10,6 +11,7 @@ import { getDictionary } from "@/i18n";
 import { resolveLocale } from "@/lib/params";
 import { routes } from "@/lib/routes";
 import { buildMetadata, itemListJsonLd } from "@/lib/seo";
+import { guideTools } from "@/lib/tool-guide-data";
 import { isToolAvailable, TOOL_CATEGORIES, TOOLS, toolHrefs, toolIntroHrefs, toolMinutes } from "@/lib/tools";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/instrumenti">) {
@@ -74,6 +76,8 @@ export default async function ToolsPage({ params }: PageProps<"/[locale]/instrum
       />
       <PageHero eyebrow={toolsPage.eyebrow} title={toolsPage.title} lead={toolsPage.lead} />
 
+      <ToolGuide locale={locale} tools={guideTools(locale)} catalogueHref="#vsichki-instrumenti" />
+
       {featured.length > 0 && (
         <Section labelledBy="tools-featured-title">
           <SectionHeading id="tools-featured-title" size="sm" title={tools.hub.featuredTitle} lead={tools.hub.featuredLead} />
@@ -87,7 +91,7 @@ export default async function ToolsPage({ params }: PageProps<"/[locale]/instrum
         </Section>
       )}
 
-      <Section labelledBy="tools-all-title" tone="light">
+      <Section id="vsichki-instrumenti" labelledBy="tools-all-title" tone="light">
         <SectionHeading id="tools-all-title" size="sm" title={tools.hub.allTitle} lead={tools.hub.allLead} />
         <div className="mt-8">
           <ToolsDirectory tools={directory} categories={TOOL_CATEGORIES} labels={tools.hub} cardLabels={cardLabels} />

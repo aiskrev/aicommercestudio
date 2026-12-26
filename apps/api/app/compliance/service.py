@@ -42,6 +42,7 @@ from app.compliance.models import DataRequest, LegalEvent, WithdrawalRequest
 from app.config import Settings, get_settings
 from app.invoicing.models import AccountingDocument, BillingProfile
 from app.models import Lead, utcnow
+from app.projects.delivery_models import DocumentReview, ProjectChange
 from app.projects.doc_models import DocumentApproval, DocumentComment, ProjectDocument, ProjectDocumentVersion
 from app.projects.models import CommercialProject, ProjectEvent
 from app.workspace.models import (
@@ -517,7 +518,7 @@ def build_export(db: Session, account: CustomerAccount) -> dict[str, Any]:
 def _document_export(db: Session, workspace_ids: list, account_id) -> dict[str, list[dict[str, Any]]]:
     """What the account itself did with project documents: its uploads, its decisions and its feedback. The files
     themselves are the project's and are not part of this export."""
-    empty: dict[str, list[dict[str, Any]]] = {"uploads": [], "decisions": [], "comments": []}
+    empty: dict[str, list[dict[str, Any]]] = {"uploads": [], "decisions": [], "comments": [], "reviews": []}
     if not workspace_ids:
         return empty
     projects = {
@@ -563,6 +564,11 @@ def _document_export(db: Session, workspace_ids: list, account_id) -> dict[str, 
     for c in db.scalars(select(DocumentComment).where(DocumentComment.document_id.in_(documents))).all():
         if c.author_account_id == account_id:
             out["comments"].append({"document": documents[c.document_id].title, "text": c.body, "at": c.created_at})
+    for r in db.scalars(select(DocumentReview).where(DocumentReview.account_id == account_id)).all():
+        if r.document_id in documents:
+            out["reviews"].append(
+                {"document": documents[r.document_id].title, "version": r.version, "at": r.reviewed_at}
+            )
     return out
 
 
@@ -579,6 +585,11 @@ def _project_export(db: Session, workspace_ids: list, account_id) -> list[dict[s
                 ProjectEvent.project_id == project.id, ProjectEvent.author_account_id == account_id
             )
         ).all()
+        answers = db.scalars(
+            select(ProjectChange).where(
+                ProjectChange.project_id == project.id, ProjectChange.decided_by_account_id == account_id
+            )
+        ).all()
         out.append(
             {
                 "reference": project.reference,
@@ -587,6 +598,9 @@ def _project_export(db: Session, workspace_ids: list, account_id) -> list[dict[s
                 "created_at": project.created_at,
                 "approved_at": project.approved_at,
                 "your_messages": [{"kind": e.kind, "text": e.body, "at": e.created_at} for e in written],
+                "your_change_answers": [
+                    {"change": c.title, "answer": c.state, "note": c.decision_note, "at": c.decided_at} for c in answers
+                ],
             }
         )
     return out
@@ -769,6 +783,12 @@ def erase_account(db: Session, account: CustomerAccount) -> str:
             .where(DocumentApproval.decided_by_account_id == account.id, DocumentApproval.decision_note.is_not(None))
             .values(decision_note="[erased]")
         )
+        db.execute(
+            update(ProjectChange)
+            .where(ProjectChange.decided_by_account_id == account.id, ProjectChange.decision_note.is_not(None))
+            .values(decision_note="[erased]")
+        )
+        db.execute(delete(DocumentReview).where(DocumentReview.account_id == account.id))
         db.execute(
             update(WithdrawalRequest).where(WithdrawalRequest.account_id == account.id).values(statement="[erased]")
         )

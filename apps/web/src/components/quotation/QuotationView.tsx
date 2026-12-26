@@ -7,11 +7,11 @@ import { Alert, Button, buttonClass } from "@/components/ui/primitives";
 import type { SiteContent } from "@/content";
 import type { Locale } from "@/i18n/config";
 import { formatDateTime } from "@/lib/format";
-import { answerQuotation, type QuotationContent, type QuotationView as View, tokenFromFragment, viewQuotation } from "@/lib/quotation";
+import { answerQuotation, downloadQuotation, type QuotationContent, type QuotationView as View, tokenFromFragment, viewQuotation } from "@/lib/quotation";
 
 type Texts = SiteContent["quotation"];
 
-const LISTS = ["deliverables", "assumptions", "exclusions", "dependencies", "acceptance_criteria"] as const;
+const LISTS = ["facts", "deliverables", "assumptions", "exclusions", "dependencies", "acceptance_criteria", "support", "questions"] as const;
 
 /**
  * The page of a customer-facing quotation. The secret link is in the URL fragment; the page sends it to the API in a
@@ -27,6 +27,7 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
   const [errors, setErrors] = useState<{ name?: string; confirmed?: string }>({});
   const [sending, setSending] = useState<"accept" | "decline" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [file, setFile] = useState<"idle" | "busy" | "failed">("idle");
   const date = (value: string) => formatDateTime(value, locale);
 
   // The address fragment holds the secret. Pasting another link into the same tab only changes the fragment (the
@@ -46,6 +47,7 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
     setQuotation(null);
     setErrors({});
     setMessage(null);
+    setFile("idle");
     if (!found) {
       setState("not_found");
       return;
@@ -81,6 +83,20 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
     setSending(null);
     if (result.ok) setQuotation(result.quotation);
     else setMessage(result.kind === "closed" ? t.answer.closed : result.kind === "validation" ? t.answer.spam : result.kind === "rate_limited" ? t.rateLimited : t.answer.failed);
+  }
+
+  async function download() {
+    if (!token || !quotation || file === "busy") return;
+    setFile("busy");
+    const blob = await downloadQuotation(token);
+    setFile(blob ? "idle" : "failed");
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${t.document.filename}-${quotation.reference}.pdf`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1_000);
   }
 
   if (state === "loading") {
@@ -128,9 +144,12 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
     </ul>
   );
   const section = (key: keyof QuotationContent, data: QuotationContent) => {
-    if (key === "scope") return data.scope.trim() ? block(t.sections.scope, <p className="max-w-3xl whitespace-pre-wrap text-fg-secondary">{data.scope}</p>, key) : null;
+    if (key === "scope" || key === "need") {
+      const text = data[key]?.trim();
+      return text ? block(t.sections[key], <p className="max-w-3xl whitespace-pre-wrap text-fg-secondary">{text}</p>, key) : null;
+    }
     if ((LISTS as readonly string[]).includes(key)) {
-      const items = data[key as (typeof LISTS)[number]];
+      const items = data[key as (typeof LISTS)[number]] ?? [];
       return items.length ? block(t.sections[key as (typeof LISTS)[number]], list(items), key) : null;
     }
     if (key === "responsibilities") {
@@ -244,10 +263,29 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
 
       {quotation.status === "withdrawn" && <Alert tone="warning">{t.withdrawn}</Alert>}
       {quotation.status === "expired" && <Alert tone="warning">{t.expired}</Alert>}
+      {quotation.status === "superseded" && <Alert tone="warning">{t.superseded}</Alert>}
+
+      {content && (
+        <div className="flex flex-wrap items-center gap-3 print:hidden" data-testid="quotation-actions">
+          {quotation.document && (
+            <Button type="button" variant="secondary" icon="download" loading={file === "busy"} loadingLabel={t.document.preparing} data-testid="quotation-document" onClick={() => void download()}>
+              {t.document.download}
+            </Button>
+          )}
+          <Button type="button" variant="ghost" onClick={() => window.print()}>
+            {t.print}
+          </Button>
+          {file === "failed" && (
+            <p role="alert" className="field-error">
+              {t.document.failed}
+            </p>
+          )}
+        </div>
+      )}
 
       {content && (
         <div className="grid gap-6" data-testid="quotation-content">
-          {(["scope", "deliverables", "assumptions", "exclusions", "dependencies", "responsibilities", "acceptance_criteria", "milestones", "risks", "commercial"] as const).map((key) => (
+          {(["need", "facts", "scope", "deliverables", "assumptions", "exclusions", "dependencies", "responsibilities", "acceptance_criteria", "milestones", "risks", "support", "questions", "commercial"] as const).map((key) => (
             <div key={key}>{section(key, content)}</div>
           ))}
         </div>
@@ -262,7 +300,7 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
       )}
 
       {quotation.open && (
-        <section aria-labelledby="quotation-answer-title" className="grid gap-4 border-t border-line-subtle pt-8" data-testid="quotation-answer">
+        <section aria-labelledby="quotation-answer-title" className="grid gap-4 border-t border-line-subtle pt-8 print:hidden" data-testid="quotation-answer">
           <h3 id="quotation-answer-title" className="t-h3-lg">
             {t.answer.title}
           </h3>
@@ -272,7 +310,7 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
               {message}
             </Alert>
           )}
-          <form noValidate onSubmit={(event) => void send("accept", event)} className="grid gap-4">
+          <form method="post" noValidate onSubmit={(event) => void send("accept", event)} className="grid gap-4">
             <div className="grid gap-1.5 sm:max-w-md">
               <label htmlFor="quotation-name" className="field-label">
                 {t.answer.name}{" "}

@@ -8,9 +8,13 @@ import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { useAdminRole } from "@/components/admin/AdminRole";
 import { DocumentsAdmin } from "@/components/admin/DocumentsAdmin";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { deliveryProblem, type DeliveryProject, ProjectDeliveryAdmin } from "@/components/admin/ProjectDeliveryAdmin";
 import { EmptyState, ErrorState, LoadingState, Panel } from "@/components/admin/ui";
+import { useVersionedForm } from "@/components/admin/use-versioned-form";
 import { Alert, Button, buttonClass } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
+import { adminDeliveryTexts } from "@/i18n/admin/project-delivery";
+import { deliveryTexts, fillText } from "@/i18n/project-delivery";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -35,6 +39,8 @@ interface Milestone {
   description: string | null;
   indicative_timing: string | null;
   status: "planned" | "in_progress" | "done";
+  waiting_on: "none" | "client" | "third_party";
+  dependency: string | null;
 }
 interface HistoryEntry {
   id: string;
@@ -46,7 +52,7 @@ interface HistoryEntry {
   meta: { from?: string | null; to?: string } | null;
   created_at: string;
 }
-interface StaffProject extends ProjectRow {
+interface StaffProject extends ProjectRow, Pick<DeliveryProject, "results" | "changes" | "handover"> {
   summary: string | null;
   revision: number;
   lead_id: string | null;
@@ -64,11 +70,10 @@ interface StaffProject extends ProjectRow {
   staff_transitions: ProjectStatus[];
 }
 
-/** What a failed call says: a stale project is named, the rest uses the server's own message. */
+/** What a failed call says: the known refusals are named, the rest uses the server's own message. */
 function useProblem() {
-  const { t } = useAdminI18n();
-  return (error: unknown) =>
-    error instanceof ApiError ? (error.status === 409 && error.code === "project_stale" ? t.projects.errors.stale : error.message) : t.projects.errors.failed;
+  const { locale } = useAdminI18n();
+  return (error: unknown) => deliveryProblem(error, locale);
 }
 
 /** The staff list of projects, with the management view of one project chosen by `?id=`. */
@@ -196,6 +201,7 @@ function ProjectManager({ id }: { id: string }) {
       {canWrite ? <Milestones project={project} onDone={replace} /> : null}
       {canWrite && <PostForm project={project} onDone={replace} />}
       <DocumentsAdmin projectId={project.id} />
+      <ProjectDeliveryAdmin project={project} canWrite={canWrite} onDone={replace} />
       <NotificationsPanel projectId={project.id} />
       <History project={project} canWrite={canWrite} onDone={replace} />
     </div>
@@ -316,16 +322,21 @@ function Transitions({ project, onDone }: { project: StaffProject; onDone: (proj
   );
 }
 
+const detailsOf = (project: StaffProject) => ({
+  title: project.title,
+  summary: project.summary ?? "",
+  contract: project.contract_reference ?? "",
+  invoices: project.invoice_references.join("\n"),
+  plan: project.maintenance_plan ?? "",
+  maintenanceNote: project.maintenance_note ?? "",
+});
+
 function Details({ project, onDone }: { project: StaffProject; onDone: (project: StaffProject) => void }) {
   const { t } = useAdminI18n();
   const p = t.projects;
   const problem = useProblem();
-  const [title, setTitle] = useState(project.title);
-  const [summary, setSummary] = useState(project.summary ?? "");
-  const [contract, setContract] = useState(project.contract_reference ?? "");
-  const [invoices, setInvoices] = useState(project.invoice_references.join("\n"));
-  const [plan, setPlan] = useState(project.maintenance_plan ?? "");
-  const [maintenanceNote, setMaintenanceNote] = useState(project.maintenance_note ?? "");
+  const { value: form, setValue: setForm, version, commit } = useVersionedForm(project.revision, detailsOf(project));
+  const set = (change: Partial<typeof form>) => setForm((current) => ({ ...current, ...change }));
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -334,17 +345,19 @@ function Details({ project, onDone }: { project: StaffProject; onDone: (project:
     setBusy(true);
     setNotice(null);
     const body: Record<string, unknown> = {
-      expected_revision: project.revision,
-      title: title.trim(),
-      summary: summary.trim(),
-      invoice_references: invoices.split("\n").map((line) => line.trim()).filter(Boolean),
-      maintenance_note: maintenanceNote.trim(),
+      expected_revision: version,
+      title: form.title.trim(),
+      summary: form.summary.trim(),
+      invoice_references: form.invoices.split("\n").map((line) => line.trim()).filter(Boolean),
+      maintenance_note: form.maintenanceNote.trim(),
     };
-    if (contract.trim()) body.contract_reference = contract.trim();
+    if (form.contract.trim()) body.contract_reference = form.contract.trim();
     else if (project.contract_reference) body.clear_contract_reference = true;
-    if (plan) body.maintenance_plan = plan;
+    if (form.plan) body.maintenance_plan = form.plan;
     try {
-      onDone(await adminFetch<StaffProject>(`/api/admin/projects/${project.id}`, { method: "PATCH", body: JSON.stringify(body) }));
+      const next = await adminFetch<StaffProject>(`/api/admin/projects/${project.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      onDone(next);
+      commit(next.revision, detailsOf(next));
       setNotice({ ok: true, text: p.saved });
     } catch (error) {
       setNotice({ ok: false, text: problem(error) });
@@ -355,27 +368,27 @@ function Details({ project, onDone }: { project: StaffProject; onDone: (project:
 
   return (
     <Panel title={p.details}>
-      <form onSubmit={save} className="grid max-w-2xl gap-3" data-testid="project-details-form">
+      <form method="post" onSubmit={save} className="grid max-w-2xl gap-3" data-testid="project-details-form">
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.title}</span>
-          <input className="field" required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
+          <input className="field" required maxLength={200} value={form.title} onChange={(event) => set({ title: event.target.value })} />
         </label>
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.summary}</span>
-          <textarea className="field" rows={3} maxLength={2000} value={summary} onChange={(event) => setSummary(event.target.value)} />
+          <textarea className="field" rows={3} maxLength={2000} value={form.summary} onChange={(event) => set({ summary: event.target.value })} />
         </label>
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.contract}</span>
-          <input className="field" maxLength={40} value={contract} onChange={(event) => setContract(event.target.value)} />
+          <input className="field" maxLength={40} value={form.contract} onChange={(event) => set({ contract: event.target.value })} />
         </label>
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.invoices}</span>
-          <textarea className="field" rows={3} value={invoices} onChange={(event) => setInvoices(event.target.value)} />
+          <textarea className="field" rows={3} value={form.invoices} onChange={(event) => set({ invoices: event.target.value })} />
         </label>
         <p className="text-xs text-slate-400">{p.referencesNote}</p>
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.plan}</span>
-          <select className="field" value={plan} onChange={(event) => setPlan(event.target.value)}>
+          <select className="field" value={form.plan} onChange={(event) => set({ plan: event.target.value })}>
             <option value="">{p.fields.noPlan}</option>
             {PLANS.map((value) => (
               <option key={value} value={value}>
@@ -386,7 +399,7 @@ function Details({ project, onDone }: { project: StaffProject; onDone: (project:
         </label>
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.maintenanceNote}</span>
-          <input className="field" maxLength={300} value={maintenanceNote} onChange={(event) => setMaintenanceNote(event.target.value)} />
+          <input className="field" maxLength={300} value={form.maintenanceNote} onChange={(event) => set({ maintenanceNote: event.target.value })} />
         </label>
         <div>
           <Button type="submit" size="sm" loading={busy}>
@@ -400,10 +413,11 @@ function Details({ project, onDone }: { project: StaffProject; onDone: (project:
 }
 
 function Milestones({ project, onDone }: { project: StaffProject; onDone: (project: StaffProject) => void }) {
-  const { t } = useAdminI18n();
+  const { t, locale } = useAdminI18n();
   const p = t.projects;
+  const w = adminDeliveryTexts[locale].milestone;
   const problem = useProblem();
-  const [rows, setRows] = useState<Milestone[]>(project.milestones);
+  const { value: rows, setValue: setRows, version, commit } = useVersionedForm<Milestone[]>(project.revision, project.milestones);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (index: number, change: Partial<Milestone>) => setRows((list) => list.map((row, position) => (position === index ? { ...row, ...change } : row)));
@@ -419,15 +433,26 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
     setBusy(true);
     setNotice(null);
     try {
-      onDone(
-        await adminFetch<StaffProject>(`/api/admin/projects/${project.id}/milestones`, {
-          method: "PUT",
-          body: JSON.stringify({
-            expected_revision: project.revision,
-            milestones: rows.filter((row) => row.title.trim()).map((row) => ({ ...(row.id ? { id: row.id } : {}), title: row.title.trim(), description: (row.description ?? "").trim(), indicative_timing: (row.indicative_timing ?? "").trim(), status: row.status })),
-          }),
+      const next = await adminFetch<StaffProject>(`/api/admin/projects/${project.id}/milestones`, {
+        method: "PUT",
+        body: JSON.stringify({
+          expected_revision: version,
+          milestones: rows
+            .filter((row) => row.title.trim())
+            .map((row) => ({
+              ...(row.id ? { id: row.id } : {}),
+              title: row.title.trim(),
+              description: (row.description ?? "").trim(),
+              indicative_timing: (row.indicative_timing ?? "").trim(),
+              status: row.status,
+              waiting_on: row.waiting_on,
+              dependency: (row.dependency ?? "").trim(),
+            })),
         }),
-      );
+      });
+      // The new stages have ids now; saving again without them would replace the stages and lose what points to them.
+      onDone(next);
+      commit(next.revision, next.milestones);
       setNotice({ ok: true, text: p.saved });
     } catch (error) {
       setNotice({ ok: false, text: problem(error) });
@@ -440,7 +465,8 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
     <Panel title={p.milestones}>
       <div className="grid gap-4" data-testid="project-milestones-editor">
         {rows.map((row, index) => (
-          <fieldset key={row.id ?? `new-${index}`} className="grid gap-2 rounded-lg border border-white/[0.08] p-3 sm:grid-cols-2">
+          // Closed while saving: a stage edited before the answer would miss the id the server gives it.
+          <fieldset key={row.id ?? `new-${index}`} disabled={busy} className="grid gap-2 rounded-lg border border-white/[0.08] p-3 sm:grid-cols-2">
             <legend className="px-1 text-xs text-slate-400">{index + 1}</legend>
             <label className="grid gap-1 text-sm">
               <span>{p.milestoneFields.title}</span>
@@ -464,6 +490,20 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
               <span>{p.milestoneFields.timing}</span>
               <input className="field" maxLength={120} value={row.indicative_timing ?? ""} onChange={(event) => set(index, { indicative_timing: event.target.value })} />
             </label>
+            <label className="grid gap-1 text-sm">
+              <span>{w.waitingOn}</span>
+              <select className="field" value={row.waiting_on} onChange={(event) => set(index, { waiting_on: event.target.value as Milestone["waiting_on"] })}>
+                {(["none", "client", "third_party"] as const).map((value) => (
+                  <option key={value} value={value}>
+                    {w.waiting[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">
+              <span>{w.dependency}</span>
+              <input className="field" maxLength={300} value={row.dependency ?? ""} onChange={(event) => set(index, { dependency: event.target.value })} />
+            </label>
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               <button type="button" className={buttonClass("secondary", "sm")} onClick={() => swap(index, index - 1)} disabled={index === 0}>
                 {p.up}
@@ -478,7 +518,7 @@ function Milestones({ project, onDone }: { project: StaffProject; onDone: (proje
           </fieldset>
         ))}
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={buttonClass("secondary", "sm")} disabled={rows.length >= 20} onClick={() => setRows((list) => [...list, { id: null, title: "", description: "", indicative_timing: "", status: "planned" }])}>
+          <button type="button" className={buttonClass("secondary", "sm")} disabled={busy || rows.length >= 20} onClick={() => setRows((list) => [...list, { id: null, title: "", description: "", indicative_timing: "", status: "planned", waiting_on: "none", dependency: "" }])}>
             {p.addMilestone}
           </button>
           <Button size="sm" loading={busy} onClick={() => void save()}>
@@ -517,7 +557,7 @@ function PostForm({ project, onDone }: { project: StaffProject; onDone: (project
 
   return (
     <Panel title={p.post}>
-      <form onSubmit={send} className="grid max-w-2xl gap-3" data-testid="project-post-form">
+      <form method="post" onSubmit={send} className="grid max-w-2xl gap-3" data-testid="project-post-form">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span>{p.postKindLabel}</span>
@@ -550,12 +590,14 @@ function PostForm({ project, onDone }: { project: StaffProject; onDone: (project
 }
 
 /** One history line: a status change, a document event (a publication, a request for a decision, a decision) or the text. */
-function eventText(event: HistoryEntry, p: ReturnType<typeof useAdminI18n>["t"]["projects"]): string | null {
+function eventText(event: HistoryEntry, p: ReturnType<typeof useAdminI18n>["t"]["projects"], locale: "bg" | "en"): string | null {
   const meta = event.meta as { from?: string | null; to?: string; document?: string; version?: number; action?: string } | null;
   const note = event.body ? `: ${event.body}` : "";
   if (event.kind === "status" && meta?.to) {
     return `${meta.from ? p.statuses[meta.from as ProjectStatus] : "—"} → ${p.statuses[meta.to as ProjectStatus]}${note}`;
   }
+  const delivery = deliveryTexts[locale].events[meta?.action as keyof (typeof deliveryTexts)["bg"]["events"]];
+  if (meta && delivery) return `${fillText(delivery, meta)}${note}`;
   if (meta?.document) return `${meta.document} · v${meta.version ?? ""} · ${meta.action ?? ""}${note}`;
   return event.body;
 }
@@ -576,7 +618,7 @@ function History({ project, canWrite, onDone }: { project: StaffProject; canWrit
                 {event.state && ` · ${p.requestStates[event.state]}`}
               </span>
               <span className="whitespace-pre-wrap text-slate-200">
-                {eventText(event, p)}
+                {eventText(event, p, locale)}
               </span>
               {canWrite && event.state === "open" && <ReplyForm project={project} request={event.id} onDone={onDone} />}
             </li>
@@ -611,7 +653,7 @@ function ReplyForm({ project, request, onDone }: { project: StaffProject; reques
   }
 
   return (
-    <form onSubmit={send} className="mt-1 grid max-w-xl gap-2" data-testid="project-reply-form">
+    <form method="post" onSubmit={send} className="mt-1 grid max-w-xl gap-2" data-testid="project-reply-form">
       <label className="grid gap-1 text-sm">
         <span>{p.reply}</span>
         <textarea className="field" rows={2} required minLength={3} maxLength={2000} value={body} onChange={(event) => setBody(event.target.value)} />

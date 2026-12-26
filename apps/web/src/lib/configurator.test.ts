@@ -5,8 +5,10 @@ import { getDictionary } from "@/i18n";
 import { locales, localizePath } from "@/i18n/config";
 import {
   ASSUMPTION_KEYS,
+  changeDraft,
   CONFIGURATOR_MODEL_VERSION,
   type ConfiguratorDraft,
+  DRIVER_KEYS,
   EMPTY_DRAFT,
   EXCLUSION_KEYS,
   isComplete,
@@ -14,11 +16,14 @@ import {
   missingInStep,
   MODEL_PACKAGES,
   normaliseDraft,
+  OPEN_QUESTION_KEYS,
   OPTIONS,
   REVIEW_REASONS,
   RULE_KEYS,
+  setAsideFeatures,
   STEPS,
   UNPRICED_KEYS,
+  WHY_KEYS,
 } from "@/lib/configurator";
 import { EXCLUDED_COSTS } from "@/lib/price-schedule";
 import { PROJECT_PACKAGES } from "@/lib/project-packages";
@@ -76,6 +81,32 @@ describe("project configurator model (shared with the API)", () => {
       expect(`${t.review.notice} ${t.lead}`).toMatch(locale === "bg" ? /не е оферта/ : /not a quote/);
       expect(t.review.notice).toMatch(locale === "bg" ? /човек/ : /person/);
     }
+  });
+
+  it("explains every reason, price driver, effect and open question in both languages, without a delivery time", () => {
+    for (const locale of locales) {
+      const t = getContent(locale).configurator;
+      const x = t.explain;
+      expect([x.why.title, x.drivers.title, x.open.title]).toEqual(
+        locale === "bg" ? ["Защо този вариант?", "Какво променя цената?", "Какво още трябва да уточним?"] : ["Why this option?", "What changes the price?", "What still has to be clarified?"],
+      );
+      for (const key of WHY_KEYS) expect(x.why.labels[key], `${locale} why ${key}`).toBeTruthy();
+      for (const key of DRIVER_KEYS) expect(x.drivers.labels[key] ?? t.review.unpricedLabels[key], `${locale} driver ${key}`).toBeTruthy();
+      for (const key of OPEN_QUESTION_KEYS) expect(x.open.labels[key], `${locale} question ${key}`).toBeTruthy();
+      expect(Object.keys(x.open.labels).sort()).toEqual([...OPEN_QUESTION_KEYS].sort());
+      expect(JSON.stringify(x)).not.toMatch(/€|EUR|\d+\s*(дни|седмици|days|weeks)/);
+    }
+  });
+
+  it("keeps the answers that do not apply now, and never brings a removed dashboard back", () => {
+    const store = draft({ project_type: "online_store", products: "up_to_50", features: ["shipping", "seo"] });
+    const website = changeDraft(store, { project_type: "business_website" });
+    expect(normaliseDraft(website)).toMatchObject({ products: "none", features: ["seo"] });
+    expect(setAsideFeatures(website)).toEqual(["shipping"]);
+    expect(normaliseDraft(changeDraft(website, { project_type: "online_store" }))).toMatchObject({ products: "up_to_50", features: ["shipping", "seo"] });
+    const accounts = changeDraft(EMPTY_DRAFT, { project_type: "custom_application", features: ["customer_accounts", "user_dashboard"] });
+    const without = changeDraft(accounts, { features: ["user_dashboard"] });
+    expect(normaliseDraft(changeDraft(without, { features: [...without.features, "customer_accounts"] })).features).toEqual(["customer_accounts"]);
   });
 
   it("has a localized public URL", () => {

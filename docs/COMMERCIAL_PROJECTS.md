@@ -20,6 +20,18 @@ The page `/bg/konto/izrabotka` ↔ `/en/account/delivery` (a project is opened w
 * the actions the server allows right now: approve the scope, accept the result, ask for changes;
 * change requests and support requests (open to every member of the workspace).
 
+At the top of a project the customer reads (`app/projects/overview.py`, made from what is already stored):
+
+* **what we expect from you**: a scope, result, document or change waiting for their decision, and stages that wait for the
+  client, each with a link to the place on the page; a member without the right to decide is told who decides;
+* **what we are doing**, the last confirmed step with its date, the next result, what the project depends on and how many
+  documents are published, waiting or changed since the last review;
+* **results**: each acceptance criterion of the approved scope with the document or stage that answers it;
+* **scope changes** (`PROJECT_CHANGES_ENABLED`, off): the effect on scope, price and time, and one answer; an amount
+  carries the VAT sentence of the published prices;
+* **the handover list**, once staff publish it: code, domain, access, instructions, tests, backups, who supports it and
+  known limitations.
+
 Staff names and e-mail addresses are never sent to a customer: history entries say "The team". Internal notes are never
 sent. The pages are `noindex`, every API answer is `Cache-Control: no-store`, and the pages hold no data of their own:
 the browser asks the API with the customer session.
@@ -53,12 +65,32 @@ such move). A repeated customer decision answers with the recorded result and wr
 decisions wait on a row lock, so one is recorded and the other repeats it. A decision made on an old revision answers
 409 `project_stale`.
 
+## Creation, scope changes and handover
+
+* A project is created only from an **accepted** quotation of the same inquiry (422 `quotation_required`, 409
+  `quotation_not_accepted`), once per quotation: a repeated or simultaneous request returns the first project. The same
+  title for a different quotation is refused (409 `project_title_exists`). Where quotations are off, no project can be
+  created.
+* A **scope change** is a separate record. It never edits the accepted quotation, the approved proposal version or the
+  scope copy. A draft is visible to staff only; once proposed it is fixed, and another version of it is a new change.
+  The owner or a `billing` member answers once, on the revision they read (409 `change_stale`, `change_closed`); a refusal
+  needs a reason. Changes are proposed and answered from an approved scope until completion, and in maintenance. A change
+  still open when the project is completed cannot be answered (409 `change_not_allowed`) and is not listed among what
+  is expected from the customer; staff withdraw it, or it can be answered once maintenance starts. A production start
+  refuses the flag while `BLOCKER-COM-ACCEPT-01` is open.
+* The **handover list** has eight fixed lines with a state, who holds the thing, a short note and an internal note. Text
+  that looks like a password, key or token is refused before it is stored. It can be published only in client review or
+  later, and only when no line is still pending.
+* When the session ends or the access is taken away, the page empties itself: on the next request, on returning to the
+  tab and when the browser restores the page from its memory.
+
 ## Who may do what
 
 | Action | Owner | `billing` | `member` | Staff administrator | Other staff |
 | --- | --- | --- | --- | --- | --- |
 | Read the workspace's projects | yes | yes | yes | – | – |
 | Approve the scope, accept the result, ask for changes | yes | yes | no (403) | – | – |
+| Answer a proposed scope change | yes | yes | no (403) | – | – |
 | Send a change or support request | yes | yes | yes | – | – |
 | Create a project, edit it, move it, post updates, reply | – | – | – | yes | no (403) |
 | Read every project, with internal notes | – | – | – | yes | no (403) |
@@ -74,7 +106,9 @@ Tables `commercial_projects`, `project_milestones`, `project_events` (migration 
 the owner approves a release; 0026 is already in production, 0027 is in `main` but not deployed). They are separate from `workspace_projects` (the AI Operations portal). A project keeps:
 the workspace, the inquiry, the accepted quotation and the scope snapshot with its version, contract and invoice
 **references** (strings), a maintenance plan key and note, a revision for optimistic concurrency, who approved and when.
-There is no price, no amount and no document in this phase (documents and uploads: Phase 10, uploads stay disabled).
+The project itself has no price or amount. Migration `0036` adds `waiting_on` and `dependency` to a stage, the publication
+time of the handover list, and the tables `document_reviews`, `project_result_links`, `project_changes` (its price effect is
+in euro) and `project_handover_items`.
 
 Constraints in the database: valid status, revision ≥ 1, valid milestone state, valid event kind and author, and a request
 (`change_request`, `support`) always has a state while nothing else has one. One project per accepted quotation (unique
@@ -101,11 +135,14 @@ viewers reach only the catalogue: every project route answers 403 to them, like 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `COMMERCIAL_PROJECTS_ENABLED` | `false` | routes and pages of this phase (API and web) |
+| `PROJECT_CHANGES_ENABLED` | `false` | scope changes and their answer (API; the pages follow it) |
 | `PROJECT_READ_RATE_LIMIT` / `PROJECT_ACTION_RATE_LIMIT` / `PROJECT_RATE_WINDOW_SECONDS` | 120 / 30 / 600 | per customer account |
 
 ## Tests
 
-* `apps/api/tests/test_projects.py` (about 40 tests): flags, creation and idempotency, draft invisible, the whole
+* `apps/web/src/components/account/projectDelivery.test.tsx`, `apps/web/src/components/admin/project-delivery.test.tsx`,
+  `apps/web/e2e/tests/project-delivery.spec.ts` (legal stack): overview, scope change, results, handover, 320 px, sign-out.
+* `apps/api/tests/test_projects.py` (55 tests): flags, creation and idempotency, draft invisible, the whole
   lifecycle, every invalid move, notes and revisions, simultaneous approvals, workspace roles, cross-tenant access, requests,
   milestones and references, staff authorization, audit, erasure and export, database constraints and grants.
 * `apps/api/tests/test_accounts_hardening.py` now includes `/api/projects` in the route check (401 without a session, 403

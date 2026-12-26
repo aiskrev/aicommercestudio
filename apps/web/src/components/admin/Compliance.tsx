@@ -302,7 +302,7 @@ function WithdrawalDetailView({ id, onBack }: { id: string; onBack: () => void }
           </dl>
 
           {!closed && (
-            <form
+            <form method="post"
               className="mt-6 space-y-3"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -607,7 +607,7 @@ function DeadlinePanel({ id, row, onChange }: { id: string; row: DataDetail; onC
         <Field label={t.extensionNotified}>{date(deadline.extension_notified_at)}</Field>
       </dl>
       {row.status === "open" && !deadline.extended_due_at && (
-        <form
+        <form method="post"
           className="space-y-2 rounded-lg border border-white/10 p-3"
           onSubmit={(event) => {
             event.preventDefault();

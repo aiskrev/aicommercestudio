@@ -170,7 +170,7 @@ export function AccountForm({
         </p>
       )}
       {!finished && !missingToken && tokenRead && (
-        <form onSubmit={submit} className="space-y-4" noValidate={false}>
+        <form method="post" onSubmit={submit} className="space-y-4" noValidate={false}>
           {view === "register" && (
             <TextField id="display_name" label={t.displayName} autoComplete="name" required={false} maxLength={120} />
           )}

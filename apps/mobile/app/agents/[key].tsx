@@ -4,6 +4,9 @@ import { useState } from "react";
 import { fill } from "@/core/content";
 import { LIBRARY, agentText, isTeamAgent, workflowText } from "@/core/generated/agent-library";
 import { addAgent } from "@/core/generated/ai-team";
+import { appConfig } from "@/data/config";
+import { changeBrief } from "@/features/enquiry/brief";
+import { withAgent } from "@/features/enquiry/facts";
 import { ProjectPicker } from "@/features/projects/ProjectPicker";
 import { texts } from "@/features/solution/model";
 import { toTeamForm } from "@/features/team/model";
@@ -15,7 +18,7 @@ export default function Agent() {
   const { store, t, c, say } = useApp();
   const router = useRouter();
   const { key } = useLocalSearchParams<{ key: string }>();
-  const [picking, setPicking] = useState<"team" | "solution" | null>(null);
+  const [picking, setPicking] = useState<"team" | "solution" | "enquiry" | null>(null);
   const entry = LIBRARY.find((e) => e.key === key);
   if (!entry) return <NotFound />;
   const x = c.library;
@@ -38,6 +41,7 @@ export default function Agent() {
       </Card>
       {entry.inTeam && isTeamAgent(entry.key) ? <Button icon="users" title={d.useInTeam} onPress={() => setPicking("team")} testID="agent-to-team" /> : <Txt v="small" tone="muted">{d.libraryOnly}</Txt>}
       {workflow ? <Button kind="secondary" icon="plug" title={d.useInBuilder} onPress={() => setPicking("solution")} testID="agent-to-solution" /> : null}
+      {appConfig.projectBrief ? <Button kind="secondary" icon="plus" title={t.enquiry.addAgent} onPress={() => setPicking("enquiry")} testID="agent-to-enquiry" /> : null}
       <Section title={d.departments}><Bullets items={entry.departments.map((k) => c.team.departments.options[k].title)} /></Section>
       <Section title={d.inputs}><Bullets items={text.inputs} /></Section>
       <Section title={d.outputs}><Bullets items={text.outputs} /></Section>
@@ -58,7 +62,11 @@ export default function Agent() {
         onPick={(project) => {
           const action = picking;
           setPicking(null);
-          if (action === "team" && isTeamAgent(entry.key)) {
+          if (action === "enquiry") {
+            changeBrief(store, project.id, (brief) => withAgent(brief, entry.key));
+            say(t.enquiry.added);
+            router.push(`/project/${project.id}/enquiry`);
+          } else if (action === "team" && isTeamAgent(entry.key)) {
             const form = toTeamForm(store.records(project.id).team?.draft);
             // Costs belong to the previous set of agents.
             store.saveDraft(project.id, "team", { ...form, chosen: addAgent(form.chosen, entry.key), costs: undefined });

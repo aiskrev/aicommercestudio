@@ -33,6 +33,7 @@ No blocker was found.
 | Recovery | Staff-assisted. A one-time recovery link resets the password **and** the second factor (new nonce) and revokes existing sessions. There is no self-service e-mail reset until e-mail delivery is configured and approved. |
 | Read-only | The client router has only GET data routes plus the authentication POSTs. Any other method answers 405. |
 | Data shown | Agents (name, status, environment, approved version number — no prompts, tools or providers); evaluation summaries (dataset, versions, passed/total, `simulated`); incidents (number, title, severity, impact, status, dates, the client summary, and a status history without internal notes); and an explicit "not connected" monitoring note. There is no billing or payment collection and no write access. |
+| Monthly reports | Approved and superseded versions only, and only while the module `reports` is on ([VALUE_REPORT.md](VALUE_REPORT.md)). Drafts, who prepared them and the staff inputs are never sent. Two more GET routes; the portal stays read-only. |
 | Audit | Logins, failed logins, failed codes, enrolments and every data view (`ops.portal_viewed` with the resource) are recorded with the organisation and appear in the organisation's audit view for staff. |
 
 ## Before a public release (not done)

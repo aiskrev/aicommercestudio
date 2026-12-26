@@ -101,7 +101,7 @@ export function LeadsTable() {
 
       <Panel className="mb-6">
         <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-[1fr_auto_auto_auto]">
-          <form onSubmit={onSearch} role="search" className="flex gap-2 sm:col-span-3 xl:col-span-1">
+          <form method="post" onSubmit={onSearch} role="search" className="flex gap-2 sm:col-span-3 xl:col-span-1">
             <label htmlFor="lead-search" className="sr-only">
               {t.search}
             </label>
@@ -290,7 +290,7 @@ export function LeadsTable() {
                         {lead.name}
                       </Link>
                       <p className="text-xs text-slate-400">
-                        {lead.company} · {lead.email}
+                        {lead.company ? `${lead.company} · ` : ""}{lead.email}
                       </p>
                       <p className="font-mono text-[11px] text-slate-400">
                         #{lead.reference}

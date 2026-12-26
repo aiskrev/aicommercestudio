@@ -111,6 +111,23 @@ export function normaliseDraft(draft: ConfiguratorDraft): ConfiguratorDraft {
   return next;
 }
 
+/**
+ * Applies one change to the visitor's own answers. The draft keeps every answer that was given, also the ones that do
+ * not apply to the current project type: `normaliseDraft` decides what is shown and sent, so going back to the earlier
+ * type brings the rest of the answers back. Taking the accounts away is the one change that removes another answer: a
+ * dashboard must not return by itself later.
+ */
+export function changeDraft(draft: ConfiguratorDraft, patch: Partial<ConfiguratorDraft>): ConfiguratorDraft {
+  const next = { ...draft, ...patch };
+  if (patch.features && !patch.features.includes("customer_accounts")) next.features = patch.features.filter((feature) => feature !== "user_dashboard");
+  return next;
+}
+
+/** Features the visitor chose that do not apply to the current project type (kept, not sent). */
+export function setAsideFeatures(draft: ConfiguratorDraft): FeatureKey[] {
+  return OPTIONS.features.filter((feature) => draft.features.includes(feature) && !isFeatureAvailable(draft.project_type, feature));
+}
+
 export const STEPS = ["type", "scope", "features", "design", "operations", "business", "review"] as const;
 export type StepKey = (typeof STEPS)[number];
 
@@ -147,6 +164,44 @@ export interface ReviewItem {
   band: ReviewBand | null;
 }
 
+export type DriverEffect = "published" | "assessment" | "included" | "shared" | "package" | "third_party";
+
+/** One thing the price of the configuration depends on (apps/api/app/configurator/explain.py). */
+export interface ReviewDriver {
+  key: string;
+  effect: DriverEffect;
+  /** The priced line it belongs to. */
+  item: string | null;
+  /** Without this one condition another package would fit. */
+  switches_package: boolean;
+}
+
+export interface ReviewTotals {
+  one_time_from: number;
+  monthly_from: number;
+  primary_priced: boolean;
+}
+
+export interface ReviewScope {
+  key: "minimal" | "extended";
+  /** The answers in which the scope may differ from the visitor's own; the others are the same. */
+  answers: Pick<ConfiguratorAnswers, "features" | "operations" | "design_level" | "interactive_elements">;
+  added: string[];
+  removed: string[];
+  package: PackageKey;
+  delivery: "fixed_scope" | "staged";
+  items: ReviewItem[];
+  unpriced: string[];
+  totals: ReviewTotals;
+}
+
+export interface ReviewExplanation {
+  why: string[];
+  drivers: ReviewDriver[];
+  open_questions: string[];
+  scopes: ReviewScope[];
+}
+
 export interface ConfiguratorReview {
   model_version: string;
   schedule_version: string;
@@ -162,8 +217,10 @@ export interface ConfiguratorReview {
   unpriced: string[];
   assumptions: string[];
   exclusions: string[];
-  totals: { one_time_from: number; monthly_from: number; primary_priced: boolean };
+  totals: ReviewTotals;
   human_review: { required: true; reasons: string[] };
+  /** Absent in stored reviews and in the answers of an API older than this page. */
+  explanation?: ReviewExplanation;
 }
 
 /** Keys the server can return (shared model file); the content test requires a label for each in both languages. */
@@ -172,6 +229,9 @@ export const ASSUMPTION_KEYS: string[] = model.assumption_keys;
 export const EXCLUSION_KEYS: string[] = model.exclusion_keys;
 export const REVIEW_REASONS: string[] = model.review_reasons;
 export const RULE_KEYS: string[] = model.rules;
+export const WHY_KEYS: string[] = model.why_keys;
+export const DRIVER_KEYS: string[] = model.driver_keys;
+export const OPEN_QUESTION_KEYS: string[] = model.open_question_keys;
 
 /** The packages as the configurator knows them; lib/project-packages.test.ts keeps them equal to PROJECT_PACKAGES. */
 export const MODEL_PACKAGES = model.packages as Record<PackageKey, { service: string; priced: boolean; delivery: "fixed_scope" | "staged"; care_plan: string | null }>;

@@ -41,6 +41,11 @@ holds these sections:
 * risks with mitigations;
 * commercial terms: pricing basis, payment terms, validity, notes.
 
+With `PROPOSAL_DOCUMENTS_ENABLED` (off by default) also: the client's need, what is known from the client, support after
+the handover and open questions. An empty one is not stored at all, so older versions stay byte for byte as they were.
+**Staff notes** (`internal_notes`) are a separate column of the version: they are never part of the content, the client's
+view or the client's PDF.
+
 ### Generated first drafts
 
 `generate: true` assembles version 1 (`origin: generated_draft`) **deterministically** from the
@@ -52,6 +57,11 @@ opportunity record:
 * Every other section gets a bracketed placeholder for a person to replace.
 * **All commercial fields** get the placeholder `[ПОПЪЛВА СЕ ОТ ЧОВЕК]` / `[TO BE COMPLETED BY A PERSON]`.
 * The draft follows the lead's language.
+
+With the added sections on, the draft also takes what the client explicitly sent (the form, the project brief, the
+configuration): the need, the facts and the questions still open. A wish for a date is marked as unconfirmed. Amounts and
+results of calculators go to the staff notes only, with their origin and version, and never become part of the offer.
+What nobody filled in is listed as missing.
 
 It does not call a language model. A future LLM drafter would plug into the same function and inherit
 the same rules: drafts only, commercial fields left to a person, the same review checks.
@@ -67,6 +77,7 @@ the same rules: drafts only, commercial fields left to a person, the same review
 | A price outside the commercial section | no — the reviewer must acknowledge it |
 | A staffing number ("3 engineers", „2 разработчици“) | no — the reviewer must acknowledge it |
 | An empty section | no — the reviewer must acknowledge it |
+| Questions still open | no — the reviewer must acknowledge it |
 
 ### Status and decisions
 
@@ -85,6 +96,15 @@ draft / in_review / rejected → withdrawn (closed)
 * Every action names `expected_revision`; a stale one gets 409.
 * Versions are append-only in the database: a trigger refuses any UPDATE except the `SET NULL` of a
   deleted author. History is shown with the author, origin, change note and the changed sections.
+
+### Comparison, new versions and documents
+
+* `GET …/diff?from=&to=` compares two versions by what a change means: price, dates, scope, and staff notes apart.
+* An approved proposal never changes. `POST …/revise` starts a draft that names the one it replaces (`supersedes_id`) and
+  continues its version numbers. It goes through the same review and approval; until it is approved and published, the
+  earlier one stands. One new version at a time (409 `revision_exists`).
+* `GET …/document?version=&audience=client|internal` returns a PDF made from the stored version. The client's file has no
+  staff notes; an unapproved version is marked as a draft.
 
 **Single administrator.** A second-person approval is not required, because the business currently
 has one administrator. The approval is always an explicit, audited human action. When more staff join,

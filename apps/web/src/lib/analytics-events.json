@@ -1,0 +1,90 @@
+{
+  "tools": [
+    "advisor",
+    "readiness",
+    "team",
+    "roi",
+    "finder",
+    "solution",
+    "agents",
+    "cloud_maturity",
+    "devops_maturity",
+    "observability",
+    "ecommerce_architecture",
+    "data_integration",
+    "ai_governance",
+    "ai_ops_readiness",
+    "finops"
+  ],
+  "tool_events": {
+    "tool_opened": "the tool is shown",
+    "tool_started": "the first answer or input",
+    "step_completed": "the next step is opened",
+    "tool_completed": "a result is shown",
+    "export_requested": "a print, copy or download is asked for"
+  },
+  "funnel_events": {
+    "goal_selected": {
+      "when": "a goal is chosen on the home page",
+      "values": [
+        "new_site",
+        "more_orders",
+        "stop_manual_transfer",
+        "connect_systems",
+        "reliability",
+        "support"
+      ]
+    },
+    "guide_completed": {
+      "when": "the tool guide shows a recommendation"
+    },
+    "care_guide_completed": {
+      "when": "the care guide shows its answer"
+    },
+    "brief_updated": {
+      "when": "a tool result is added to the summary or replaced in it",
+      "values": [
+        "advisor",
+        "readiness",
+        "team",
+        "roi",
+        "roi_comparison",
+        "finder",
+        "solution",
+        "agents",
+        "cloud_maturity",
+        "devops_maturity",
+        "observability",
+        "ecommerce_architecture",
+        "data_integration",
+        "ai_governance",
+        "ai_ops_readiness",
+        "finops",
+        "demo",
+        "care",
+        "total_cost"
+      ]
+    },
+    "contact_started": {
+      "when": "the first field of the contact form is changed"
+    },
+    "configurator_started": {
+      "when": "the first answer in the configurator"
+    },
+    "configurator_step_completed": {
+      "when": "the next step of the configurator is opened"
+    },
+    "configurator_completed": {
+      "when": "the server returns the review"
+    },
+    "quote_basket_updated": {
+      "when": "the basket was changed successfully"
+    },
+    "quote_request_submitted": {
+      "when": "the API confirmed a quote request"
+    },
+    "consultation_requested": {
+      "when": "the API confirmed another enquiry"
+    }
+  }
+}

@@ -334,7 +334,7 @@ function SendToTeam({
         </Button>
       </div>
       {open && (
-        <form id="readiness-send-form" onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-label={content.title} aria-busy={submitting || undefined}>
+        <form method="post" id="readiness-send-form" onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-label={content.title} aria-busy={submitting || undefined}>
           <p className="text-xs text-fg-subtle">{content.requiredNote}</p>
           <div ref={summaryRef} tabIndex={-1} aria-live="assertive" className="outline-none empty:hidden">
             {formError && (

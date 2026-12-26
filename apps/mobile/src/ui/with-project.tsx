@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 
 import type { Project, ToolKey, ToolRecord } from "@/data/projects";
 import { useApp, useProject } from "@/ui/app-context";
+import { ContactLinks } from "@/ui/ContactLinks";
 import { Button, Empty, Screen } from "@/ui/kit";
 
 export interface ProjectProps { project: Project; records: Partial<Record<ToolKey, ToolRecord>> }
@@ -14,6 +15,7 @@ export function NotFound() {
     <Screen testID="not-found">
       <Stack.Screen options={{ title: t.common.notFoundTitle }} />
       <Empty title={t.common.notFoundTitle} text={t.common.notFoundText} action={<Button title={t.common.toHome} onPress={() => router.dismissTo("/")} />} />
+      <ContactLinks />
     </Screen>
   );
 }

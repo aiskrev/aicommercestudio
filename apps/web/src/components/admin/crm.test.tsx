@@ -135,7 +135,7 @@ describe("LeadCrm", () => {
     await waitFor(() => expect(calls.some((c) => c.init?.method === "PUT")).toBe(true));
     const put = calls.find((c) => c.init?.method === "PUT")!;
     expect(put.path).toBe("/api/admin/leads/l1/owner");
-    expect(JSON.parse(String(put.init?.body))).toEqual({ owner_id: "a1" });
+    expect(JSON.parse(String(put.init?.body))).toEqual({ owner_id: "a1", expected_owner_id: null });
 
     const add = screen.getByTestId("task-form");
     await user.type(within(add).getByLabelText(t.tasks.text), "Позвънете на клиента");

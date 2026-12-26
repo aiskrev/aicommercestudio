@@ -3,24 +3,32 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
-from sqlalchemy import func, select, text
+from alembic import command
+from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.exc import DBAPIError
 
 from app import release_gates
 from app.config import Settings, get_settings
+from app.crm.schedule import today as local_today
 from app.models import AuditLog, Lead, utcnow
 from app.opportunities import configured, drafts
 from app.opportunities.models import LeadProposal
 from app.quotations import service
 from app.quotations.models import Quotation
 from app.security import hash_token
+from tests import pdf_text
+from tests.conftest import TEST_DATABASE_URL, alembic_config, recreate_database
 from tests.test_catalogue_api import staff_client
 from tests.test_configurator import answers, store
 from tests.test_configurator import submission as configurator_submission
+from tests.test_migration_legal_populated import _counts, _populate
 from tests.test_opportunities import COMPLETE
 from tests.test_quote_basket import configuration, contact, extra
 
@@ -581,3 +589,245 @@ def test_the_release_blocker_keeps_quotations_out_of_production_until_the_wordin
     assert "BLOCKER-COM-ACCEPT-01" in str(error.value)
     monkeypatch.setattr(release_gates, "QUOTATION_ACCEPTANCE_WORDING_APPROVED", True)
     assert isinstance(_production(quotations_enabled=True), Settings)
+
+
+# --- New versions, replaced quotations, two open ones, the PDF --------------------------------------------
+
+
+@pytest.fixture
+def documents_on(monkeypatch, enabled):
+    monkeypatch.setattr(get_settings(), "proposal_documents_enabled", True)
+
+
+def revised(admin_client, lead, proposal, **changes) -> dict:
+    """An approved new version of an approved proposal."""
+    base = f"/api/admin/leads/{lead}/proposals"
+    new = admin_client.post(f"{base}/{proposal['id']}/revise", json={"expected_revision": proposal["revision"]}).json()
+    body = {
+        "expected_revision": new["revision"],
+        "content": {**COMPLETE, **changes},
+        "change_note": "Agreed changes",
+        "internal_notes": "STAFF-ONLY margin",
+    }
+    new = admin_client.post(f"{base}/{new['id']}/versions", json=body).json()
+    new = move(admin_client, lead, new, "submit").json()
+    new = move(admin_client, lead, new, "approve", note="Checked", acknowledge_warnings=True).json()
+    assert new["status"] == "approved", new
+    return new
+
+
+def test_a_newer_version_replaces_the_link_of_the_earlier_one(client, admin_client, documents_on, configured_lead, db):
+    proposal, old_token = published(admin_client, configured_lead)
+    new = revised(admin_client, configured_lead, proposal, scope="The newer scope")
+    # Preparing and approving the new version changes nothing for the client: only publishing does.
+    assert client.post(f"{PUBLIC}/view", json={"token": old_token}).json()["open"] is True
+    response = publish(admin_client, configured_lead, new)
+    assert response.status_code == 201, response.text
+    token = response.json()["token"]
+    current = client.post(f"{PUBLIC}/view", json={"token": token}).json()
+    assert current["open"] is True and current["version"] == 3 and current["content"]["scope"] == "The newer scope"
+    assert "STAFF-ONLY" not in json.dumps(current) and "Agreed changes" not in json.dumps(current)
+    old = client.post(f"{PUBLIC}/view", json={"token": old_token}).json()
+    assert old["status"] == "superseded" and old["open"] is False and old["content"] is None
+    assert old["document"] is False and token not in json.dumps(old)
+    assert decision(client, old_token).json()["code"] == "quotation_closed"
+    assert client.post(f"{PUBLIC}/document", json={"token": old_token}).json()["code"] == "quotation_closed"
+    # Staff see which one replaced it; the answer to the new one is recorded as usual, once.
+    staff = admin_client.get(url(configured_lead, proposal)).json()
+    assert staff["status"] == "superseded"
+    assert staff["superseded_by_id"] == admin_client.get(url(configured_lead, new)).json()["id"]
+    assert decision(client, token).status_code == 200 and decision(client, token).status_code == 200
+    assert decision(client, token, decision="decline").json()["code"] == "quotation_closed"
+    actions = [
+        a
+        for (a,) in db.execute(select(AuditLog.action).where(AuditLog.action.like("quotation.%")).order_by(AuditLog.id))
+    ]
+    assert actions == ["quotation.published", "quotation.superseded", "quotation.published", "quotation.accepted"]
+    timeline = {i["action"] for i in admin_client.get(f"/api/admin/leads/{configured_lead}/timeline").json()}
+    assert "quotation.superseded" in timeline
+    # Everywhere that knows only the five older states it reads as withdrawn.
+    old_row = db.scalar(select(Quotation).where(Quotation.superseded_by_id.is_not(None)))
+    assert service.effective_status(old_row) == "withdrawn" and service.detailed_status(old_row) == "superseded"
+
+
+def test_two_open_quotations_are_an_explicit_choice(client, admin_client, documents_on, configured_lead, db):
+    _first, first_token = published(admin_client, configured_lead)
+    second = approved(admin_client, configured_lead)
+    refused = publish(admin_client, configured_lead, second)
+    assert refused.status_code == 409 and refused.json()["code"] == "other_quotation_live"
+    assert publish(admin_client, configured_lead, second, other_live="both").status_code == 422
+    kept = publish(admin_client, configured_lead, second, other_live="keep")
+    assert kept.status_code == 201
+    second_token = kept.json()["token"]
+    for token in (first_token, second_token):
+        assert client.post(f"{PUBLIC}/view", json={"token": token}).json()["open"] is True
+    # An answer to one does not answer the other.
+    assert decision(client, first_token, decision="decline").status_code == 200
+    assert client.post(f"{PUBLIC}/view", json={"token": second_token}).json()["open"] is True
+    third = approved(admin_client, configured_lead)
+    replaced = publish(admin_client, configured_lead, third, other_live="replace")
+    assert replaced.status_code == 201
+    assert client.post(f"{PUBLIC}/view", json={"token": second_token}).json()["status"] == "superseded"
+    # What was already answered is never touched.
+    assert client.post(f"{PUBLIC}/view", json={"token": first_token}).json()["status"] == "declined"
+
+
+def test_an_accepted_version_stays_accepted_when_a_newer_one_is_published(
+    client, admin_client, documents_on, configured_lead
+):
+    proposal, token = published(admin_client, configured_lead)
+    assert decision(client, token).status_code == 200
+    new = revised(admin_client, configured_lead, proposal)
+    refused = publish(admin_client, configured_lead, new)
+    assert refused.status_code == 409 and refused.json()["code"] == "earlier_accepted"
+    assert publish(admin_client, configured_lead, new, other_live="keep").status_code == 201
+    assert client.post(f"{PUBLIC}/view", json={"token": token}).json()["status"] == "accepted"
+
+
+def test_an_expired_quotation_does_not_stop_another_one(client, admin_client, documents_on, configured_lead, db):
+    _proposal, _token = published(admin_client, configured_lead)
+    db.scalar(select(Quotation)).valid_until = local_today() - timedelta(days=1)
+    db.commit()
+    assert publish(admin_client, configured_lead, approved(admin_client, configured_lead)).status_code == 201
+
+
+def test_while_the_switch_is_off_two_proposals_are_published_as_before(admin_client, enabled, configured_lead):
+    published(admin_client, configured_lead)
+    assert publish(admin_client, configured_lead, approved(admin_client, configured_lead)).status_code == 201
+
+
+@pytest.mark.parametrize("answer_first", [True, False])
+def test_an_answer_and_a_replacement_at_the_same_moment(
+    client, admin_client, documents_on, configured_lead, db, answer_first
+):
+    """Whoever gets the row first wins, and the other one is told: never both an accepted and a replaced quotation."""
+    proposal, token = published(admin_client, configured_lead)
+    new = revised(admin_client, configured_lead, proposal)
+    results: dict[str, int] = {}
+    barrier = threading.Barrier(2)
+
+    def run(name, call, late):
+        barrier.wait()
+        time.sleep(0.05 if late else 0)
+        results[name] = call().status_code
+
+    threads = [
+        threading.Thread(target=run, args=("answer", lambda: decision(client, token), not answer_first)),
+        threading.Thread(
+            target=run, args=("publish", lambda: publish(admin_client, configured_lead, new), answer_first)
+        ),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    db.expire_all()
+    old = db.scalar(select(Quotation).where(Quotation.proposal_id == uuid.UUID(proposal["id"])))
+    if results["answer"] == 200:
+        assert (old.status, old.superseded_by_id, results["publish"]) == ("accepted", None, 409)
+    else:
+        assert (old.status, results["answer"], results["publish"]) == ("withdrawn", 409, 201)
+        assert old.superseded_by_id is not None
+
+
+def test_the_validity_date_is_a_local_day(admin_client, documents_on, configured_lead, db):
+    """22:30 UTC on the last day is already the next day in Sofia: the offer has expired there."""
+    published(admin_client, configured_lead)
+    row = db.scalar(select(Quotation))
+    row.valid_until = date(2026, 6, 30)
+    assert service.effective_status(row, local_today(datetime(2026, 6, 30, 20, 59, tzinfo=UTC))) == "published"
+    assert service.effective_status(row, local_today(datetime(2026, 6, 30, 21, 1, tzinfo=UTC))) == "expired"
+    db.rollback()
+
+
+def test_the_link_holder_downloads_the_same_text_as_a_pdf(client, admin_client, documents_on, configured_lead, db):
+    proposal, first_token = published(admin_client, configured_lead)
+    new = revised(admin_client, configured_lead, proposal, scope="Обхватът на новата версия")
+    until = local_today() + timedelta(days=20)
+    token = publish(admin_client, configured_lead, new, valid_until=until.isoformat()).json()["token"]
+    view = client.post(f"{PUBLIC}/view", json={"token": token}).json()
+    assert view["document"] is True
+    response = client.post(f"{PUBLIC}/document", json={"token": token})
+    assert response.status_code == 200 and response.headers["content-type"] == "application/pdf"
+    assert response.headers["cache-control"] == "no-store" and token not in response.headers["content-disposition"]
+    words = pdf_text.text(response.content)
+    assert "Обхватът на новата версия" in words and view["reference"] in words and until.strftime("%d.%m.%Y") in words
+    for secret in ("STAFF-ONLY", "Agreed changes", "Checked", "test.user@example.com", "admin.test@example.com", token):
+        assert secret not in words, secret
+    # Downloading is not a view, and an unknown link is the same plain 404.
+    assert db.scalar(select(func.sum(Quotation.view_count))) == 1
+    assert client.post(f"{PUBLIC}/document", json={"token": "a" * 43}).status_code == 404
+    # After the validity date the text can still be read, and the document says so.
+    db.execute(
+        text("UPDATE quotations SET valid_until = :d WHERE superseded_by_id IS NULL"),
+        {"d": local_today() - timedelta(days=1)},
+    )
+    db.commit()
+    expired = pdf_text.text(client.post(f"{PUBLIC}/document", json={"token": token}).content)
+    assert "The validity period has passed" in expired
+    assert first_token != token
+
+
+def test_the_pdf_needs_both_switches(client, admin_client, enabled, configured_lead, monkeypatch):
+    _proposal, token = published(admin_client, configured_lead)
+    assert client.post(f"{PUBLIC}/view", json={"token": token}).json()["document"] is False
+    assert client.post(f"{PUBLIC}/document", json={"token": token}).status_code == 404
+    monkeypatch.setattr(get_settings(), "proposal_documents_enabled", True)
+    monkeypatch.setattr(get_settings(), "quotations_enabled", False)
+    assert client.post(f"{PUBLIC}/document", json={"token": token}).status_code == 404
+
+
+def test_the_acceptance_wording_gate_stays_closed():
+    from app import release_gates
+
+    assert release_gates.QUOTATION_ACCEPTANCE_WORDING_APPROVED is False
+
+
+def test_migration_0035_on_a_populated_database():
+    name = "acs_migration_0035"
+    target = TEST_DATABASE_URL.rsplit("/", 1)[0] + f"/{name}"
+    recreate_database(name)
+    cfg = alembic_config(target)
+    command.upgrade(cfg, "0025")
+    engine = create_engine(target)
+    version = text(
+        "INSERT INTO lead_proposal_versions (id, proposal_id, number, origin, content, created_at) "
+        "VALUES (gen_random_uuid(), :p, :n, 'human', CAST(:c AS jsonb), now())"
+    )
+    try:
+        _populate(engine)
+        command.upgrade(cfg, "0034")
+        proposal = uuid.uuid4()
+        with engine.begin() as conn:
+            lead = conn.execute(text("SELECT id FROM leads LIMIT 1")).scalar_one()
+            conn.execute(
+                text(
+                    "INSERT INTO lead_proposals (id, lead_id, kind, title, status, current_version, revision, "
+                    "created_at, updated_at) VALUES (:p, :l, 'proposal', 'Old', 'draft', 1, 1, now(), now())"
+                ),
+                {"p": proposal, "l": lead},
+            )
+            conn.execute(version, {"p": proposal, "n": 1, "c": json.dumps(COMPLETE)})
+        before = _counts(engine)
+        command.upgrade(cfg, "0035")
+        assert _counts(engine) == before
+        with engine.connect() as conn:
+            row = conn.execute(text("SELECT content, internal_notes FROM lead_proposal_versions")).one()
+        assert row.content == COMPLETE and row.internal_notes is None
+        for statement in ("content = '{}'::jsonb", "internal_notes = 'x'"):
+            with pytest.raises(DBAPIError, match="append-only"), engine.begin() as conn:
+                conn.execute(text(f"UPDATE lead_proposal_versions SET {statement}"))  # noqa: S608 - fixed statements
+        # Down and up again: the trigger still guards the older columns.
+        command.downgrade(cfg, "0034")
+        with pytest.raises(DBAPIError, match="append-only"), engine.begin() as conn:
+            conn.execute(text("UPDATE lead_proposal_versions SET content = '{}'::jsonb"))
+        command.upgrade(cfg, "0035")
+        # With text an earlier release cannot read the downgrade stops instead of losing it.
+        with engine.begin() as conn:
+            conn.execute(version, {"p": proposal, "n": 2, "c": json.dumps({**COMPLETE, "need": "x"})})
+        with pytest.raises(RuntimeError, match="export them first"):
+            command.downgrade(cfg, "0034")
+        with engine.connect() as conn:
+            assert conn.execute(text("SELECT count(*) FROM lead_proposal_versions")).scalar_one() == 2
+    finally:
+        engine.dispose()

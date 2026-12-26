@@ -71,7 +71,7 @@ def load_context(db: Session, admin: AdminContext, organization_id: uuid.UUID) -
     return OpsContext(admin=admin, organization=membership.organization, membership=membership)
 
 
-MODULES = ("registry", "evaluations", "observability", "incidents", "changes")
+MODULES = ("registry", "evaluations", "observability", "incidents", "changes", "reports")
 
 
 def module_enabled(module: str) -> bool:

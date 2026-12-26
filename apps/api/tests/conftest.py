@@ -62,7 +62,13 @@ API_ROOT = Path(__file__).resolve().parents[1]
 ADMIN_EMAIL = "admin.test@example.com"
 ADMIN_PASSWORD = "Test-Password-2026"
 TABLES = [
+    "site_check_reports",
+    "lead_work_events",
     "lead_tasks",
+    "project_handover_items",
+    "project_changes",
+    "project_result_links",
+    "document_reviews",
     "document_comments",
     "document_approvals",
     "project_document_versions",
@@ -110,6 +116,7 @@ TABLES = [
     "portal_sessions",
     "portal_tokens",
     "portal_users",
+    "ops_value_reports",
     "ops_change_events",
     "ops_changes",
     "ops_incident_events",

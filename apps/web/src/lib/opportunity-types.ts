@@ -36,6 +36,8 @@ export const PROPOSAL_KINDS = ["proposal", "sow"] as const;
 export const PROPOSAL_STATUSES = ["draft", "in_review", "approved", "rejected", "withdrawn"] as const;
 export const PROPOSAL_ACTIONS = ["submit", "approve", "reject", "reopen", "withdraw"] as const;
 export const PROPOSAL_SECTIONS = [
+  "need",
+  "facts",
   "scope",
   "deliverables",
   "assumptions",
@@ -45,8 +47,12 @@ export const PROPOSAL_SECTIONS = [
   "acceptance_criteria",
   "milestones",
   "risks",
+  "support",
+  "questions",
   "commercial",
 ] as const;
+/** Offered only while proposal documents are on; the API refuses them otherwise and leaves empty ones out. */
+export const ADDED_SECTIONS: readonly ProposalSection[] = ["need", "facts", "support", "questions"];
 
 export type ServiceDomain = (typeof SERVICE_DOMAINS)[number];
 export type DiscoveryStatus = (typeof DISCOVERY_STATUSES)[number];
@@ -93,6 +99,10 @@ export interface Opportunity {
 }
 
 export interface ProposalContent {
+  need?: string;
+  facts?: string[];
+  support?: string[];
+  questions?: string[];
   scope: string;
   deliverables: string[];
   assumptions: string[];
@@ -114,7 +124,8 @@ export interface Finding {
     | "signature_wording"
     | "price_outside_commercial"
     | "staffing_claim"
-    | "empty_section";
+    | "empty_section"
+    | "open_questions";
   section: ProposalSection;
   blocking: boolean;
 }
@@ -131,6 +142,28 @@ export interface VersionMeta {
 export interface VersionDetail extends VersionMeta {
   content: ProposalContent;
   findings: Finding[];
+  missing_sections?: ProposalSection[];
+  internal_notes?: string;
+}
+
+export interface DiffItem {
+  label: string | null;
+  text: string;
+}
+
+export interface ProposalDiff {
+  from_version: number;
+  to_version: number;
+  changes: {
+    group: "scope" | "price" | "date" | "internal";
+    section: string;
+    field: string | null;
+    before: string | null;
+    after: string | null;
+    added: DiffItem[];
+    removed: DiffItem[];
+    reordered: boolean;
+  }[];
 }
 
 export interface Proposal {
@@ -146,6 +179,7 @@ export interface Proposal {
   decision_note: string | null;
   approved_version: number | null;
   approved_at: string | null;
+  supersedes_id?: string | null;
   created_at: string;
   updated_at: string;
   versions: VersionMeta[];
@@ -164,6 +198,10 @@ export const ALLOWED_ACTIONS: Record<ProposalStatus, ProposalAction[]> = {
 /** Proposal sections as editable text: lists one item per line, structured rows separated by " | ". */
 export function contentToText(content: ProposalContent): Record<ProposalSection, string> {
   return {
+    need: content.need ?? "",
+    facts: (content.facts ?? []).join("\n"),
+    support: (content.support ?? []).join("\n"),
+    questions: (content.questions ?? []).join("\n"),
     scope: content.scope,
     deliverables: content.deliverables.join("\n"),
     assumptions: content.assumptions.join("\n"),
@@ -187,7 +225,15 @@ const cells = (line: string) => line.split("|").map((cell) => cell.trim());
 export function textToContent(text: Record<ProposalSection, string>, commercial: ProposalContent["commercial"]): ProposalContent {
   const party = (value: string): "client" | "provider" | "shared" =>
     value === "client" || value === "provider" ? value : "shared";
+  // An empty added section is not sent at all: the stored text stays as it was before these sections existed.
+  const added = {
+    ...(text.need.trim() && { need: text.need.trim() }),
+    ...(lines(text.facts).length > 0 && { facts: lines(text.facts) }),
+    ...(lines(text.support).length > 0 && { support: lines(text.support) }),
+    ...(lines(text.questions).length > 0 && { questions: lines(text.questions) }),
+  };
   return {
+    ...added,
     scope: text.scope.trim(),
     deliverables: lines(text.deliverables),
     assumptions: lines(text.assumptions),

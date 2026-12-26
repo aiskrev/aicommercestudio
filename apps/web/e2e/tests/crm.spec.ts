@@ -1,33 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, type BrowserContext, expect, type Page, test } from "@playwright/test";
 
+import { staffState } from "./support/staff";
+
 // The admin CRM (docs/ADMIN_CRM.md): the owner of an enquiry, follow-up tasks, the overview and the export. It extends
 // the existing admin and needs no flag; it runs on the default e2e stack with the bootstrap administrator.
-const email = process.env.ADMIN_BOOTSTRAP_EMAIL ?? "";
-const password = process.env.ADMIN_BOOTSTRAP_PASSWORD ?? "";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-
-async function login(page: Page) {
-  await page.goto("/admin/login");
-  await page.getByLabel("Имейл").fill(email);
-  await page.getByLabel("Парола").fill(password);
-  await page.getByRole("button", { name: "Вход" }).click();
-  await page.waitForURL(/\/admin$/);
-}
 
 test.describe("admin CRM", () => {
   test.describe.configure({ mode: "serial" });
   const company = `CRM Фирма ${Date.now()}`;
   const taskTitle = `Изпратете оферта на клиента ${Date.now()}`;
   let leadId = "";
-  // One sign-in for the whole file: the login is limited per address and the rest of the suite signs in too.
   let state: Awaited<ReturnType<BrowserContext["storageState"]>>;
 
   test.beforeAll(async ({ browser }) => {
-    const context = await browser.newContext();
-    await login(await context.newPage());
-    state = await context.storageState();
-    await context.close();
+    state = await staffState(browser);
   });
 
   async function session(browser: Browser, viewport = { width: 1280, height: 900 }): Promise<Page> {

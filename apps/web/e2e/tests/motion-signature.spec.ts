@@ -70,6 +70,8 @@ test.describe("no motion preference, fine pointer", () => {
     await page.goto("/bg");
     const hero = page.locator(".vl-hero");
     for (const name of ["globe", "morphing-text", "border-beam", "dock", "3d-card", "animated-list"]) {
+      // A demo mounts when its tile comes within 200 px of the screen (LiveDemo.tsx).
+      await page.locator(`[data-demo="${name}"]`).scrollIntoViewIfNeeded();
       await expect(page.locator(`[data-demo="${name}"]`)).toHaveAttribute("data-mounted", "true", { timeout: 8000 });
     }
     const names = await page.evaluate(() => document.getAnimations().map((a) => (a as CSSAnimation).animationName).filter(Boolean));

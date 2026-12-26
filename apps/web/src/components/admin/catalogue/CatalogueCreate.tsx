@@ -89,7 +89,7 @@ export function CatalogueCreate() {
     <>
       {header}
       <Panel>
-        <form onSubmit={submit} className="grid max-w-2xl gap-5" noValidate>
+        <form method="post" onSubmit={submit} className="grid max-w-2xl gap-5" noValidate>
           {message && (
             <Alert tone="error" role="alert">
               {message}

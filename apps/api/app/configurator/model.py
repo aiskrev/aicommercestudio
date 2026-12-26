@@ -87,6 +87,8 @@ class Review:
     delivery: str
     items: tuple[Item, ...]
     included: tuple[str, ...]
+    #: Everything without a published price, a line of `items` without a band included: the quote list, the proposal
+    #: draft and the questions to the client read only this.
     unpriced: tuple[str, ...]
     assumptions: tuple[str, ...]
     exclusions: tuple[str, ...]
@@ -116,6 +118,23 @@ def violations(answers: Answers) -> list[str]:
     return found
 
 
+def store_complete_causes(answers: Answers) -> tuple[str, ...]:
+    """Why a store needs the complete package (`why_keys` or `feature:<name>`). Empty: the starter store fits."""
+    causes: list[str] = []
+    if answers.products != "up_to_50":
+        causes.append("catalogue_over_50")
+    if answers.store_migration:
+        causes.append("store_migration")
+    if answers.content_migration:
+        causes.append("content_migration")
+    if answers.design_level != "standard":
+        causes.append("bespoke_design")
+    if answers.languages == "three_plus":
+        causes.append("three_plus_languages")
+    causes.extend(f"feature:{name}" for name in answers.features if name in MODEL["store_complete_triggers"])
+    return tuple(causes)
+
+
 def recommend(answers: Answers) -> str:
     """The package the answers lead to. Custom engineering is never downgraded to a fixed scope."""
     kind = answers.project_type
@@ -125,15 +144,7 @@ def recommend(answers: Answers) -> str:
         return "business_website"
     if kind == "custom_application":
         return "custom_web_app"
-    simple = (
-        answers.products == "up_to_50"
-        and not answers.store_migration
-        and not answers.content_migration
-        and answers.design_level == "standard"
-        and answers.languages != "three_plus"
-        and not set(answers.features) & set(MODEL["store_complete_triggers"])
-    )
-    return "store_setup" if simple else "store_complete"
+    return "store_complete" if store_complete_causes(answers) else "store_setup"
 
 
 def review(answers: Answers) -> Review:
@@ -148,10 +159,10 @@ def review(answers: Answers) -> Review:
     features = set(answers.features)
     included = [name for name in MODEL["included_features"][package] if name in features]
 
-    items: list[Item] = [
-        Item("package", package, package, pricing.band("service", service) if definition["priced"] else None)
-    ]
-    unpriced: list[str] = [] if definition["priced"] else ["package_scope"]
+    # An offer that has left the schedule is assessed like one that never had a price.
+    package_band = pricing.band("service", service) if definition["priced"] else None
+    items: list[Item] = [Item("package", package, package, package_band)]
+    unpriced: list[str] = [] if package_band else ["package_scope"]
 
     # Features: included in the package, priced by an existing service (once per service), or assessed.
     priced_services: dict[str, str] = {}
@@ -161,8 +172,9 @@ def review(answers: Answers) -> Review:
         target = MODEL["priced_features"].get(name)
         if target and target != service:
             priced_services.setdefault(target, f"feature:{name}")
-        else:
-            unpriced.append(f"feature:{name}")
+            if pricing.band("service", target):
+                continue
+        unpriced.append(f"feature:{name}")
     for target, reason in priced_services.items():
         items.append(Item("service", target, reason, pricing.band("service", target)))
 
@@ -188,14 +200,20 @@ def review(answers: Answers) -> Review:
 
     # Operations: care plans have published monthly bands; hosting is a third-party cost; the rest is assessed.
     operations = set(answers.operations)
+
+    def care(plan: str, operation: str) -> None:
+        band = pricing.band("care_plan", plan)
+        items.append(Item("care_plan", plan, f"operation:{operation}", band))
+        if band is None:
+            unpriced.append(f"operation:{operation}")
+
     if "maintenance" in operations:
-        plan = definition["care_plan"]
-        if plan:
-            items.append(Item("care_plan", plan, "operation:maintenance", pricing.band("care_plan", plan)))
+        if definition["care_plan"]:
+            care(definition["care_plan"], "maintenance")
         else:
             unpriced.append("care_for_application")
     if "security" in operations:
-        items.append(Item("care_plan", "security", "operation:security", pricing.band("care_plan", "security")))
+        care("security", "security")
     unpriced.extend(f"operation:{name}" for name in ("backups", "monitoring", "support") if name in operations)
 
     assumptions = ["written_scope_before_start", "content_from_client", "one_site_or_system"]
@@ -227,7 +245,7 @@ def review(answers: Answers) -> Review:
     ceiling = MODEL["budget_upper_bound"].get(answers.budget_range)
     if ceiling is not None and one_time > ceiling:
         reasons.append("budget_below_starting_price")
-    if unpriced:
+    if unpriced:  # every line without a band is named there too
         reasons.append("unpriced_requirements")
 
     return Review(
@@ -242,5 +260,5 @@ def review(answers: Answers) -> Review:
         review_reasons=tuple(reasons),
         one_time_from=one_time,
         monthly_from=monthly,
-        primary_priced=bool(definition["priced"]),
+        primary_priced=package_band is not None,
     )

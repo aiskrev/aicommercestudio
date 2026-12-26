@@ -73,8 +73,8 @@ export function parseNumber(raw: string | undefined): number {
   if (raw === undefined) return Number.NaN;
   const text = raw.trim().replace(/[\s ]/g, "");
   if (!text) return Number.NaN;
-  // A single comma followed by 1–2 digits at the end is a decimal comma (bg); other commas group thousands.
-  const normalised = /^-?\d+,\d{1,2}$/.test(text) ? text.replace(",", ".") : text.replace(/,/g, "");
+  // A single comma is a decimal comma (bg) where it cannot group thousands: "12,5", "0,125", "1,2345". Other commas group.
+  const normalised = /^-?(\d+,(\d{1,2}|\d{4,})|0+,\d+)$/.test(text) ? text.replace(",", ".") : text.replace(/,/g, "");
   return /^-?\d+(\.\d+)?$/.test(normalised) ? Number(normalised) : Number.NaN;
 }
 

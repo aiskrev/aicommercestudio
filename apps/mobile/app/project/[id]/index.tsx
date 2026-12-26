@@ -3,8 +3,10 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { fill, service, serviceKeys } from "@/core/content";
+import { appConfig } from "@/data/config";
 import type { ToolRecord } from "@/data/projects";
 import { progress, toBrief } from "@/features/brief/model";
+import { toEnquiryBrief } from "@/features/enquiry/brief";
 import { ProjectActions } from "@/features/projects/ProjectActions";
 import { TOOL_PAGES } from "@/features/projects/tools";
 import { savedRoi } from "@/features/roi/model";
@@ -26,6 +28,7 @@ export default withProject(function Overview({ project, records }) {
   const brief = progress(project.kind, toBrief(project.brief));
   const roi = savedRoi(records.roi);
   const sent = toSent(records.quote);
+  const chosen = toEnquiryBrief(records.enquiry).items.length;
   const original = project.copiedFrom ? store.get(project.copiedFrom) : null;
   const status = (record?: ToolRecord) => (record?.savedAt ? fill(t.project.savedAt, { date: formatDate(record.savedAt, locale) }) : record ? t.project.draft : t.project.notStarted);
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -35,7 +38,7 @@ export default withProject(function Overview({ project, records }) {
       <Stack.Screen options={{ title: t.kinds[project.kind].title, headerRight: () => <IconButton icon="more" label={t.projects.actions} onPress={() => setActions(true)} testID="project-menu" /> }} />
       <Txt v="title" testID="project-title">{project.name}</Txt>
       {project.archived ? <Notice>{t.projects.archivedDone}</Notice> : null}
-      {sent ? <Notice tone={sent.state === "sent" ? "success" : "warning"}>{sent.state === "sent" ? fill(t.project.sent, { ref: sent.reference }) : t.project.sentUnknown}</Notice> : null}
+      {sent ? <Notice tone={sent.state === "unknown" ? "warning" : "success"}>{sent.state === "sent" ? fill(t.project.sent, { ref: sent.reference }) : sent.state === "received" ? t.project.sentReceived : t.project.sentUnknown}</Notice> : null}
 
       <LinkRow icon="fileText" title={t.project.brief} badge={brief.done > 0 ? fill(t.project.briefDone, { n: brief.done, total: brief.total }) : undefined} text={t.project.briefText} onPress={go("brief")} testID="open-brief" />
       <Section title={t.project.results}>
@@ -51,6 +54,8 @@ export default withProject(function Overview({ project, records }) {
           />
         ))}
       </Section>
+
+      {appConfig.projectBrief ? <LinkRow icon="clipboard" title={t.enquiry.open} badge={chosen > 0 ? fill(t.enquiry.count, { n: chosen }) : undefined} text={t.enquiry.openText} onPress={go("enquiry")} testID="open-enquiry" /> : null}
 
       <Section title={t.project.services}>
         {project.services.map((key) => (

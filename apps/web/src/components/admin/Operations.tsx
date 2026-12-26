@@ -8,13 +8,15 @@ import { ClientsTab } from "@/components/admin/ops/ClientsTab";
 import { EvaluationsTab } from "@/components/admin/ops/EvaluationsTab";
 import { ObservabilityTab } from "@/components/admin/ops/ObservabilityTab";
 import { RegistryTab } from "@/components/admin/ops/RegistryTab";
+import { ReportsTab } from "@/components/admin/ops/ReportsTab";
 import { ChangesTab, IncidentsTab } from "@/components/admin/ops/WorkflowTabs";
 import { EmptyState, ErrorState, LoadingState, Panel, Pill, StatCard } from "@/components/admin/ui";
 import { Alert } from "@/components/ui/primitives";
+import { adminReportTexts } from "@/i18n/admin/value-report";
 import type { OpsAgent, OpsAgentStatus, OpsMember, OpsOrganization, OpsOverview, OpsWorkspace } from "@/lib/admin-types";
 import { useAdminData } from "@/lib/use-admin-data";
 
-const TABS = ["overview", "registry", "evaluations", "observability", "incidents", "changes", "clients"] as const;
+const TABS = ["overview", "registry", "evaluations", "observability", "incidents", "changes", "reports", "clients"] as const;
 type Tab = (typeof TABS)[number];
 
 const STATUS_TONE: Record<OpsAgentStatus, string> = {
@@ -30,7 +32,7 @@ const STATUS_TONE: Record<OpsAgentStatus, string> = {
  * there is no live telemetry, so the page says so instead of showing empty charts.
  */
 export function Operations() {
-  const { t: dict } = useAdminI18n();
+  const { t: dict, locale } = useAdminI18n();
   const t = dict.operations;
   const router = useRouter();
   const pathname = usePathname();
@@ -122,7 +124,7 @@ export function Operations() {
             onClick={() => setTab(name)}
             className={tab === name ? "rounded-lg bg-cyan-400/15 px-3 py-1.5 text-sm font-medium text-cyan-100 ring-1 ring-cyan-400/40" : "rounded-lg px-3 py-1.5 text-sm text-slate-300 ring-1 ring-white/10 hover:text-white"}
           >
-            {p.tabs[name]}
+            {name === "reports" ? adminReportTexts[locale].tab : p.tabs[name]}
           </button>
         ))}
       </div>
@@ -131,6 +133,7 @@ export function Operations() {
       {tab === "observability" && base && <ObservabilityTab base={base} permissions={permissions} isDemo={selected.is_demo} />}
       {tab === "incidents" && base && <IncidentsTab base={base} agents={agents.data ?? []} permissions={permissions} />}
       {tab === "changes" && base && <ChangesTab base={base} agents={agents.data ?? []} permissions={permissions} />}
+      {tab === "reports" && base && <ReportsTab key={base} base={base} permissions={permissions} />}
       {tab === "clients" && base && <ClientsTab base={base} permissions={permissions} />}
       {tab === "overview" && (
       <>

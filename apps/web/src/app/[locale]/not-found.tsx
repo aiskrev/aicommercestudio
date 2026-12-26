@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { ButtonLink, Container } from "@/components/ui/primitives";
 import { defaultLocale, localizePath, splitLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
@@ -24,6 +26,13 @@ export default function NotFound() {
           {dict.common.allServices}
         </ButtonLink>
       </div>
+      {/* A person to ask when neither page helps. The wrong address is not passed on. */}
+      <p className="mt-8 text-body-sm text-fg-muted">
+        {dict.common.moreQuestions}{" "}
+        <Link href={localizePath(locale, routes.contact)} className="link inline-flex min-h-6 items-center">
+          {dict.common.writeToUs}
+        </Link>
+      </p>
     </Container>
   );
 }

@@ -23,6 +23,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const t = getContent("bg").configurator;
 const dict = getDictionary("bg");
 const basketTexts = getContent("bg").quoteBasket.configurator;
+const links = { packages: "/bg/proektni-paketi", pricing: "/bg/tseni", enquiry: "/bg/kontakti" };
 const names = { packages: { business_website: "Бизнес сайт", landing_page: "Лендинг страница" }, services: { seo: "SEO" }, carePlans: { website: "Website Care" } };
 
 const REVIEW: ConfiguratorReview = {
@@ -71,7 +72,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function mount(basket?: { href: string; texts: typeof basketTexts }) {
-  return render(<ProjectConfigurator locale="bg" texts={t} form={dict.form} validation={dict.validation} inquiry={dict.inquiry} names={names} privacyHref="/bg/poveritelnost" basket={basket} />);
+  return render(<ProjectConfigurator locale="bg" texts={t} form={dict.form} validation={dict.validation} inquiry={dict.inquiry} names={names} privacyHref="/bg/poveritelnost" links={links} basket={basket} />);
 }
 
 const next = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: /^(Напред|Към прегледа)$/ }));

@@ -5,3 +5,4 @@ services:
   api:
     environment:
       CLIENT_PORTAL_ENABLED: "true"
+      OPS_MODULES: "registry,evaluations,observability,incidents,changes,reports"

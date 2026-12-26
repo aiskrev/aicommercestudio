@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 
 import { fill } from "@/core/content";
-import type { RoiInputs, RoiScenario } from "@/core/generated/roi";
-import { SCENARIO_KEYS, type ScenarioResults, metricRows, workedLines } from "@/features/roi/model";
+import { type RoiInputs, type RoiScenario, applyScenario } from "@/core/generated/roi";
+import { ROI_MODEL_VERSION, SCENARIO_KEYS, type ScenarioResults, breakEvenText, metricRows, workedLines } from "@/features/roi/model";
 import { formatEur } from "@/lib/format";
 import { useApp } from "@/ui/app-context";
 import { LineChart, StackedBars } from "@/ui/charts";
@@ -12,7 +12,7 @@ import { Bullets, Card, Disclosure, KeyValue, Notice, Segments, Txt } from "@/ui
 const HEADLINE = ["netMonthly", "payback", "roi"];
 
 /** Everything calculated from one set of inputs. The key numbers come before any detail. */
-export function RoiResultView({ inputs, results, modelVersion }: { inputs: RoiInputs; results: ScenarioResults; modelVersion: string }) {
+export function RoiResultView({ inputs, results, modelVersion, action }: { inputs: RoiInputs; results: ScenarioResults; modelVersion: string; action?: ReactNode }) {
   const { c, t, locale } = useApp();
   const roi = c.roi;
   const [scenario, setScenario] = useState<RoiScenario>("base");
@@ -20,6 +20,8 @@ export function RoiResultView({ inputs, results, modelVersion }: { inputs: RoiIn
   const rows = metricRows(roi, result, locale);
   const money = (value: number) => formatEur(value, locale);
   const end = result.cumulative.length - 1;
+  // Calculated with the current formulas, so it is not shown next to a result of an older model.
+  const breakEven = modelVersion === ROI_MODEL_VERSION ? breakEvenText(t.roi, applyScenario(inputs, scenario), locale) : null;
   return (
     <View style={{ gap: 16 }} testID="roi-result">
       <Segments label={roi.charts.scenarioTitle} options={SCENARIO_KEYS.map((key) => ({ value: key, title: roi.scenarios[key].title }))} value={scenario} onChange={setScenario} testID="scenario" />
@@ -37,6 +39,14 @@ export function RoiResultView({ inputs, results, modelVersion }: { inputs: RoiIn
       <Notice>{result.hoursReleased < 0 ? roi.result.negativeNote : fill(roi.result.capacityNote, { share: inputs.realization })}</Notice>
 
       <Card>{rows.filter((row) => !HEADLINE.includes(row.key)).map((row) => <KeyValue key={row.key} label={row.label} value={row.value} negative={row.negative} />)}</Card>
+      {breakEven ? (
+        <Card testID="roi-break-even">
+          <Txt v="subheading">{t.roi.breakEven}</Txt>
+          {breakEven.value ? <Txt v="number">{breakEven.value}</Txt> : null}
+          <Txt v="small" tone="muted">{breakEven.text}</Txt>
+        </Card>
+      ) : null}
+      {action}
 
       <Card>
         <Txt v="subheading">{roi.charts.costTitle}</Txt>

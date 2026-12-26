@@ -30,6 +30,13 @@ test.each(["bg", "en"])("every page opens in %s without a missing text", async (
     expect({ page, bad: text.match(/undefined|\{(?:n|name|total|version|date)\}|NaN/)?.[0] }).toEqual({ page, bad: undefined });
     await screen.unmount();
   }
+  const id = app.store.create("automation", "Project");
+  for (const page of ["", "/roi", "/enquiry", "/quote"]) {
+    await start(`/project/${id}${page}`);
+    const text = visible(screen.toJSON()).join("\n");
+    expect({ page, bad: text.match(/undefined|\{(?:n|name|total|version|date|max|months|volume|title)\}|NaN/)?.[0] }).toEqual({ page, bad: undefined });
+    await screen.unmount();
+  }
   expect(error.mock.calls.map((c) => String(c[0]).slice(0, 200))).toEqual([]);
   error.mockRestore();
 });
@@ -93,6 +100,25 @@ test.each([["bg", "/bg"], ["en", "/en"]])("every outside link in %s has the addr
   expect(phone).toMatch(/^tel:\+\d+$/);
   expect(mail).toMatch(/^mailto:[^@\s]+@ai-commercestudio\.com$/);
   expect(form.startsWith(`https://ai-commercestudio.com${home}/`)).toBe(true);
+  open.mockRestore();
+});
+
+test.each([["bg", "/bg/"], ["en", "/en/"]])("a wrong address in %s ends with a person to ask, not only with the way home", async (locale, home) => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  app.store.setSetting("locale", locale);
+  for (const page of ["/nowhere", "/project/none", "/service/none"]) {
+    open.mockClear();
+    await start(page);
+    expect(screen.getByTestId("not-found")).toBeTruthy();
+    for (const id of ["contact-phone", "contact-email", "contact-form"]) await press(id);
+    const [phone, mail, form] = open.mock.calls.map(([url]) => url);
+    expect(phone).toMatch(/^tel:\+\d+$/);
+    expect(mail).toBe(`mailto:${appConfig.contactEmail}`);
+    expect(form).toContain(`https://ai-commercestudio.com${home}`);
+    // The wrong address is not passed on.
+    expect(open.mock.calls.join()).not.toMatch(/nowhere|none/);
+    await screen.unmount();
+  }
   open.mockRestore();
 });
 

@@ -8,7 +8,8 @@ byte-for-byte copy of apps/web/src/lib/configurator-labels.json, generated from 
 Rules, the same as for every generated draft (app/opportunities/drafts.py): nothing commercial and no amount.
 The indicative bands of the review are deliberately **not** copied into the draft: staff see them on the lead, and
 only a person writes the commercial section. Anything without a published price is listed as needing an
-assessment, so the person completing the draft cannot overlook it.
+assessment, so the person completing the draft cannot overlook it. A stored key that the catalogue no longer has is
+shown as it was stored: an old enquiry never loses a choice because the catalogue moved on.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ _PATH = Path(__file__).resolve().parent.parent / "configurator" / "labels.json"
 _TEXT = {
     "bg": {
         "package": "{name} ({delivery}). {objective}",
+        "removed_package": "Избран пакет: {name}. Той вече не е в каталога и съставът му трябва да се уточни.",
         "chosen": "Избрано от клиента: {facts}.",
         "features": "Функции: {values}.",
         "operations": "След пускането: {values}.",
@@ -36,6 +38,7 @@ _TEXT = {
     },
     "en": {
         "package": "{name} ({delivery}). {objective}",
+        "removed_package": "Chosen package: {name}. It is no longer in the catalogue; its contents must be confirmed.",
         "chosen": "Chosen by the client: {facts}.",
         "features": "Features: {values}.",
         "operations": "After launch: {values}.",
@@ -82,6 +85,41 @@ def _unique(values: list[str]) -> list[str]:
     return seen
 
 
+def _words(locale: str) -> dict[str, Any]:
+    return labels()[locale if locale in ("bg", "en") else "bg"]
+
+
+def _unpriced(review: dict[str, Any], words: dict[str, Any]) -> list[str]:
+    return [
+        words["features"].get(key[8:], key) if key.startswith("feature:") else words["unpriced"].get(key, key)
+        for key in review.get("unpriced") or []
+    ]
+
+
+def unpriced(lead: Lead, locale: str) -> list[str]:
+    """What the client chose and the catalogue has no price for, in the words the client saw."""
+    configured, _extras = _configurations(lead)
+    words = _words(locale)
+    return _unique([item for _answers, review in configured for item in _unpriced(review, words)])
+
+
+def aftercare(lead: Lead, locale: str) -> list[str]:
+    """What the client asked for after the launch: operations of a configured project and care plans of a basket."""
+    configured, extras = _configurations(lead)
+    words = _words(locale)
+    chosen = [
+        words["operations"].get(name, name)
+        for answers, _review in configured
+        for name in answers.get("operations") or []
+    ]
+    chosen += [
+        words["offers"].get(extra["group"], {}).get(extra["key"], extra["key"])
+        for extra in extras
+        if extra["group"] in ("care_plan", "ai_managed")
+    ]
+    return _unique(chosen)
+
+
 def sections(lead: Lead, locale: str) -> dict[str, Any] | None:
     """Scope, deliverables, assumptions, exclusions, dependencies and milestones from the stored configuration.
 
@@ -91,7 +129,7 @@ def sections(lead: Lead, locale: str) -> dict[str, Any] | None:
     configured, extras = _configurations(lead)
     if not configured and not extras:
         return None
-    words = labels()[locale if locale in ("bg", "en") else "bg"]
+    words = _words(locale)
     t = _TEXT[locale if locale in _TEXT else "bg"]
     several = len(configured) > 1
 
@@ -103,18 +141,23 @@ def sections(lead: Lead, locale: str) -> dict[str, Any] | None:
     stages: list[str] = []
     for answers, review in configured:
         package = words["packages"].get(review.get("package"))
-        if package is None:
-            continue
-        prefix = f"{package['name']}: " if several else ""
+        name = package["name"] if package else str(review.get("package") or "-")
+        prefix = f"{name}: " if several else ""
         scope.append(
             t["package"].format(
-                name=package["name"],
+                name=name,
                 delivery=words["delivery"].get(review.get("delivery"), review.get("delivery")),
                 objective=package["objective"],
             )
+            if package
+            else t["removed_package"].format(name=name)
         )
-        facts = [words["questions"][field].get(str(answers.get(field))) for field in _FACTS]
-        facts += [words["flags"][flag] for flag in _FLAGS if answers.get(flag)]
+        facts = [
+            words["questions"].get(field, {}).get(str(answers[field]), str(answers[field]))
+            for field in _FACTS
+            if answers.get(field) is not None
+        ]
+        facts += [words["flags"].get(flag, flag) for flag in _FLAGS if answers.get(flag)]
         scope.append(t["chosen"].format(facts="; ".join(fact for fact in facts if fact)))
         chosen = [words["features"].get(name, name) for name in answers.get("features") or []]
         if chosen:
@@ -122,18 +165,16 @@ def sections(lead: Lead, locale: str) -> dict[str, Any] | None:
         operations = [words["operations"].get(name, name) for name in answers.get("operations") or []]
         if operations:
             scope.append(t["operations"].format(values=", ".join(operations)))
-        unpriced = [
-            words["features"].get(key[8:], key) if key.startswith("feature:") else words["unpriced"].get(key, key)
-            for key in review.get("unpriced") or []
-        ]
-        if unpriced:
-            scope.append(t["unpriced"].format(values=", ".join(unpriced)))
-        deliverables += [f"{prefix}{item}" for item in package["includes"]]
-        exclusions += [f"{prefix}{item}" for item in package["excludes"]]
-        dependencies += [f"{prefix}{item}" for item in package["prerequisites"]]
+        open_items = _unpriced(review, words)
+        if open_items:
+            scope.append(t["unpriced"].format(values=", ".join(open_items)))
+        if package:
+            deliverables += [f"{prefix}{item}" for item in package["includes"]]
+            exclusions += [f"{prefix}{item}" for item in package["excludes"]]
+            dependencies += [f"{prefix}{item}" for item in package["prerequisites"]]
+            stages += [f"{prefix}{stage}" for stage in package["stages"]]
         assumptions += [words["assumptions"].get(key, key) for key in review.get("assumptions") or []]
         exclusions += [words["exclusions"].get(key, key) for key in review.get("exclusions") or []]
-        stages += [f"{prefix}{stage}" for stage in package["stages"]]
     if extras:
         names = [words["offers"].get(extra["group"], {}).get(extra["key"], extra["key"]) for extra in extras]
         scope.append(t["extras"].format(values=", ".join(names)))

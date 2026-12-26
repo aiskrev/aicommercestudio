@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.assessments.registry import registry as assessment_registry
 from app.compliance import events as _compliance_events  # noqa: F401
 from app.config import Settings, get_settings
+from app.crm import schedule as crm_schedule
 from app.errors import error_body
 from app.i18n import Locale, error_message, request_locale, validation_message
 from app.logging_config import configure_logging
@@ -28,11 +29,14 @@ from app.routers import (
     admin_auth,
     admin_catalogue,
     admin_compliance,
+    admin_control,
     admin_crm,
     admin_opportunities,
+    admin_project_delivery,
     admin_project_documents,
     admin_projects,
     admin_staff,
+    admin_today,
     advisor,
     analytics,
     assessments,
@@ -45,7 +49,9 @@ from app.routers import (
     marketing,
     ops,
     ops_platform,
+    ops_reports,
     portal,
+    project_delivery,
     project_documents,
     projects,
     public,
@@ -82,6 +88,13 @@ def _error_field(loc: tuple[Any, ...]) -> str | None:
 
 
 def _translate_error(error: dict[str, Any], locale: Locale = "bg") -> dict[str, str | None]:
+    if "project_brief" in error.get("loc", ()):
+        # The visitor cannot fix one line of the contract; the form offers to review or remove the whole brief.
+        return {
+            "field": "project_brief",
+            "message": validation_message("project_brief", locale),
+            "type": "project_brief",
+        }
     field = _error_field(tuple(error.get("loc", ())))
     err_type = error.get("type", "")
     ctx = error.get("ctx") or {}
@@ -133,6 +146,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Load and validate every assessment definition now: a broken definition stops the start-up
     # (and CI) instead of failing in a visitor's request.
     assessment_registry()
+    # The same for the working schedule: a wrong file must not surface as a failure in the middle of the day.
+    crm_schedule.load(settings.crm_schedule_file)
 
     app = FastAPI(
         title=settings.app_name,
@@ -194,9 +209,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(quotations.staff)
     app.include_router(projects.router)
     app.include_router(admin_projects.router)
+    app.include_router(project_delivery.router)
+    app.include_router(admin_project_delivery.router)
     app.include_router(project_documents.router)
     app.include_router(admin_project_documents.router)
     app.include_router(admin_crm.router)
+    app.include_router(admin_today.router)
     app.include_router(demos.router)
     app.include_router(assessments.router)
     app.include_router(admin_auth.router)
@@ -206,6 +224,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_staff.router)
     app.include_router(ops.router)
     app.include_router(ops_platform.router)
+    app.include_router(ops_reports.router)
     app.include_router(portal.staff)
     app.include_router(portal.client)
     app.include_router(accounts.router)
@@ -215,6 +234,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(zone.router)
     app.include_router(analytics.router)
     app.include_router(admin_analytics.router)
+    app.include_router(admin_control.router)
     app.include_router(compliance.router)
     app.include_router(admin_compliance.router)
     app.include_router(marketing.router)

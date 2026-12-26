@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
-from app.configurator import model
+from app.configurator import explain, model
 from app.models import BudgetRange, LeadLocale, Timeline
 from app.schemas import _URL_LIKE, StrictModel, _clean_text, _error, _no_secrets
 
@@ -131,6 +131,51 @@ class ReviewOut(BaseModel):
     human_review: HumanReviewOut
 
 
+class DriverOut(BaseModel):
+    """One thing the price of this configuration depends on (app/configurator/explain.py)."""
+
+    key: str
+    effect: explain.Effect
+    item: str | None
+    switches_package: bool
+
+
+class ScopeAnswersOut(BaseModel):
+    """The answers in which a comparison scope may differ from the visitor's own ones; the rest stays as it is."""
+
+    features: list[str]
+    operations: list[str]
+    design_level: str
+    interactive_elements: bool
+
+
+class ScopeOut(BaseModel):
+    """A comparison scope: computed like any configuration, never applied unless the visitor chooses it."""
+
+    key: Literal["minimal", "extended"]
+    answers: ScopeAnswersOut
+    added: list[str]
+    removed: list[str]
+    package: str
+    delivery: Literal["fixed_scope", "staged"]
+    items: list[ItemOut]
+    unpriced: list[str]
+    totals: TotalsOut
+
+
+class ExplanationOut(BaseModel):
+    why: list[str]
+    drivers: list[DriverOut]
+    open_questions: list[str]
+    scopes: list[ScopeOut]
+
+
+class ExplainedReviewOut(ReviewOut):
+    """What the configurator page gets. The lead and the quote basket keep the plain review."""
+
+    explanation: ExplanationOut
+
+
 class MetaOut(BaseModel):
     model_version: str
     schedule_version: str
@@ -194,6 +239,9 @@ class SubmissionCreate(QuoteContactFields):
     answers: AnswersIn
     # Generated once by the browser for this request: a repeated click or retry returns the first lead.
     submission_id: uuid.UUID
+    # The price schedule of the guide the visitor read. When prices changed meanwhile, the request is not accepted
+    # silently with other amounts: the page shows the new guide first.
+    schedule_version: str | None = Field(default=None, max_length=32)
 
     @field_validator("model_version")
     @classmethod

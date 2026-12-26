@@ -1,3 +1,4 @@
+import { FlowTeaser } from "@/components/demo/FlowTeaser";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -33,6 +34,9 @@ function Chip({ kind, label }: { kind: DemoKind; label: string }) {
     </span>
   );
 }
+
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/demo-tsentar">) {
   const locale = await resolveLocale(params);
@@ -91,6 +95,8 @@ export default async function DemoCentrePage({ params }: PageProps<"/[locale]/de
           </ul>
         </section>
       </Section>
+
+      <FlowTeaser locale={locale} />
 
       <Section size="wide">
         <div className="grid gap-14">

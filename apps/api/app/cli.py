@@ -6,6 +6,7 @@ python -m app.cli set-password --email x@y  # reset a password, clear lockout, r
 python -m app.cli reset-mfa --email x@y     # remove a lost second factor (TOTP + recovery codes), revoke sessions
 python -m app.cli mfa-status                # read-only: how many staff accounts have a second factor
 python -m app.cli maintenance [--dry-run]   # GDPR retention + expired session cleanup
+python -m app.cli site-check --base http://web:3000  # check the public pages, store the report
 python -m app.cli outbox-run                # Send due transactional e-mail and report delivery status
 python -m app.cli purge-synthetic           # remove synthetic development data
 python -m app.cli ops-create-org --slug s --name n --owner-email x@y  # AI operations tenant + owner
@@ -26,6 +27,7 @@ import os
 import sys
 import uuid
 from datetime import timedelta
+from http.client import HTTPException
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -46,17 +48,18 @@ from app.catalogue import seed as catalogue
 from app.compliance import events as _compliance_events  # noqa: F401
 from app.compliance import service as compliance_service
 from app.config import get_settings
+from app.control import service as control
+from app.control import sitecheck
+from app.control.business import SYNTHETIC_SOURCE
 from app.db import get_sessionmaker
 from app.invoicing import service as invoicing
 from app.invoicing.models import AccountingDocument
-from app.models import AdminRole, AdminSession, AdminUser, Lead, LeadNote, LeadStatus, utcnow
+from app.models import AdminRole, AdminSession, AdminUser, Lead, LeadNote, LeadStatus, ServiceKey, utcnow
 from app.ops import service as ops
 from app.quotes import service as quote_service
 from app.security import hash_password, validate_password_strength
 from app.services import admin_mfa, ai_actions, leads, staff
 from app.team import service as team
-
-SYNTHETIC_SOURCE = "synthetic_seed"
 
 # Clearly fake development records. Reserved example.com domain; no real people or companies.
 _SYNTHETIC_LEADS = [
@@ -387,6 +390,7 @@ def cmd_maintenance(args: argparse.Namespace) -> int:
         saved_assessments = assessment_service.purge_expired(db, dry_run=args.dry_run)
         analytics_events = analytics.purge_expired(db, settings.analytics_retention_days, dry_run=args.dry_run)
         quote_baskets = quote_service.purge_expired(db, dry_run=args.dry_run)
+        site_checks = control.purge_expired(db, dry_run=args.dry_run)
         from app.projects import documents as project_documents
 
         # The stored bytes of project documents past their retention date (the records stay); needs the storage volume.
@@ -410,11 +414,32 @@ def cmd_maintenance(args: argparse.Namespace) -> int:
         f"assessment_results={saved_assessments.due if args.dry_run else saved_assessments.deleted} "
         f"analytics_events={analytics_events} "
         f"quote_baskets={quote_baskets} "
+        f"site_checks={site_checks} "
         f"project_document_files={document_versions} "
         f"sessions={sessions_removed} account_rows={account_rows} "
         f"withdrawal_requests={legal_removed['withdrawals']} data_requests={legal_removed['data_requests']}"
     )
     return 0
+
+
+def cmd_site_check(args: argparse.Namespace) -> int:
+    """Read-only GET requests to the site's own public addresses; the report goes to the control panel."""
+    settings = get_settings()
+    started = utcnow()
+    try:
+        report = sitecheck.check(
+            args.base,
+            origins=[settings.site_url],
+            services=[key.value for key in ServiceKey],
+            modules={module.key: module.enabled for module in control.modules(settings)},
+        )
+    except (OSError, HTTPException) as error:  # no connection, or an answer that breaks off or is not HTTP
+        _print(f"[site-check] the site did not answer: {type(error).__name__}")
+        report = sitecheck.Report(False, 0, 0, {"site": ["the site did not answer"]})
+    with get_sessionmaker()() as db:
+        control.store(db, report, base=args.base, started_at=started)
+    _print(f"[site-check] complete={report.complete} pages={report.pages} problems={report.problems}")
+    return 0 if report.complete and report.problems == 0 else 1
 
 
 def cmd_db_api_role(_args: argparse.Namespace) -> int:
@@ -706,6 +731,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser(
         "legal-e2e-seed", help="Synthetic accounts for the legal browser tests (never production)"
     ).set_defaults(func=cmd_legal_e2e_seed)
+    site = sub.add_parser("site-check", help="Check the public pages and store the report for the control panel")
+    site.add_argument("--base", required=True, help="Address of the site as reachable from here, e.g. http://web:3000")
+    site.set_defaults(func=cmd_site_check)
     sub.add_parser("db-api-role", help="Enable the API login role from API_DB_PASSWORD").set_defaults(
         func=cmd_db_api_role
     )

@@ -155,6 +155,13 @@ describe("tools directory", () => {
     }
   });
 
+  it("shows and counts a tool once even when it is listed twice", () => {
+    const listed = directory("en");
+    render(<ToolsDirectory tools={[...listed, listed[0], listed[3]]} categories={TOOL_CATEGORIES} labels={tools.hub} cardLabels={cardLabels} />);
+    expect(screen.getByTestId("tools-count")).toHaveTextContent(`Tools shown: ${TOOLS.length}`);
+    expect(document.querySelectorAll("article[data-tool]")).toHaveLength(TOOLS.length);
+  });
+
   it("filters by category and availability with pressed-state buttons and a live count", () => {
     render(<ToolsDirectory tools={directory("en")} categories={TOOL_CATEGORIES} labels={tools.hub} cardLabels={cardLabels} />);
     const count = screen.getByTestId("tools-count");

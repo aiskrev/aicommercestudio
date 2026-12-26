@@ -7,6 +7,12 @@ services:
   api:
     environment:
       PROJECT_CONFIGURATOR_ENABLED: "true"
+      PROJECT_BRIEF_ENABLED: "true"
+      DEMO_FLOWS_ENABLED: "true"
+      # Parts of the website only; the API shows them in the control panel.
+      OWN_PROJECTS_ENABLED: "true"
+      TOTAL_COST_ENABLED: "true"
+      CARE_GUIDE_ENABLED: "true"
       # The runner's second pass sets E2E_QUOTE_BASKET=false to test the configurator's own quote form.
       QUOTE_BASKET_ENABLED: "${E2E_QUOTE_BASKET:-true}"
       # Every spec signs in as staff through the API.
@@ -14,6 +20,9 @@ services:
       QUOTATIONS_ENABLED: "true"
       QUOTATION_VIEW_RATE_LIMIT: "2000"
       QUOTATION_DECISION_RATE_LIMIT: "500"
+      QUOTATION_DOCUMENT_RATE_LIMIT: "500"
+      PROPOSAL_DOCUMENTS_ENABLED: "true"
+      CRM_TODAY_ENABLED: "true"
       QUOTE_BASKET_CREATE_RATE_LIMIT: "500"
       QUOTE_BASKET_RATE_LIMIT: "5000"
       # The specs submit several forms in a row from one address.
@@ -21,8 +30,14 @@ services:
       CONFIGURATOR_REVIEW_RATE_LIMIT: "2000"
       # The browser fills the form faster than a person would.
       FORM_TOKEN_MIN_SECONDS: "0"
+      CONTACT_COMPANY_OPTIONAL: "true"
   web:
     environment:
       PROJECT_CONFIGURATOR_ENABLED: "true"
+      PROJECT_BRIEF_ENABLED: "true"
+      DEMO_FLOWS_ENABLED: "true"
+      OWN_PROJECTS_ENABLED: "true"
+      TOTAL_COST_ENABLED: "true"
+      CARE_GUIDE_ENABLED: "true"
       QUOTATIONS_ENABLED: "true"
       QUOTE_BASKET_ENABLED: "${E2E_QUOTE_BASKET:-true}"

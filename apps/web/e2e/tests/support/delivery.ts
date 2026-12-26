@@ -34,6 +34,33 @@ export async function customer(browser: Browser, name: string, viewport = { widt
   return page;
 }
 
+export const CRITERION = "Формата за запитване изпраща съобщение.";
+const CONTENT = {
+  scope: "Нов бизнес сайт с форма за запитване.",
+  deliverables: ["Работещ сайт"],
+  assumptions: ["Съдържанието идва от клиента."],
+  exclusions: ["Онлайн магазин."],
+  dependencies: ["Достъп до домейна."],
+  responsibilities: [{ party: "client", item: "Определя отговорник за проекта." }],
+  acceptance_criteria: [CRITERION],
+  milestones: [{ title: "Дизайн", description: "Макети на страниците.", indicative_timing: "уточнява се" }],
+  risks: [{ risk: "Закъснение на съдържанието", mitigation: "Съгласуваме датите предварително." }],
+  commercial: { pricing_basis: "Фиксирана цена за описания обхват, записана от човек.", payment_terms: "По договор.", validity: "", notes: "" },
+};
+
+/** A proposal that staff approve and publish and the client accepts: a project starts from nothing less. */
+async function acceptedQuotation(admin: Page, lead: string): Promise<string> {
+  const proposals = `/api/admin/leads/${lead}/proposals`;
+  let proposal = await staffCall(admin, "post", proposals, { kind: "proposal", title: "Оферта за нов сайт", content: CONTENT });
+  for (const [action, extra] of [["submit", {}], ["approve", { note: "Прегледана", acknowledge_warnings: true }]] as const) {
+    proposal = await staffCall(admin, "post", `${proposals}/${proposal.id}/transition`, { action, expected_revision: proposal.revision, ...extra });
+  }
+  const published = await staffCall(admin, "post", `${proposals}/${proposal.id}/quotation`, { expected_revision: proposal.revision });
+  const decision = await admin.request.post("/api/public/quotations/decision", { data: { token: published.token, decision: "accept", name: "Мария Иванова", confirmed: true } });
+  expect(decision.status(), await decision.text()).toBe(200);
+  return published.quotation.id as string;
+}
+
 /** An inquiry from the owner's own address, then a project on it created (and optionally moved) by staff. */
 export async function seedProject(browser: Browser, title: string, move: boolean) {
   const admin = await staff(browser);
@@ -59,7 +86,12 @@ export async function seedProject(browser: Browser, title: string, move: boolean
   const leads = (await (await admin.request.get("/api/admin/leads")).json()).items as { id: string; reference: string }[];
   const lead = leads.find((item) => item.reference === reference);
   expect(lead).toBeTruthy();
-  let project = await staffCall(admin, "post", `/api/admin/leads/${lead!.id}/projects`, { account_email: OWNER, title, summary: "Нов сайт за e2e проверка." });
+  let project = await staffCall(admin, "post", `/api/admin/leads/${lead!.id}/projects`, {
+    account_email: OWNER,
+    title,
+    summary: "Нов сайт за e2e проверка.",
+    quotation_id: await acceptedQuotation(admin, lead!.id),
+  });
   if (move) {
     project = await staffCall(admin, "put", `/api/admin/projects/${project.id}/milestones`, {
       expected_revision: project.revision,
@@ -70,4 +102,9 @@ export async function seedProject(browser: Browser, title: string, move: boolean
     await staffCall(admin, "post", `/api/admin/projects/${project.id}/events`, { kind: "update", visibility: "internal", body: "Вътрешна бележка за екипа." });
   }
   return { admin, project: project as { id: string; reference: string; revision: number } };
+}
+
+/** Every sign-in opens a context of its own; pages left open keep drawing and slow the next scenario down. */
+export async function closePages(browser: Browser): Promise<void> {
+  await Promise.all(browser.contexts().map((context) => context.close()));
 }

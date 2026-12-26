@@ -25,6 +25,7 @@ export function problems(config, { appConfig = "", env = {} } = {}) {
   if (!confirmed.contact) found.push("the owner has not confirmed the public contact domain");
   if (!confirmed.privacy) found.push("the owner has not confirmed the mobile privacy text");
   if (config.nativeRequests && !confirmed.nativeRequests) found.push("the owner has not approved sending requests from the app");
+  if (config.projectBrief && !confirmed.projectBrief) found.push("the owner has not approved the project summary in requests");
   for (const key of Object.keys(config)) if (/mock|fake|debug|devMenu|secret|token|password/i.test(key) && config[key]) found.push(`"${key}" is not allowed in a public build`);
   for (const key of Object.keys(env)) if (/^EXPO_PUBLIC_/.test(key)) found.push(`${key} would be readable in the app; public values belong in config/variants.json`);
   if (env.MOBILE_API_URL) found.push("MOBILE_API_URL is set; it is for development only");

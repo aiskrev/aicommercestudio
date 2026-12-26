@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "timezone": "Europe/Sofia",
+  "working_hours": {
+    "monday": [["09:00", "18:00"]],
+    "tuesday": [["09:00", "18:00"]],
+    "wednesday": [["09:00", "18:00"]],
+    "thursday": [["09:00", "18:00"]],
+    "friday": [["09:00", "18:00"]],
+    "saturday": [],
+    "sunday": []
+  },
+  "quotation_expiring_days": 7,
+  "holidays": {
+    "2026": [
+      { "date": "2026-01-01", "bg": "Нова година", "en": "New Year's Day" },
+      { "date": "2026-03-03", "bg": "Освобождението на България", "en": "Liberation Day" },
+      { "date": "2026-04-10", "bg": "Велики петък", "en": "Good Friday" },
+      { "date": "2026-04-11", "bg": "Велика събота", "en": "Holy Saturday" },
+      { "date": "2026-04-12", "bg": "Великден", "en": "Easter Sunday" },
+      { "date": "2026-04-13", "bg": "Велики понеделник", "en": "Easter Monday" },
+      { "date": "2026-05-01", "bg": "Ден на труда", "en": "Labour Day" },
+      { "date": "2026-05-06", "bg": "Гергьовден", "en": "St George's Day" },
+      { "date": "2026-05-24", "bg": "Ден на българската просвета и култура", "en": "Bulgarian Education and Culture Day" },
+      { "date": "2026-05-25", "bg": "Почивен ден за 24 май", "en": "Day off for 24 May" },
+      { "date": "2026-09-06", "bg": "Съединението на България", "en": "Unification Day" },
+      { "date": "2026-09-07", "bg": "Почивен ден за 6 септември", "en": "Day off for 6 September" },
+      { "date": "2026-09-22", "bg": "Независимостта на България", "en": "Independence Day" },
+      { "date": "2026-12-24", "bg": "Бъдни вечер", "en": "Christmas Eve" },
+      { "date": "2026-12-25", "bg": "Коледа", "en": "Christmas Day" },
+      { "date": "2026-12-26", "bg": "Коледа", "en": "Second Day of Christmas" },
+      { "date": "2026-12-28", "bg": "Почивен ден за 26 декември", "en": "Day off for 26 December" }
+    ],
+    "2027": [
+      { "date": "2027-01-01", "bg": "Нова година", "en": "New Year's Day" },
+      { "date": "2027-03-03", "bg": "Освобождението на България", "en": "Liberation Day" },
+      { "date": "2027-04-30", "bg": "Велики петък", "en": "Good Friday" },
+      { "date": "2027-05-01", "bg": "Ден на труда и Велика събота", "en": "Labour Day and Holy Saturday" },
+      { "date": "2027-05-02", "bg": "Великден", "en": "Easter Sunday" },
+      { "date": "2027-05-03", "bg": "Велики понеделник", "en": "Easter Monday" },
+      { "date": "2027-05-04", "bg": "Почивен ден за 1 май", "en": "Day off for 1 May" },
+      { "date": "2027-05-06", "bg": "Гергьовден", "en": "St George's Day" },
+      { "date": "2027-05-24", "bg": "Ден на българската просвета и култура", "en": "Bulgarian Education and Culture Day" },
+      { "date": "2027-09-06", "bg": "Съединението на България", "en": "Unification Day" },
+      { "date": "2027-09-22", "bg": "Независимостта на България", "en": "Independence Day" },
+      { "date": "2027-12-24", "bg": "Бъдни вечер", "en": "Christmas Eve" },
+      { "date": "2027-12-25", "bg": "Коледа", "en": "Christmas Day" },
+      { "date": "2027-12-26", "bg": "Коледа", "en": "Second Day of Christmas" },
+      { "date": "2027-12-27", "bg": "Почивен ден за 25 декември", "en": "Day off for 25 December" },
+      { "date": "2027-12-28", "bg": "Почивен ден за 26 декември", "en": "Day off for 26 December" }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { ADMIN_EMAIL, customer, seedProject, staff } from "./support/delivery";
+import { closePages, ADMIN_EMAIL, customer, seedProject, staff } from "./support/delivery";
 
 // The customer's delivery projects (docs/COMMERCIAL_PROJECTS.md): staff create and move a project, the customer reads it
 // and writes to the team, another customer and a signed-out visitor see nothing. Needs the legal e2e stack (customer
@@ -12,6 +12,7 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 test.describe("delivery projects with customer accounts on", () => {
   test.skip(!legalStack, "needs the legal e2e stack (scripts/test-legal-e2e.ps1)");
   test.describe.configure({ mode: "serial" });
+  test.afterEach(async ({ browser }) => closePages(browser));
 
   const title = `E2E проект ${Date.now()}`;
   const draftTitle = `E2E чернова ${Date.now()}`;

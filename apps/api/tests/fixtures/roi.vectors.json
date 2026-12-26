@@ -1,0 +1,327 @@
+{
+ "model_version" : "2026-11.1",
+ "vectors" : [
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : 26.1333333333333,
+     "net12" : -1977.6,
+     "netHorizon" : -1977.6,
+     "netMonthly" : 85.2,
+     "paybackMonths" : 35.2112676056338,
+     "realizedSavings" : 235.2,
+     "roiPercent" : -41.2
+    },
+    "conservative" : {
+     "hoursReleased" : 11.9,
+     "net12" : -4474.8,
+     "netHorizon" : -4474.8,
+     "netMonthly" : -72.9,
+     "paybackMonths" : null,
+     "realizedSavings" : 107.1,
+     "roiPercent" : -77.6875
+    },
+    "optimistic" : {
+     "hoursReleased" : 37.1373333333333,
+     "net12" : -789.168,
+     "netHorizon" : -789.168,
+     "netMonthly" : 184.236,
+     "paybackMonths" : 16.2834625154693,
+     "realizedSavings" : 334.236,
+     "roiPercent" : -16.441
+    }
+   },
+   "inputs" : {
+    "coverage" : 70,
+    "exceptionRate" : 5,
+    "horizon" : 12,
+    "hourlyCost" : 18,
+    "implementationCost" : 3000,
+    "maintenanceCost" : 90,
+    "minutes" : 12,
+    "realization" : 50,
+    "reviewMinutes" : 1,
+    "runCost" : 60,
+    "timeReduction" : 60,
+    "volume" : 400
+   },
+   "name" : "orders"
+  },
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : 20.4375,
+     "net12" : 59.0625000000005,
+     "netHorizon" : 1618.125,
+     "netMonthly" : 129.921875,
+     "paybackMonths" : 11.5453998797354,
+     "realizedSavings" : 229.921875,
+     "roiPercent" : 41.4903846153846
+    },
+    "conservative" : {
+     "hoursReleased" : 9.59765625,
+     "net12" : -1944.31640625,
+     "netHorizon" : -2088.6328125,
+     "netMonthly" : -12.0263671875,
+     "paybackMonths" : null,
+     "realizedSavings" : 107.9736328125,
+     "roiPercent" : -44.62890625
+    },
+    "optimistic" : {
+     "hoursReleased" : 27.8020833333333,
+     "net12" : 1053.28125,
+     "netHorizon" : 3606.5625,
+     "netMonthly" : 212.7734375,
+     "paybackMonths" : 7.04975215715073,
+     "realizedSavings" : 312.7734375,
+     "roiPercent" : 92.4759615384615
+    }
+   },
+   "inputs" : {
+    "coverage" : 90,
+    "exceptionRate" : 10,
+    "horizon" : 24,
+    "hourlyCost" : 15,
+    "implementationCost" : 1500,
+    "maintenanceCost" : 60,
+    "minutes" : 8.5,
+    "realization" : 75,
+    "reviewMinutes" : 0.5,
+    "runCost" : 40,
+    "timeReduction" : 80,
+    "volume" : 250
+   },
+   "name" : "invoices"
+  },
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : -3.33333333333333,
+     "net12" : -2040,
+     "netHorizon" : -2040,
+     "netMonthly" : -86.6666666666667,
+     "paybackMonths" : null,
+     "realizedSavings" : -66.6666666666667,
+     "roiPercent" : -164.516129032258
+    },
+    "conservative" : {
+     "hoursReleased" : -3.75,
+     "net12" : -2388,
+     "netHorizon" : -2388,
+     "netMonthly" : -99,
+     "paybackMonths" : null,
+     "realizedSavings" : -75,
+     "roiPercent" : -160.483870967742
+    },
+    "optimistic" : {
+     "hoursReleased" : -2.33333333333333,
+     "net12" : -1800,
+     "netHorizon" : -1800,
+     "netMonthly" : -66.6666666666667,
+     "paybackMonths" : null,
+     "realizedSavings" : -46.6666666666667,
+     "roiPercent" : -145.161290322581
+    }
+   },
+   "inputs" : {
+    "coverage" : 100,
+    "exceptionRate" : 0,
+    "horizon" : 12,
+    "hourlyCost" : 20,
+    "implementationCost" : 1000,
+    "maintenanceCost" : 10,
+    "minutes" : 2,
+    "realization" : 100,
+    "reviewMinutes" : 3,
+    "runCost" : 10,
+    "timeReduction" : 50,
+    "volume" : 100
+   },
+   "name" : "review takes longer than it saves"
+  },
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : 35,
+     "net12" : 4440,
+     "netHorizon" : 13320,
+     "netMonthly" : 370,
+     "paybackMonths" : 0,
+     "realizedSavings" : 420,
+     "roiPercent" : 740
+    },
+    "conservative" : {
+     "hoursReleased" : 19.6875,
+     "net12" : 2115,
+     "netHorizon" : 6345,
+     "netMonthly" : 176.25,
+     "paybackMonths" : 0,
+     "realizedSavings" : 236.25,
+     "roiPercent" : 293.75
+    },
+    "optimistic" : {
+     "hoursReleased" : 46.2875,
+     "net12" : 6065.4,
+     "netHorizon" : 18196.2,
+     "netMonthly" : 505.45,
+     "paybackMonths" : 0,
+     "realizedSavings" : 555.45,
+     "roiPercent" : 1010.9
+    }
+   },
+   "inputs" : {
+    "coverage" : 50,
+    "exceptionRate" : 0,
+    "horizon" : 36,
+    "hourlyCost" : 12,
+    "implementationCost" : 0,
+    "maintenanceCost" : 20,
+    "minutes" : 6,
+    "realization" : 100,
+    "reviewMinutes" : 0,
+    "runCost" : 30,
+    "timeReduction" : 70,
+    "volume" : 1000
+   },
+   "name" : "no investment"
+  },
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : 12.5,
+     "net12" : 750,
+     "netHorizon" : 375,
+     "netMonthly" : 62.5,
+     "paybackMonths" : 0,
+     "realizedSavings" : 62.5,
+     "roiPercent" : null
+    },
+    "conservative" : {
+     "hoursReleased" : 7.03125,
+     "net12" : 421.875,
+     "netHorizon" : 210.9375,
+     "netMonthly" : 35.15625,
+     "paybackMonths" : 0,
+     "realizedSavings" : 35.15625,
+     "roiPercent" : null
+    },
+    "optimistic" : {
+     "hoursReleased" : 16.53125,
+     "net12" : 991.875,
+     "netHorizon" : 495.9375,
+     "netMonthly" : 82.65625,
+     "paybackMonths" : 0,
+     "realizedSavings" : 82.65625,
+     "roiPercent" : null
+    }
+   },
+   "inputs" : {
+    "coverage" : 50,
+    "exceptionRate" : 0,
+    "horizon" : 6,
+    "hourlyCost" : 10,
+    "implementationCost" : 0,
+    "maintenanceCost" : 0,
+    "minutes" : 10,
+    "realization" : 50,
+    "reviewMinutes" : 0,
+    "runCost" : 0,
+    "timeReduction" : 50,
+    "volume" : 300
+   },
+   "name" : "no costs at all"
+  },
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : 36.25,
+     "net12" : -9481.25,
+     "netHorizon" : -12443.75,
+     "netMonthly" : -123.4375,
+     "paybackMonths" : null,
+     "realizedSavings" : 226.5625,
+     "roiPercent" : -60.4065533980583
+    },
+    "conservative" : {
+     "hoursReleased" : 19.140625,
+     "net12" : -13204.453125,
+     "netHorizon" : -20413.359375,
+     "netMonthly" : -300.37109375,
+     "paybackMonths" : null,
+     "realizedSavings" : 119.62890625,
+     "roiPercent" : -82.5783146237864
+    },
+    "optimistic" : {
+     "hoursReleased" : 38.8333333333333,
+     "net12" : -9287.5,
+     "netHorizon" : -11862.5,
+     "netMonthly" : -107.291666666667,
+     "paybackMonths" : null,
+     "realizedSavings" : 242.708333333333,
+     "roiPercent" : -57.5849514563107
+    }
+   },
+   "inputs" : {
+    "coverage" : 100,
+    "exceptionRate" : 4,
+    "horizon" : 36,
+    "hourlyCost" : 25,
+    "implementationCost" : 8000,
+    "maintenanceCost" : 150,
+    "minutes" : 5,
+    "realization" : 25,
+    "reviewMinutes" : 0.2,
+    "runCost" : 200,
+    "timeReduction" : 95,
+    "volume" : 500
+   },
+   "name" : "caps at 100 percent"
+  },
+  {
+   "expected" : {
+    "base" : {
+     "hoursReleased" : 11.5,
+     "net12" : -3700,
+     "netHorizon" : -3700,
+     "netMonthly" : -100,
+     "paybackMonths" : null,
+     "realizedSavings" : 0,
+     "roiPercent" : -100
+    },
+    "conservative" : {
+     "hoursReleased" : 5.15625,
+     "net12" : -4440,
+     "netHorizon" : -4440,
+     "netMonthly" : -120,
+     "paybackMonths" : null,
+     "realizedSavings" : 0,
+     "roiPercent" : -100
+    },
+    "optimistic" : {
+     "hoursReleased" : 16.41625,
+     "net12" : -3700,
+     "netHorizon" : -3700,
+     "netMonthly" : -100,
+     "paybackMonths" : null,
+     "realizedSavings" : 0,
+     "roiPercent" : -100
+    }
+   },
+   "inputs" : {
+    "coverage" : 60,
+    "exceptionRate" : 5,
+    "horizon" : 12,
+    "hourlyCost" : 22,
+    "implementationCost" : 2500,
+    "maintenanceCost" : 50,
+    "minutes" : 15,
+    "realization" : 0,
+    "reviewMinutes" : 1,
+    "runCost" : 50,
+    "timeReduction" : 50,
+    "volume" : 200
+   },
+   "name" : "nothing is realised"
+  }
+ ]
+}

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { fill } from "@/core/content";
 import { ACTION_SERVICE, type AnswerScore, READINESS_DIMENSIONS, READINESS_MODEL_VERSION, READINESS_QUESTIONS, READINESS_QUESTION_ORDER, type ReadinessAnswers, isAnswerScore, missingAnswers, scoreReadiness } from "@/core/generated/readiness";
+import { AddToEnquiry } from "@/features/enquiry/AddToEnquiry";
 import { useApp } from "@/ui/app-context";
 import { Meter } from "@/ui/charts";
 import { Bullets, Card, Choice, Disclosure, Screen, Section, Txt } from "@/ui/kit";
@@ -51,6 +52,7 @@ export default withProject(function Readiness({ project, records }) {
           <Txt v="subheading">{r.bands[result.band].title}</Txt>
           <Txt tone="secondary">{r.bands[result.band].description}</Txt>
         </Card>
+        <AddToEnquiry project={project} records={records} tool="readiness" draft={form} hint={t.enquiry.addReadiness} />
         {result.blockers.length > 0 ? <Section title={r.blockersTitle}>{result.blockers.map((b) => <Card key={b}><Txt v="label">{r.blockers[b].title}</Txt><Txt tone="secondary">{r.blockers[b].text}</Txt></Card>)}</Section> : null}
         <Section title={r.actionsTitle}>{result.actions.map((a, i) => <Card key={a}><Txt v="label">{`${i + 1}. ${r.actions[a].title}`}</Txt><Txt tone="secondary">{r.actions[a].text}</Txt></Card>)}</Section>
         <Section title={r.dimensionsTitle}><Card>{result.dimensions.map((d) => <Meter key={d.dimension} label={`${text.steps[d.dimension].title}, ${fill(r.weightLabel, { n: Math.round(d.weight * 100) })}`} value={d.score} />)}</Card></Section>

@@ -64,6 +64,7 @@ const config: ExpoConfig = {
     nativeRequests: variant.nativeRequests,
     onlineCosts: variant.onlineCosts,
     siteDownload: variant.siteDownload,
+    projectBrief: variant.projectBrief,
     contactDomain: variant.contactDomain,
   },
 };

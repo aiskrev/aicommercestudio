@@ -76,6 +76,22 @@ test.describe("client portal (enabled test stack only)", () => {
       expect(refused.status()).toBe(409); // no client access to demo organisations
     }
 
+    // A report of last month, approved by staff; a repeated run finds it already approved.
+    const reports = `/api/ops/organizations/${org!.id}/reports`;
+    const reportsOn = (await request.get(reports)).status() !== 404;
+    if (process.env.E2E_REQUIRE_PORTAL) expect(reportsOn, "OPS_MODULES must name `reports` for this suite").toBe(true);
+    if (reportsOn) {
+      const today = new Date();
+      const period = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+      const prepared = await request.post(reports, { headers, data: { period, inputs: { limitations: ["Няма свързано наблюдение."] } } });
+      expect([200, 201, 409]).toContain(prepared.status());
+      if (prepared.ok()) {
+        const report = (await prepared.json()) as { id: string; lock_version: number };
+        const approved = await request.post(`${reports}/${report.id}/approve`, { headers, data: { expected_version: report.lock_version } });
+        expect(approved.status(), await approved.text()).toBe(200);
+      }
+    }
+
     // Client side, in a browser with no staff cookies.
     await page.goto(path);
     await expect(page).toHaveURL(/\/portal\/activate$/); // the token left the address bar
@@ -100,6 +116,14 @@ test.describe("client portal (enabled test stack only)", () => {
 
     await expect(page.getByTestId("portal-organization")).toBeVisible();
     await expect(page.getByTestId("portal-not-connected")).toBeVisible();
+    if (reportsOn) {
+      await page.getByTestId("portal-reports").getByRole("button").first().click();
+      const report = page.getByTestId("portal-report");
+      await expect(report).toContainText("Няма свързано наблюдение.");
+      // Nobody watched, so the page says that and not "0 incidents".
+      await expect(report.locator('[data-metric="incidents"]')).toHaveAttribute("data-state", "not_measured");
+    }
+
 
     // The client session: tenant from the session only, read-only, no staff or Ops access.
     const client = page.request;

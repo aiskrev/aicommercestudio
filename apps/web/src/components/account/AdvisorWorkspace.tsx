@@ -212,7 +212,7 @@ export function AdvisorWorkspace({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
-          <form onSubmit={createProject} className="flex flex-wrap items-end gap-3">
+          <form method="post" onSubmit={createProject} className="flex flex-wrap items-end gap-3">
             <div className="min-w-0 flex-1">
               <label htmlFor="workspace-name" className="field-label">
                 {t.projectName}
@@ -251,7 +251,7 @@ export function AdvisorWorkspace({ locale }: { locale: Locale }) {
             ))}
           </ul>
           {canCompare && (
-            <form onSubmit={compareVersions} className="flex flex-wrap items-end gap-3">
+            <form method="post" onSubmit={compareVersions} className="flex flex-wrap items-end gap-3">
               {(["left", "right"] as const).map((side, index) => (
                 <div key={side}>
                   <label htmlFor={`workspace-${side}`} className="field-label">
@@ -291,7 +291,7 @@ export function AdvisorWorkspace({ locale }: { locale: Locale }) {
             </dl>
           )}
           {canFollowUp && (
-            <form onSubmit={followUp} className="space-y-4">
+            <form method="post" onSubmit={followUp} className="space-y-4">
               <h3 className="font-semibold">{t.followUp}</h3>
               <input type="hidden" name="parent_number" value={numbers[numbers.length - 1]} />
               <input type="hidden" name="engine" value="template" />
@@ -314,7 +314,7 @@ export function AdvisorWorkspace({ locale }: { locale: Locale }) {
               </Button>
             </form>
           )}
-          <form onSubmit={runAssessment} className="space-y-4">
+          <form method="post" onSubmit={runAssessment} className="space-y-4">
             <h3 className="font-semibold">{t.newAssessment}</h3>
             <div>
               <label htmlFor="workspace-engine" className="field-label">

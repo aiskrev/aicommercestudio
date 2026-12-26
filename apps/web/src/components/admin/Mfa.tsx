@@ -105,7 +105,7 @@ export function MfaCodeStep({ onVerified, onCancel, onLocked }: { onVerified: ()
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5" aria-label={t.codeTitle} data-testid="mfa-code-step">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5" aria-label={t.codeTitle} data-testid="mfa-code-step">
       <div>
         <h2 className="text-lg font-semibold text-white">{t.codeTitle}</h2>
         <p className="mt-1 text-sm text-slate-400">{t.codeIntro}</p>
@@ -191,7 +191,7 @@ export function MfaEnrolment({ onConfirmed, onCancel }: { onConfirmed: (result: 
   }
 
   return (
-    <form onSubmit={confirm} noValidate className="grid gap-4 text-sm text-slate-300" data-testid="mfa-enrolment">
+    <form method="post" onSubmit={confirm} noValidate className="grid gap-4 text-sm text-slate-300" data-testid="mfa-enrolment">
       <p>{t.keyIntro}</p>
       <div className="flex flex-wrap items-start gap-4 rounded-xl border border-white/[0.07] p-4">
         <KeyQrCode uri={setup.otpauth_uri} label={t.qrLabel} />
@@ -350,7 +350,7 @@ export function MfaPanel() {
         {data?.enabled && !codes && (
           <>
             <p>{fmt(t.remaining, { count: data.recovery_codes_remaining })}</p>
-            <form onSubmit={regenerate} noValidate className="grid max-w-sm gap-3" aria-label={t.regenerateTitle}>
+            <form method="post" onSubmit={regenerate} noValidate className="grid max-w-sm gap-3" aria-label={t.regenerateTitle}>
               <h3 className="font-semibold text-white">{t.regenerateTitle}</h3>
               <p className="text-xs text-slate-400">{t.regenerateHint}</p>
               <CodeField id="mfa-regenerate-code" value={regenerateCode} onChange={setRegenerateCode} />
@@ -361,7 +361,7 @@ export function MfaPanel() {
               </div>
             </form>
             {!data.required && (
-              <form onSubmit={disable} noValidate className="grid max-w-sm gap-3" aria-label={t.disableTitle}>
+              <form method="post" onSubmit={disable} noValidate className="grid max-w-sm gap-3" aria-label={t.disableTitle}>
                 <h3 className="font-semibold text-white">{t.disableTitle}</h3>
                 <p className="text-xs text-slate-400">{t.disableHint}</p>
                 <div>

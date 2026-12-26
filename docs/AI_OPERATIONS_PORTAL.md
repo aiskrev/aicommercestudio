@@ -402,7 +402,9 @@ Every property below is tested.
 * **Demo organisations.** They are created only outside production, labelled in the UI, the only
   place synthetic execution records may be generated, and excluded from client access.
 * **Feature gates.** `OPS_MODULES` switches modules off (their routes answer 404 and the tabs
-  disappear). `CLIENT_PORTAL_ENABLED` is off by default.
+  disappear). `CLIENT_PORTAL_ENABLED` is off by default. The module `reports` is not in the default list.
+* **Monthly value reports.** `reports.read` (every role), `reports.write` (owner, admin, operator) and `reports.approve`
+  (owner, admin, reviewer): [VALUE_REPORT.md](VALUE_REPORT.md).
 * **Retention and deletion.** Deleting an organisation cascades to all of its rows. Execution records
   and evaluation results follow the per-organisation retention (`ops-retention`).
 

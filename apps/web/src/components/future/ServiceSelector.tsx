@@ -37,7 +37,7 @@ export function ServiceSelector({ text, links, testId = "service-selector" }: { 
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10" data-testid={testId}>
-      <form className="grid content-start gap-6" onSubmit={(event) => event.preventDefault()}>
+      <form method="post" className="grid content-start gap-6" onSubmit={(event) => event.preventDefault()}>
         <fieldset>
           <legend className="t-label">{text.goalLabel}</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">

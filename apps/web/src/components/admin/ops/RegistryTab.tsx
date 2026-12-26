@@ -104,7 +104,7 @@ export function RegistryTab({ base, agents, permissions }: { base: string; agent
               </div>
             )}
             {can("registry.write") && (
-              <form onSubmit={create} className="mt-6 grid gap-3 border-t border-white/[0.06] pt-5" data-testid="ops-new-version">
+              <form method="post" onSubmit={create} className="mt-6 grid gap-3 border-t border-white/[0.06] pt-5" data-testid="ops-new-version">
                 <h3 className="text-sm font-semibold text-white">{t.newDraft}</h3>
                 <Field label={t.prompt}>
                   <textarea required className="field min-h-32 font-mono text-xs" value={draft.prompt} onChange={(e) => setDraft({ ...draft, prompt: e.target.value })} />

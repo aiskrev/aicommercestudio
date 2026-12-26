@@ -3,9 +3,11 @@
 Bilingual (Bulgarian / English) marketing website and administration panel for an AI-powered
 e-commerce engineering studio. It includes:
 
-* the AI Business Automation Advisor;
-* seven interactive tools (AI readiness assessment, Build your AI team, ROI calculator, Automation
-  Opportunity Finder, AI Solution Builder, AI Agent Library, plus the advisor);
+* fifteen interactive tools: the AI Business Automation Advisor, AI readiness assessment, Build your
+  AI team, ROI calculator, Automation Opportunity Finder, AI Solution Builder, AI Agent Library and
+  eight assessments (cloud and platform, DevOps delivery, observability and reliability, e-commerce
+  architecture, data and integrations, AI governance, AI operations readiness, FinOps and AI costs);
+* a short guide on the tools page that recommends which tool to start with;
 * the AI Managed Services offering;
 * a staff-only scaffold for the future AI Operations Portal (organisations, roles, agent registry).
 
@@ -84,15 +86,19 @@ Every file in `docs/` is listed here. `scripts/test.ps1` fails when one is missi
 | [COMMERCIAL_EXPANSION_PROGRESS.md](docs/COMMERCIAL_EXPANSION_PROGRESS.md) | Commercial expansion phase statuses and checkpoints |
 | [COMMERCIAL_EXPANSION_DECISIONS.md](docs/COMMERCIAL_EXPANSION_DECISIONS.md) | Commercial expansion decisions taken and decisions still pending with the owner |
 | [PROJECT_CONFIGURATOR.md](docs/PROJECT_CONFIGURATOR.md) | Project configurator (off by default): model, rules, prices, human review, security, tests |
+| [PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) | Project brief (off by default): tool results the visitor attaches to an enquiry, contract, recalculation, exactly-once sending, CRM panel |
+| [TOTAL_COST_AND_CARE_GUIDE.md](docs/TOTAL_COST_AND_CARE_GUIDE.md) | Total cost of a project with its support and the care plan guide (both off by default): rules, sources of the amounts, hand-over, tests |
 | [QUOTE_BASKET.md](docs/QUOTE_BASKET.md) | Quote basket (off by default): server-side draft request, ownership by token, concurrency, expiry, storage, tests |
 | [QUOTATIONS.md](docs/QUOTATIONS.md) | Quotations (off by default): configured enquiry to human-approved, client-facing offer; secret link, one answer, audit, gate |
 | [ACCOUNTS_HARDENING.md](docs/ACCOUNTS_HARDENING.md) | Customer accounts verified against the programme list: matrix, gaps closed, quote requests by verified ownership, go-live prerequisites tested |
 | [COMMERCIAL_PROJECTS.md](docs/COMMERCIAL_PROJECTS.md) | Commercial customer projects (off by default): lifecycle, roles, scope snapshot from the accepted quotation, customer and staff screens |
 | [PROJECT_DOCUMENTS.md](docs/PROJECT_DOCUMENTS.md) | Project documents, uploads and approvals (off by default): versions, publication, private storage, file checks, approvals, retention, upload release gate |
+| [VALUE_REPORT.md](docs/VALUE_REPORT.md) | Monthly value report for support (off by default): what every number carries, missing monitoring, approval, corrections, the labelled example |
 | [PROJECT_NOTIFICATIONS.md](docs/PROJECT_NOTIFICATIONS.md) | E-mail about a customer's project (off by default): events, recipients, once-per-event outbox, retry, redaction, what is not sent |
 | [ADMIN_CRM.md](docs/ADMIN_CRM.md) | Admin CRM on the existing admin: owner, follow-up tasks, overview of real counts, timeline, customer links, safe export |
 | [BILLING_SANDBOX_MATRIX.md](docs/BILLING_SANDBOX_MATRIX.md) | Billing validation: the sandbox matrix mapped to tests (real sandbox blocked: no keys), the four kinds of sale, no deposit, no quote-to-price path |
 | [AI_DEMONSTRATIONS.md](docs/AI_DEMONSTRATIONS.md) | Interactive AI demonstrations on simulated data: eight scenarios, six steps, the platform approval policy, no provider, notes that cannot steer |
+| [OWN_PROJECTS.md](docs/OWN_PROJECTS.md) | Own projects at `/proekti` (off by default): publication rules, proofs, dates and sources, drafts |
 | [COMMERCIAL_STAGING_RUNBOOK.md](docs/COMMERCIAL_STAGING_RUNBOOK.md) | Staging runbook, order of switching features on, Cloudflare and Hetzner checklists, release gates and rollback for the commercial expansion (a document: nothing was changed on any server) |
 | [SECURITY_GDPR_REVIEW_COMMERCIAL.md](docs/SECURITY_GDPR_REVIEW_COMMERCIAL.md) | Security and GDPR review of the commercial expansion: data map, findings and fixes, export and erasure, retention jobs, what was not checked |
 | [COMMERCIAL_RELEASE_REVIEW.md](docs/COMMERCIAL_RELEASE_REVIEW.md) | Release review of the commercial expansion: what was built, executed results, open gates, owner decisions, what was not verified, how to commit and deploy (stops at the approval gate) |
@@ -204,6 +210,7 @@ Every file in `docs/` is listed here. `scripts/test.ps1` fails when one is missi
 | [STRIPE_BILLING.md](docs/STRIPE_BILLING.md) | Stripe in test mode: checkout, webhooks, access policy, reconciliation and live activation steps |
 | [INVOICING.md](docs/INVOICING.md) | Who issues documents, snapshots, the retry queue and the tax gate; nothing real is issued yet |
 | [ANALYTICS.md](docs/ANALYTICS.md) | Anonymous, cookieless site statistics: what is collected, what is not, the admin dashboard, how to switch it on, retention |
+| [CONTROL_PANEL.md](docs/CONTROL_PANEL.md) | The owner's control panel: every figure and its source, roles, the check of the public site, the CSV export |
 | [ACCOUNTS_GO_LIVE.md](docs/ACCOUNTS_GO_LIVE.md) | Steps to switch customer accounts on at the live site: Brevo, Turnstile, server `.env`, release, checks, rollback |
 | [ACCOUNTS_RELEASE_CHECKLIST.md](docs/ACCOUNTS_RELEASE_CHECKLIST.md) | Gates G0–G7 and the order of switching on accounts, paid plans and billing (2026-11-10) |
 | [SERVICES_DEMO_PLAN.md](docs/SERVICES_DEMO_PLAN.md) | Plan: demo of the services for free, paid for more; two tracks, stages, decisions for the owner |

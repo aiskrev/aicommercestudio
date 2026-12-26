@@ -2,29 +2,45 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
+from app import audit
+from app.config import get_settings
 from app.deps import Admin, DbSession
 from app.errors import ApiError
 from app.models import Lead
-from app.opportunities import service
+from app.opportunities import documents, service
 from app.opportunities.models import LeadProposal
 from app.opportunities.schemas import (
     OpportunityOut,
     OpportunityUpdate,
     ProposalCreate,
+    ProposalDiff,
     ProposalOut,
+    ProposalRevise,
     ProposalTransition,
     VersionCreate,
     VersionOut,
 )
+from app.readiness.report import ReportUnavailable
+from app.reports.document import ReportTooLarge
+from app.reports.pdf import render_pdf
 from app.services import leads
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/admin/leads/{lead_id}", tags=["admin-opportunities"])
 
 CONFLICT = {409: {"description": "`expected_revision` is stale, or the transition is not allowed"}}
+
+
+def require_documents() -> None:
+    if not get_settings().proposal_documents_enabled:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Not found.", "not_found")
 
 
 def _no_store(response: Response) -> None:
@@ -75,7 +91,10 @@ def list_proposals(lead_id: uuid.UUID, ctx: Admin, db: DbSession, response: Resp
 def create_proposal(lead_id: uuid.UUID, payload: ProposalCreate, ctx: Admin, db: DbSession) -> ProposalOut:
     """Create a proposal or SOW draft: blank, with content, or a generated first draft (`generate`)."""
     lead = _lead(db, lead_id)
-    return service.proposal_out(service.create_proposal(db, lead, payload, ctx.user, ctx.ip_hash))
+    try:
+        return service.proposal_out(service.create_proposal(db, lead, payload, ctx.user, ctx.ip_hash))
+    except service.WorkflowError as exc:
+        raise _raise(exc) from exc
 
 
 @router.get("/proposals/{proposal_id}", response_model=ProposalOut)
@@ -120,3 +139,108 @@ def transition(
         return service.proposal_out(service.transition(db, lead, proposal, payload, ctx.user, ctx.ip_hash))
     except service.WorkflowError as exc:
         raise _raise(exc) from exc
+
+
+@router.get(
+    "/proposals/{proposal_id}/diff",
+    response_model=ProposalDiff,
+    summary="What changed between two versions: price, dates, scope and staff notes apart",
+)
+def compare_versions(
+    lead_id: uuid.UUID,
+    proposal_id: uuid.UUID,
+    ctx: Admin,
+    db: DbSession,
+    response: Response,
+    start: Annotated[int, Query(alias="from", ge=1)],
+    end: Annotated[int, Query(alias="to", ge=1)],
+) -> ProposalDiff:
+    _no_store(response)
+    found = service.diff(db, _proposal(db, _lead(db, lead_id), proposal_id), start, end)
+    if found is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Version not found.", "version_not_found")
+    return found
+
+
+@router.post(
+    "/proposals/{proposal_id}/revise",
+    response_model=ProposalOut,
+    status_code=status.HTTP_201_CREATED,
+    responses=CONFLICT,
+    dependencies=[Depends(require_documents)],
+    summary="Start a new version of an approved proposal; the approved one stays as it is",
+)
+def revise_proposal(
+    lead_id: uuid.UUID, proposal_id: uuid.UUID, payload: ProposalRevise, ctx: Admin, db: DbSession
+) -> ProposalOut:
+    lead = _lead(db, lead_id, for_update=True)
+    proposal = _proposal(db, lead, proposal_id, for_update=True)
+    try:
+        return service.proposal_out(service.revise(db, lead, proposal, payload, ctx.user, ctx.ip_hash))
+    except service.WorkflowError as exc:
+        raise _raise(exc) from exc
+
+
+@router.get(
+    "/proposals/{proposal_id}/document",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}, 422: {"description": "Too long for one document"}},
+    dependencies=[Depends(require_documents)],
+    summary="PDF of a version, for the client (no staff notes) or for the team",
+)
+def download_document(
+    lead_id: uuid.UUID,
+    proposal_id: uuid.UUID,
+    ctx: Admin,
+    db: DbSession,
+    version: Annotated[int | None, Query(ge=1)] = None,
+    audience: Literal["client", "internal"] = "client",
+    locale: Literal["bg", "en"] | None = None,
+) -> Response:
+    lead = _lead(db, lead_id)
+    proposal = _proposal(db, lead, proposal_id)
+    number = version or proposal.approved_version or proposal.current_version
+    row = next((v for v in proposal.versions if v.number == number), None)
+    if row is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Version not found.", "version_not_found")
+    document = documents.build(proposal, row, lead, locale=locale or lead.locale, audience=audience)
+    pdf = render(document, lead.reference)
+    audit.record(
+        db,
+        "proposal.document_downloaded",
+        actor=ctx.user,
+        entity_type="lead",
+        entity_id=str(lead.id),
+        details={"proposal": str(proposal.id), "version": number, "audience": audience},
+        ip_hash=ctx.ip_hash,
+    )
+    db.commit()
+    return pdf_response(pdf, f"{proposal.kind}-{lead.reference}-v{number}-{audience}.pdf")
+
+
+def render(document, reference: str) -> bytes:
+    try:
+        return render_pdf(document)
+    except ReportTooLarge as exc:
+        raise ApiError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "The text is too long for one document. Shorten it or split the work.",
+            "document_too_large",
+        ) from exc
+    except ReportUnavailable as exc:
+        logger.warning("proposal_document_failed", extra={"lead": reference, "error": type(exc).__name__})
+        raise ApiError(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "The document cannot be created now.", "report_unavailable"
+        ) from exc
+
+
+def pdf_response(pdf: bytes, filename: str) -> Response:
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

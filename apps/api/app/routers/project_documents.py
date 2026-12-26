@@ -27,7 +27,7 @@ from app.deps import AppSettings, DbSession, client_ip_hash
 from app.errors import ApiError
 from app.ops.workflows import sanitize
 from app.projects import documents, service
-from app.projects.doc_schemas import CommentIn, DecisionIn, DocumentsOut
+from app.projects.doc_schemas import CommentIn, DecisionIn, DocumentsOut, ReviewIn
 from app.routers.accounts import Account
 from app.routers.projects import Workspace
 from app.schemas import StrictModel
@@ -354,6 +354,32 @@ def comment(
             account=account.account,
             ip_hash=client_ip_hash(request),
         )
+    except documents.ProjectError as exc:
+        db.rollback()
+        raise raise_for(exc) from exc
+    return _view(db, ctx, account, project)
+
+
+@router.post(
+    "/documents/{document_id}/review",
+    response_model=DocumentsOut,
+    summary="Mark the current version as reviewed by the caller (a reading mark, not an approval)",
+)
+def mark_reviewed(
+    project_id: uuid.UUID,
+    document_id: uuid.UUID,
+    payload: ReviewIn,
+    request: Request,
+    account: Account,
+    ctx: Workspace,
+    db: DbSession,
+    settings: AppSettings,
+) -> DocumentsOut:
+    _write_limit(account, settings)
+    project = _project(db, ctx, project_id)
+    try:
+        document = documents.document_of(db, project, document_id, lock=True)
+        documents.mark_reviewed(db, project, document, payload.version, account.account, client_ip_hash(request))
     except documents.ProjectError as exc:
         db.rollback()
         raise raise_for(exc) from exc

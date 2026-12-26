@@ -8,6 +8,7 @@ import {
   addAgent, addedAsDependency, agentConfigs, allowedCheckpoints, buildArchitecture, complexity, isComplete, minimumCheckpoint, normaliseAgentConfig, prerequisites, recommendAgents, relatedServices, removeAgent, requiredBy, risks, rolloutPlan, selectedAgents, selectionIssues, suggestedWorkflows, teamIntegrations, DATA_SOURCES,
 } from "@/core/generated/ai-team";
 import { appConfig } from "@/data/config";
+import { AddToEnquiry } from "@/features/enquiry/AddToEnquiry";
 import { TEAM_STEPS, type TeamForm, fetchTeamCosts, teamSummary, toTeamForm } from "@/features/team/model";
 import { toRoiForm, withTeamCosts } from "@/features/roi/model";
 import { formatEur } from "@/lib/format";
@@ -89,6 +90,7 @@ export default withProject(function Team({ project, records }) {
           <KeyValue label={x.summary.agents} value={String(agents.length)} />
           <KeyValue label={x.summary.integrations} value={String(integrations.length)} />
         </Card>
+        <AddToEnquiry project={project} records={records} tool="team" draft={form} hint={t.enquiry.addTeam} />
         <Section title={r.rolesTitle}>
           {agents.map((agent) => (
             <Card key={agent}>
@@ -133,6 +135,7 @@ export default withProject(function Team({ project, records }) {
               <KeyValue label={t.team.oneTime} value={formatEur(form.costs.implementationCost, locale)} />
               <KeyValue label={t.team.monthlyRun} value={formatEur(form.costs.runCost, locale)} />
               <KeyValue label={t.team.monthlyMaintenance} value={formatEur(form.costs.maintenanceCost, locale)} />
+              {form.costs.monthlyTotal === undefined ? null : <KeyValue label={t.team.monthlyTotal} value={formatEur(form.costs.monthlyTotal, locale)} />}
               <Txt v="small" tone="muted">{`${t.team.expected} ${fill(x.costs.assumptionsVersion, { version: form.costs.version })}`}</Txt>
               <Txt v="small" tone="muted">{t.team.toRoiText}</Txt>
               <Button icon="chart" title={t.team.toRoi} onPress={toRoi} testID="team-to-roi" />

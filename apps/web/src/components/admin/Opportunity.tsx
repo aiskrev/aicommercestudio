@@ -3,13 +3,17 @@
 import { type FormEvent, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
+import { useCrmFeatures } from "@/components/admin/CrmFeaturesContext";
 import { EmptyState, ErrorState, LoadingState, Panel, Pill } from "@/components/admin/ui";
+import { ProposalVersions } from "@/components/admin/ProposalVersions";
 import { QuotationPanel } from "@/components/admin/QuotationPanel";
 import { buttonClass, cx } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
+import { proposalTexts } from "@/i18n/admin/proposals";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import { formatDateTime } from "@/lib/format";
 import {
+  ADDED_SECTIONS,
   ALLOWED_ACTIONS,
   ASSESSMENT_TOOLS,
   contentToText,
@@ -154,7 +158,7 @@ function OpportunityForm({
 
   return (
     <Panel title={title}>
-      <form onSubmit={save} className="grid gap-5" data-testid="opportunity-form">
+      <form method="post" onSubmit={save} className="grid gap-5" data-testid="opportunity-form">
         <p className="text-sm text-slate-400">{t.lead}</p>
         <p className="text-sm text-slate-300">
           {initial.exists ? fmt(t.saved, { revision: initial.revision, who: initial.updated_by ?? "—" }) : t.notSaved}
@@ -340,7 +344,7 @@ const STATUS_TONE: Record<Proposal["status"], string> = {
 /** Proposal and SOW drafts of one lead: create (blank or generated), versions, review, human approval. */
 export function ProposalsPanel({ leadId, onChanged }: { leadId: string; onChanged?: () => void }) {
   const list = useAdminData<Proposal[]>(`/api/admin/leads/${leadId}/proposals`);
-  const { t: dict } = useAdminI18n();
+  const { t: dict, locale } = useAdminI18n();
   const t = dict.proposals;
   const [kind, setKind] = useState<ProposalKind>("proposal");
   const [title, setTitle] = useState("");
@@ -368,6 +372,13 @@ export function ProposalsPanel({ leadId, onChanged }: { leadId: string; onChange
     }
   }
 
+  const [created, setCreated] = useState(false);
+  const revised = (next: Proposal) => {
+    setCreated(true);
+    setOpenId(next.id);
+    list.reload();
+    onChanged?.();
+  };
   const replace = (next: Proposal) => {
     list.replace((list.data ?? []).map((p) => (p.id === next.id ? next : p)));
     onChanged?.();
@@ -400,6 +411,11 @@ export function ProposalsPanel({ leadId, onChanged }: { leadId: string; onChange
           </button>
         </div>
         {error && <p className="text-sm text-rose-300">{error}</p>}
+        {created && (
+          <p role="status" className="text-sm text-emerald-300">
+            {proposalTexts[locale].revise.created}
+          </p>
+        )}
 
         {list.loading && !list.data && <LoadingState />}
         {list.error && <ErrorState message={list.error} requestId={list.errorId} onRetry={list.reload} />}
@@ -417,7 +433,7 @@ export function ProposalsPanel({ leadId, onChanged }: { leadId: string; onChange
               </span>
               <Pill tone={STATUS_TONE[proposal.status]}>{t.statuses[proposal.status]}</Pill>
             </button>
-            {openId === proposal.id && <ProposalEditor key={proposal.revision} proposal={proposal} onChanged={replace} onReload={list.reload} />}
+            {openId === proposal.id && <ProposalEditor key={proposal.revision} proposal={proposal} onChanged={replace} onReload={list.reload} onRevised={revised} />}
           </article>
         ))}
       </div>
@@ -425,11 +441,18 @@ export function ProposalsPanel({ leadId, onChanged }: { leadId: string; onChange
   );
 }
 
-function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal; onChanged: (p: Proposal) => void; onReload: () => void }) {
+function ProposalEditor({ proposal, onChanged, onReload, onRevised }: { proposal: Proposal; onChanged: (p: Proposal) => void; onReload: () => void; onRevised: (p: Proposal) => void }) {
   const { t: dict, locale } = useAdminI18n();
   const t = dict.proposals;
   const latest = proposal.latest;
   const editable = proposal.status === "draft" || proposal.status === "rejected";
+  const { proposal_documents: documents } = useCrmFeatures();
+  const extra = proposalTexts[locale];
+  const labels: Record<string, string> = { ...t.sections, ...extra.sections };
+  const sectionName = (section: string) => (labels[section] ?? section).split(" (")[0];
+  // The added sections are drawn while they are switched on, and always when the stored version uses them.
+  const shown = PROPOSAL_SECTIONS.filter((section) => !ADDED_SECTIONS.includes(section) || documents || contentToText(latest.content)[section] !== "");
+  const [internal, setInternal] = useState(latest.internal_notes ?? "");
   const [text, setText] = useState<Record<ProposalSection, string>>(() => contentToText(latest.content));
   const [commercial, setCommercial] = useState<ProposalContent["commercial"]>(latest.content.commercial);
   const [changeNote, setChangeNote] = useState("");
@@ -451,7 +474,7 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
       onChanged(next);
     } catch (err) {
       const stale = err instanceof ApiError && err.code === "opportunity_stale";
-      setMessage({ ok: false, text: err instanceof ApiError ? err.message : dict.common.saveError, stale });
+      setMessage({ ok: false, text: err instanceof ApiError ? (extra.errors[err.code] ?? err.message) : dict.common.saveError, stale });
     } finally {
       setBusy(false);
     }
@@ -472,21 +495,22 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
         {fmt(t.versionLine, { number: latest.number, origin: t.origins[latest.origin], author: latest.author ?? "—", date: date(latest.created_at) })}
       </p>
       {latest.origin === "generated_draft" && <p className="text-sm text-amber-200">{t.generatedNote}</p>}
+      {proposal.supersedes_id && proposal.status !== "approved" && <p className="text-sm text-amber-200">{extra.supersedes}</p>}
       {proposal.status === "approved" && proposal.approved_version && proposal.approved_at && (
         <p className="text-sm text-emerald-200" data-testid="proposal-approved">
           {fmt(t.approvedLine, { version: proposal.approved_version, who: proposal.decided_by ?? "—", date: date(proposal.approved_at) })}
         </p>
       )}
 
-      <form
+      <form method="post"
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          void call("/versions", { content: textToContent(text, commercial), change_note: changeNote.trim() });
+          void call("/versions", { content: textToContent(text, commercial), change_note: changeNote.trim(), ...(documents && { internal_notes: internal }) });
         }}
       >
-        {PROPOSAL_SECTIONS.filter((s) => s !== "commercial").map((section) => (
-          <Field key={section} id={`p-${proposal.id}-${section}`} label={t.sections[section]}>
+        {shown.filter((s) => s !== "commercial").map((section) => (
+          <Field key={section} id={`p-${proposal.id}-${section}`} label={labels[section]}>
             <textarea
               id={`p-${proposal.id}-${section}`}
               className="field min-h-20 font-mono text-xs"
@@ -510,6 +534,17 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
             </Field>
           ))}
         </fieldset>
+        {(documents || internal !== "") && (
+          <div className="grid gap-1.5 rounded-lg border border-amber-300/30 p-4 text-sm">
+            <label htmlFor={`p-${proposal.id}-internal`} className="font-semibold">
+              {extra.notes}
+            </label>
+            <p id={`p-${proposal.id}-internal-hint`} className="text-xs text-slate-400">
+              {extra.notesHint}
+            </p>
+            <textarea id={`p-${proposal.id}-internal`} className="field min-h-20" maxLength={4000} readOnly={!editable || !documents} aria-describedby={`p-${proposal.id}-internal-hint`} value={internal} onChange={(e) => setInternal(e.target.value)} />
+          </div>
+        )}
         {editable && (
           <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
             <Field id={`p-${proposal.id}-note`} label={t.changeNote}>
@@ -530,11 +565,16 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
           <ul className="mt-2 grid gap-1 text-sm">
             {latest.findings.map((f) => (
               <li key={`${f.code}-${f.section}`} className={f.blocking ? "text-rose-200" : "text-amber-200"}>
-                {t.sections[f.section].split(" (")[0]}: {t.findingCodes[f.code]}
+                {sectionName(f.section)}: {(t.findingCodes as Record<string, string>)[f.code] ?? extra.findingCodes[f.code] ?? f.code}
                 {f.blocking ? ` (${t.blocking})` : ""}
               </li>
             ))}
           </ul>
+        )}
+        {documents && (latest.missing_sections?.length ?? 0) > 0 && (
+          <p className="mt-2 text-sm text-slate-400" data-testid="proposal-missing">
+            {fmt(extra.missing, { sections: latest.missing_sections!.map(sectionName).join(", ") })}
+          </p>
         )}
       </section>
 
@@ -575,6 +615,8 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
         </p>
       )}
 
+      <ProposalVersions proposal={proposal} sectionName={sectionName} onRevised={onRevised} />
+
       <QuotationPanel leadId={proposal.lead_id} proposalId={proposal.id} proposalRevision={proposal.revision} approved={proposal.status === "approved"} />
 
       <section aria-label={t.history}>
@@ -584,7 +626,7 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
             <li key={v.number} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
               <span>{fmt(t.versionLine, { number: v.number, origin: t.origins[v.origin], author: v.author ?? "—", date: date(v.created_at) })}</span>
               {v.change_note && <span className="text-slate-400">“{v.change_note}”</span>}
-              <span className="text-xs text-slate-400">{fmt(t.changed, { sections: v.changed_sections.map((s) => t.sections[s].split(" (")[0]).join(", ") })}</span>
+              <span className="text-xs text-slate-400">{fmt(t.changed, { sections: v.changed_sections.map(sectionName).join(", ") })}</span>
               <button type="button" className="text-cyan-300 underline" onClick={() => void view(v.number)}>
                 {viewing?.number === v.number ? t.hide : t.view}
               </button>
@@ -593,10 +635,10 @@ function ProposalEditor({ proposal, onChanged, onReload }: { proposal: Proposal;
         </ol>
         {viewing && (
           <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-black/30 p-3 text-xs text-slate-300" data-testid="proposal-version-view">
-            {PROPOSAL_SECTIONS.map((s) =>
+            {PROPOSAL_SECTIONS.filter((s) => !ADDED_SECTIONS.includes(s) || contentToText(viewing.content)[s] !== "").map((s) =>
               s === "commercial"
-                ? `${t.sections[s]}\n${Object.values(viewing.content.commercial).filter(Boolean).join("\n")}`
-                : `${t.sections[s]}\n${contentToText(viewing.content)[s]}`,
+                ? `${labels[s]}\n${Object.values(viewing.content.commercial).filter(Boolean).join("\n")}`
+                : `${labels[s]}\n${contentToText(viewing.content)[s]}`,
             ).join("\n\n")}
           </pre>
         )}

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { customer, seedProject, staff, staffCall } from "./support/delivery";
+import { closePages, customer, seedProject, staff, staffCall } from "./support/delivery";
 
 // Project documents (docs/PROJECT_DOCUMENTS.md): the team publishes a file and asks for a decision, the customer
 // downloads it and decides, uploads material of their own, another customer and a signed-out visitor get nothing.
@@ -30,6 +30,7 @@ async function staffUpload(admin: Page, projectId: string, title: string, filena
 test.describe("project documents", () => {
   test.skip(!legalStack, "needs the legal e2e stack (scripts/test-legal-e2e.ps1)");
   test.describe.configure({ mode: "serial" });
+  test.afterEach(async ({ browser }) => closePages(browser));
 
   const title = `E2E документи ${Date.now()}`;
   const docTitle = `Макет ${Date.now()}`;

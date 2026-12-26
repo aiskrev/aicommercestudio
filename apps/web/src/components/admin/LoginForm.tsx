@@ -84,7 +84,7 @@ export function LoginForm({ next }: { next?: string }) {
   if (step === "codes") return <RecoveryCodes codes={codes} onDone={finish} />;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5" aria-label={t.formLabel}>
+    <form method="post" onSubmit={onSubmit} noValidate className="grid gap-5" aria-label={t.formLabel}>
       <div aria-live="assertive">
         {error && (
           <p role="alert" className="flex gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-200">

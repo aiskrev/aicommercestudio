@@ -1,7 +1,8 @@
 """Request and response models of commercial customer projects.
 
-Everything a person writes is plain text with a length limit. No model accepts an amount: a project holds references
-(contract, invoices) and the approved scope, never prices.
+Everything a person writes is plain text with a length limit. No model here accepts an amount: a project holds
+references (contract, invoices) and the approved scope, never prices. The one amount in the delivery, the effect of a
+proposed scope change, is in `delivery_schemas`.
 """
 
 from __future__ import annotations
@@ -14,6 +15,14 @@ from pydantic import AfterValidator, BaseModel, EmailStr, Field, field_validator
 
 from app.opportunities.schemas import ProposalContent
 from app.ops.workflows import sanitize
+from app.projects.delivery_schemas import (
+    ChangeOut,
+    HandoverOut,
+    OverviewOut,
+    ResultOut,
+    StaffChangeOut,
+    StaffHandoverOut,
+)
 from app.schemas import StrictModel
 
 Status = Literal[
@@ -36,7 +45,7 @@ class ProjectCreate(StrictModel):
     account_email: EmailStr = Field(max_length=254)
     title: Short
     summary: Annotated[str, Field(max_length=2000), AfterValidator(sanitize)] = ""
-    # An accepted quotation of this lead: the project then starts from its approved scope.
+    # An accepted quotation of this lead: the project starts from its approved scope. Without one: `quotation_required`.
     quotation_id: uuid.UUID | None = None
     contract_reference: Reference | None = None
 
@@ -63,6 +72,8 @@ class MilestoneIn(StrictModel):
     description: Annotated[str, Field(max_length=500), AfterValidator(sanitize)] = ""
     indicative_timing: Annotated[str, Field(max_length=120), AfterValidator(sanitize)] = ""
     status: Literal["planned", "in_progress", "done"] = "planned"
+    waiting_on: Literal["none", "client", "third_party"] = "none"
+    dependency: Annotated[str, Field(max_length=300), AfterValidator(sanitize)] = ""
 
 
 class MilestonesIn(StrictModel):
@@ -112,6 +123,8 @@ class MilestoneOut(BaseModel):
     description: str | None
     indicative_timing: str | None
     status: str
+    waiting_on: str
+    dependency: str | None
     completed_at: datetime | None
 
 
@@ -161,6 +174,13 @@ class ProjectDetailOut(BaseModel):
     events: list[EventOut]
     # What this viewer may do right now, decided by the server; the page only follows it.
     allowed_actions: list[str]
+    overview: OverviewOut
+    # One entry per acceptance criterion of the accepted scope.
+    results: list[ResultOut]
+    # None while scope changes are switched off.
+    changes: list[ChangeOut] | None
+    # None until staff published the list.
+    handover: HandoverOut | None
 
 
 class StaffProjectOut(ProjectDetailOut):
@@ -170,3 +190,5 @@ class StaffProjectOut(ProjectDetailOut):
     customer_name: str | None
     # Staff transitions possible from the current status.
     staff_transitions: list[str]
+    changes: list[StaffChangeOut] | None  # type: ignore[assignment]
+    handover: StaffHandoverOut  # type: ignore[assignment]

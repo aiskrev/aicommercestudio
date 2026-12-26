@@ -45,8 +45,10 @@ export function ToolsDirectory({
 }) {
   const [category, setCategory] = useState<string>("all");
   const [status, setStatus] = useState<"all" | "live" | "planned">("all");
-  const shownCategories = categories.filter((key) => tools.some((tool) => tool.category === key));
-  const visible = tools.filter((tool) => (category === "all" || tool.category === category) && (status === "all" || tool.status === status));
+  // One card and one count per tool, even if the caller lists a tool twice.
+  const unique = [...new Map(tools.map((tool) => [tool.content.key, tool])).values()];
+  const shownCategories = categories.filter((key) => unique.some((tool) => tool.category === key));
+  const visible = unique.filter((tool) => (category === "all" || tool.category === category) && (status === "all" || tool.status === status));
 
   const chip = (pressed: boolean, label: string, onClick: () => void, key: string) => (
     <button

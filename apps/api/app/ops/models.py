@@ -23,6 +23,7 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     Numeric,
     String,
@@ -536,6 +537,71 @@ class OpsChangeEvent(_EventColumns, Base):
     change_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, index=True)
 
 
+# ------------------------------------------------------------------------------- value reports
+
+
+class ReportStatus(enum.StrEnum):
+    DRAFT = "draft"
+    APPROVED = "approved"
+    SUPERSEDED = "superseded"
+
+
+class OpsValueReport(Base):
+    """One version of an organisation's report for one month (docs/VALUE_REPORT.md).
+
+    The client reads only what staff approved. An approved version never changes (a trigger refuses it): a correction is
+    the next version, and approving it marks the earlier one as superseded.
+    """
+
+    __tablename__ = "ops_value_reports"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "period", "version", name="uq_ops_value_reports_version"),
+        UniqueConstraint("id", "organization_id", name="uq_ops_value_reports_id_org"),
+        CheckConstraint("period ~ '^20[0-9]{2}-(0[1-9]|1[0-2])$'", name="period"),
+        CheckConstraint("version >= 1", name="version"),
+        CheckConstraint("lock_version >= 1", name="lock_version"),
+        CheckConstraint(_in_check("status", ReportStatus), name="status"),
+        CheckConstraint("(status = 'draft') = (approved_at IS NULL)", name="approval"),
+        CheckConstraint("(status = 'superseded') = (superseded_at IS NOT NULL)", name="superseded"),
+        CheckConstraint("(version = 1) = (correction_reason IS NULL)", name="correction"),
+        CheckConstraint("char_length(fingerprint) = 64", name="fingerprint"),
+        Index(
+            "uq_ops_value_reports_draft",
+            "organization_id",
+            "period",
+            unique=True,
+            postgresql_where=text("status = 'draft'"),
+        ),
+        Index(
+            "uq_ops_value_reports_approved",
+            "organization_id",
+            "period",
+            unique=True,
+            postgresql_where=text("status = 'approved'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    organization_id: Mapped[uuid.UUID] = _org_column()
+    period: Mapped[str] = mapped_column(String(7), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    status: Mapped[str] = mapped_column(String(12), nullable=False, default=ReportStatus.DRAFT)
+    # Validated `ReportInputs` and the `Payload` built from them and from the records (app/ops/value_report.py).
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    #: When the records were read; anything recorded later is not in the numbers.
+    generated_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False, default=utcnow)
+    generated_by: Mapped[uuid.UUID | None] = _user_column()
+    #: What was wrong in the version before; the client reads it.
+    correction_reason: Mapped[str | None] = mapped_column(String(500))
+    approved_at: Mapped[datetime | None] = mapped_column(TZDateTime)
+    approved_by: Mapped[uuid.UUID | None] = _user_column()
+    superseded_at: Mapped[datetime | None] = mapped_column(TZDateTime)
+    lock_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False, default=utcnow)
+
+
 # ------------------------------------------------------------------------------- client portal
 
 
@@ -634,6 +700,7 @@ TENANT_TABLES = (
     "ops_incident_events",
     "ops_changes",
     "ops_change_events",
+    "ops_value_reports",
     "portal_users",
     "portal_tokens",
     "portal_sessions",

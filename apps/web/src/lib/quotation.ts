@@ -8,9 +8,14 @@
  */
 export const QUOTATION_FRAGMENT = "t";
 
-export type QuotationStatus = "published" | "accepted" | "declined" | "withdrawn" | "expired";
+export type QuotationStatus = "published" | "accepted" | "declined" | "withdrawn" | "expired" | "superseded";
 
 export interface QuotationContent {
+  /** Sections an older quotation, or an API without them, does not have. */
+  need?: string;
+  facts?: string[];
+  support?: string[];
+  questions?: string[];
   scope: string;
   deliverables: string[];
   assumptions: string[];
@@ -36,6 +41,8 @@ export interface QuotationView {
   content: QuotationContent | null;
   decision: { decided_at: string; name: string } | null;
   open: boolean;
+  /** True when the same text can be downloaded as a PDF. */
+  document?: boolean;
 }
 
 export type QuotationResult =
@@ -75,3 +82,19 @@ export const viewQuotation = (token: string) => post("view", { token });
 
 export const answerQuotation = (token: string, decision: "accept" | "decline", name: string, note: string) =>
   post("decision", { token, decision, name, note, confirmed: true });
+
+/** The approved text as a PDF. The secret travels in the request body, so it cannot be a plain link. */
+export async function downloadQuotation(token: string): Promise<Blob | null> {
+  try {
+    const response = await fetch("/api/public/quotations/document", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+    });
+    return response.ok && response.headers.get("content-type")?.startsWith("application/pdf") ? await response.blob() : null;
+  } catch {
+    return null;
+  }
+}

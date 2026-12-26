@@ -90,7 +90,7 @@ export function DataRights({ locale }: { locale: Locale }) {
         {d.export}
       </Button>
 
-      <form onSubmit={(event) => void send(event)} className="space-y-3">
+      <form method="post" onSubmit={(event) => void send(event)} className="space-y-3">
         <div>
           <label htmlFor="data-kind" className="field-label">
             {d.kind}

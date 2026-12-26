@@ -1,0 +1,1090 @@
+{
+ "ai_governance": {
+  "version": "1.1.0",
+  "title": {
+   "bg": "Оценка на отговорното управление на AI",
+   "en": "Responsible AI Governance Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_shadow_ai": {
+    "bg": "Неконтролирано използване на AI",
+    "en": "Uncontrolled use of AI"
+   },
+   "risk_personal_data": {
+    "bg": "Лични данни без правила",
+    "en": "Personal data without rules"
+   },
+   "risk_exfiltration": {
+    "bg": "Възможно изтичане на данни",
+    "en": "Possible data exfiltration"
+   },
+   "risk_decisions_without_oversight": {
+    "bg": "Решения за хора без човешки контрол",
+    "en": "Decisions about people without oversight"
+   },
+   "risk_live_changes": {
+    "bg": "Промени директно в работа",
+    "en": "Changes straight into production"
+   },
+   "qw_inventory": {
+    "bg": "Опис на AI системите",
+    "en": "An AI system register"
+   },
+   "qw_data_rules": {
+    "bg": "Правило за данните към AI",
+    "en": "A rule for data sent to AI"
+   },
+   "qw_approval_boundaries": {
+    "bg": "Писмени граници на AI",
+    "en": "Written AI boundaries"
+   },
+   "qw_report_channel": {
+    "bg": "Канал за докладване на проблеми",
+    "en": "A channel to report problems"
+   },
+   "qw_retention": {
+    "bg": "Срок за съхранение на журналите",
+    "en": "A retention period for logs"
+   },
+   "rec_inventory": {
+    "bg": "Опис и отговорности",
+    "en": "Inventory and accountability"
+   },
+   "rec_classification": {
+    "bg": "Класове данни за AI",
+    "en": "Data classes for AI"
+   },
+   "rec_vendors": {
+    "bg": "Оценка на доставчиците",
+    "en": "Vendor assessment"
+   },
+   "rec_privacy": {
+    "bg": "Поверителност при AI",
+    "en": "Privacy for AI"
+   },
+   "rec_threat_modeling": {
+    "bg": "Моделиране на заплахите",
+    "en": "Threat modelling"
+   },
+   "rec_injection": {
+    "bg": "Защити срещу prompt injection",
+    "en": "Prompt-injection controls"
+   },
+   "rec_oversight": {
+    "bg": "Граници на одобрение",
+    "en": "Approval boundaries"
+   },
+   "rec_evaluation": {
+    "bg": "Оценка на качеството",
+    "en": "Quality evaluation"
+   },
+   "rec_traceability": {
+    "bg": "Проследимост",
+    "en": "Traceability"
+   },
+   "rec_incidents": {
+    "bg": "Реакция при инциденти с AI",
+    "en": "AI incident response"
+   },
+   "rec_change": {
+    "bg": "Управление на промените",
+    "en": "Change management"
+   },
+   "rec_retention": {
+    "bg": "Срокове и изтриване",
+    "en": "Retention and deletion"
+   },
+   "pattern_governance_documents": {
+    "bg": "Примерни документи за управление (шаблони, не правни документи)",
+    "en": "Example governance documents (templates, not legal documents)"
+   },
+   "pattern_review_workflow": {
+    "bg": "Примерен процес за преглед и одобрение",
+    "en": "Suggested review and approval workflow"
+   },
+   "ts_governance_board": {
+    "bg": "Редовен преглед на AI портфолиото",
+    "en": "A regular AI portfolio review"
+   },
+   "ctx_ai_act": {
+    "bg": "Може да попадате в по-строги изисквания",
+    "en": "You may fall under stricter requirements"
+   }
+  }
+ },
+ "ai_ops_readiness": {
+  "version": "1.1.0",
+  "title": {
+   "bg": "Оценка на готовността за AI операции",
+   "en": "AI Operations Readiness Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_live_edits": {
+    "bg": "Промени директно в работа",
+    "en": "Changes straight into production"
+   },
+   "risk_broad_tools": {
+    "bg": "Агенти с широки права",
+    "en": "Agents with broad permissions"
+   },
+   "risk_no_kill_switch": {
+    "bg": "Няма бързо изключване",
+    "en": "No quick switch-off"
+   },
+   "risk_production_data_in_test": {
+    "bg": "Реални лични данни при тестове",
+    "en": "Real personal data in testing"
+   },
+   "risk_unbounded_cost": {
+    "bg": "Неограничени разходи",
+    "en": "Unbounded spend"
+   },
+   "risk_no_owner": {
+    "bg": "Няма отговорник за работата",
+    "en": "No operational owner"
+   },
+   "qw_pin_models": {
+    "bg": "Фиксирайте версията на модела",
+    "en": "Pin the model version"
+   },
+   "qw_spend_cap": {
+    "bg": "Лимит и известие за разхода",
+    "en": "A spending cap and alert"
+   },
+   "qw_kill_switch": {
+    "bg": "Превключвател за спиране",
+    "en": "A switch-off toggle"
+   },
+   "qw_test_set": {
+    "bg": "Тестов набор за всяка система",
+    "en": "A test set for each system"
+   },
+   "rec_inventory": {
+    "bg": "Опис и критичност",
+    "en": "Inventory and criticality"
+   },
+   "rec_ownership": {
+    "bg": "Ясна отговорност",
+    "en": "Clear accountability"
+   },
+   "rec_environments": {
+    "bg": "Отделни среди",
+    "en": "Separate environments"
+   },
+   "rec_versioning": {
+    "bg": "Версии и връщане назад",
+    "en": "Versions and rollback"
+   },
+   "rec_evaluation": {
+    "bg": "Оценките като праг за пускане",
+    "en": "Evaluations as a release gate"
+   },
+   "rec_observability": {
+    "bg": "Наблюдение в работа",
+    "en": "Runtime observability"
+   },
+   "rec_cost": {
+    "bg": "Контрол на разходите",
+    "en": "Cost control"
+   },
+   "rec_permissions": {
+    "bg": "Минимални права и одобрения",
+    "en": "Least privilege and approvals"
+   },
+   "rec_incidents": {
+    "bg": "Изключване и резервен режим",
+    "en": "Switch-off and fallback"
+   },
+   "rec_privacy": {
+    "bg": "Поверителност в журналите",
+    "en": "Privacy in logs"
+   },
+   "rec_portability": {
+    "bg": "Независимост от доставчика",
+    "en": "Vendor portability"
+   },
+   "rec_support": {
+    "bg": "Поддръжка и ескалация",
+    "en": "Support and escalation"
+   },
+   "pattern_production_checklist": {
+    "bg": "Минимален списък за готовност за продукция",
+    "en": "Minimum production-readiness checklist"
+   },
+   "pattern_managed_boundaries": {
+    "bg": "Препоръчани граници на управлявана услуга",
+    "en": "Recommended managed service boundaries"
+   },
+   "ts_continuous_operations": {
+    "bg": "Непрекъснато подобрение",
+    "en": "Continuous improvement"
+   },
+   "ctx_agents": {
+    "bg": "Агентите изискват повече контрол",
+    "en": "Agents need more control"
+   }
+  }
+ },
+ "cloud_platform": {
+  "version": "1.0.0",
+  "title": {
+   "bg": "Оценка на зрелостта на облака и платформата",
+   "en": "Cloud & Platform Maturity Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_shared_account": {
+    "bg": "Всичко в един общ акаунт",
+    "en": "Everything in one shared account"
+   },
+   "risk_identity": {
+    "bg": "Неуправлявани идентичности и широки права",
+    "en": "Unmanaged identities and broad privileges"
+   },
+   "risk_flat_network": {
+    "bg": "Плоска мрежа",
+    "en": "Flat network"
+   },
+   "risk_manual_infra": {
+    "bg": "Ръчна инфраструктура",
+    "en": "Manual infrastructure"
+   },
+   "risk_uncontrolled_deploys": {
+    "bg": "Неконтролирани внедрявания",
+    "en": "Uncontrolled deployments"
+   },
+   "risk_blind_operations": {
+    "bg": "Работа на сляпо",
+    "en": "Operating blind"
+   },
+   "risk_no_recovery": {
+    "bg": "Няма надежден път за възстановяване",
+    "en": "No reliable path to recovery"
+   },
+   "risk_unknown_posture": {
+    "bg": "Неизвестно състояние на сигурността",
+    "en": "Unknown security posture"
+   },
+   "qw_sso_mfa": {
+    "bg": "SSO и MFA за всеки достъп до конзолата",
+    "en": "SSO and MFA for all console access"
+   },
+   "qw_restore_test": {
+    "bg": "Тест за възстановяване на една критична система",
+    "en": "A restore test of one critical system"
+   },
+   "qw_tagging_budgets": {
+    "bg": "Етикети, бюджети и известия за разходите",
+    "en": "Tags, budgets and cost alerts"
+   },
+   "qw_key_alerts": {
+    "bg": "Известия за няколкото сигнала, които имат значение",
+    "en": "Alerts for the few signals that matter"
+   },
+   "qw_iac_pipeline": {
+    "bg": "Прилагане на инфраструктурата през pipeline",
+    "en": "Apply infrastructure through a pipeline"
+   },
+   "qw_posture_baseline": {
+    "bg": "Вградената проверка на сигурността на доставчика",
+    "en": "Your provider's built-in posture checks"
+   },
+   "rec_landing_zone": {
+    "bg": "Landing zone с ясна структура",
+    "en": "A landing zone with a clear structure"
+   },
+   "rec_identity": {
+    "bg": "Централна идентичност и минимални права",
+    "en": "Central identity and least privilege"
+   },
+   "rec_network": {
+    "bg": "Сегментирана мрежа със стандартна топология",
+    "en": "A segmented network with a standard topology"
+   },
+   "rec_iac": {
+    "bg": "Инфраструктура като код за основните компоненти",
+    "en": "Infrastructure as Code for the core components"
+   },
+   "rec_platform": {
+    "bg": "Управлявани платформи и автоматични обновявания",
+    "en": "Managed platforms and automated patching"
+   },
+   "rec_cicd": {
+    "bg": "Pipeline с одобрения и одитна следа",
+    "en": "A pipeline with approvals and an audit trail"
+   },
+   "rec_observability": {
+    "bg": "Централна наблюдаемост и дежурства",
+    "en": "Central observability and on-call"
+   },
+   "rec_resilience": {
+    "bg": "Определени RTO/RPO и тествано възстановяване",
+    "en": "Defined RTO/RPO and tested recovery"
+   },
+   "rec_security": {
+    "bg": "Видимост на сигурността и първи политики като код",
+    "en": "Posture visibility and first policies as code"
+   },
+   "rec_finops": {
+    "bg": "Разпределение на разходите и редовна оптимизация",
+    "en": "Cost allocation and regular optimisation"
+   },
+   "ts_platform": {
+    "bg": "Вътрешна платформа със „златни пътища“",
+    "en": "An internal platform with golden paths"
+   },
+   "ts_policy_as_code": {
+    "bg": "Политики като код от pipeline до работеща среда",
+    "en": "Policy as code from pipeline to runtime"
+   },
+   "ts_slo": {
+    "bg": "SLO за ключовите услуги",
+    "en": "SLOs for the key services"
+   },
+   "ts_dr_automation": {
+    "bg": "Автоматизирано и редовно тествано възстановяване",
+    "en": "Automated, regularly tested recovery"
+   },
+   "ts_unit_economics": {
+    "bg": "Разход на единица и автоматична оптимизация",
+    "en": "Unit costs and automated optimisation"
+   },
+   "ctx_multi_cloud": {
+    "bg": "Няколко облака не са еквивалентни",
+    "en": "Several clouds are not equivalent"
+   },
+   "ctx_aws": {
+    "bg": "AWS: термини",
+    "en": "AWS: terms"
+   },
+   "ctx_azure": {
+    "bg": "Azure: термини",
+    "en": "Azure: terms"
+   },
+   "ctx_gcp": {
+    "bg": "Google Cloud: термини",
+    "en": "Google Cloud: terms"
+   },
+   "ctx_hybrid_private": {
+    "bg": "Хибридни и частни среди",
+    "en": "Hybrid and private environments"
+   }
+  }
+ },
+ "data_integration": {
+  "version": "1.0.0",
+  "title": {
+   "bg": "Оценка на готовността на данни и интеграции",
+   "en": "Data & Integration Readiness Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_no_source_of_truth": {
+    "bg": "Няма източник на истината",
+    "en": "No source of truth"
+   },
+   "risk_silent_pipelines": {
+    "bg": "Тихи грешки в потоците",
+    "en": "Silent pipeline failures"
+   },
+   "risk_shared_credentials": {
+    "bg": "Споделени или лични ключове",
+    "en": "Shared or personal keys"
+   },
+   "risk_breaking_changes": {
+    "bg": "Промените в схемите чупят системи",
+    "en": "Schema changes break systems"
+   },
+   "risk_unknown_personal_data": {
+    "bg": "Лични данни без контрол",
+    "en": "Personal data without control"
+   },
+   "qw_source_table": {
+    "bg": "Таблица „източник на истината“",
+    "en": "A source-of-truth table"
+   },
+   "qw_pipeline_alerts": {
+    "bg": "Известия при неуспешни потоци",
+    "en": "Alerts on failed pipelines"
+   },
+   "qw_service_accounts": {
+    "bg": "Сервизни акаунти",
+    "en": "Service accounts"
+   },
+   "qw_retention": {
+    "bg": "Срокове за съхранение на практика",
+    "en": "Retention in practice"
+   },
+   "qw_glossary": {
+    "bg": "Речник на ключовите полета",
+    "en": "A glossary of key fields"
+   },
+   "rec_governance": {
+    "bg": "Собственост и правила",
+    "en": "Ownership and rules"
+   },
+   "rec_inventory": {
+    "bg": "Опис и източници на истината",
+    "en": "Inventory and sources of truth"
+   },
+   "rec_quality": {
+    "bg": "Приоритети за поправка на данните",
+    "en": "Data remediation priorities"
+   },
+   "rec_api": {
+    "bg": "API готовност",
+    "en": "API readiness"
+   },
+   "rec_events": {
+    "bg": "Надеждни събития",
+    "en": "Reliable events"
+   },
+   "rec_pipelines": {
+    "bg": "Надеждни потоци",
+    "en": "Reliable pipelines"
+   },
+   "rec_contracts": {
+    "bg": "Договори за данните",
+    "en": "Data contracts"
+   },
+   "rec_access": {
+    "bg": "Сигурен достъп до данните",
+    "en": "Secure access to data"
+   },
+   "rec_privacy": {
+    "bg": "Поверителност по дизайн",
+    "en": "Privacy by design"
+   },
+   "rec_lineage": {
+    "bg": "Произход и актуалност",
+    "en": "Lineage and freshness"
+   },
+   "pattern_api_gateway": {
+    "bg": "Модел: API слой пред системите",
+    "en": "Pattern: an API layer in front of systems"
+   },
+   "pattern_outbox_events": {
+    "bg": "Модел: outbox и шина за събития",
+    "en": "Pattern: outbox and an event bus"
+   },
+   "pattern_elt": {
+    "bg": "Модел: ELT към хранилище за данни",
+    "en": "Pattern: ELT into a warehouse"
+   },
+   "rag_pilot": {
+    "bg": "Пилот с търсене в знанията (RAG)",
+    "en": "A knowledge-retrieval (RAG) pilot"
+   },
+   "rag_not_yet": {
+    "bg": "RAG още не е следващата стъпка",
+    "en": "RAG is not the next step yet"
+   },
+   "ctx_rag_caveats": {
+    "bg": "Кога RAG помага и кога не",
+    "en": "When RAG helps and when it does not"
+   },
+   "ts_data_contracts": {
+    "bg": "Договорите като част от CI",
+    "en": "Contracts as part of CI"
+   },
+   "ts_event_driven": {
+    "bg": "Събития вместо периодични преноси",
+    "en": "Events instead of scheduled transfers"
+   }
+  }
+ },
+ "devops_delivery": {
+  "version": "1.1.0",
+  "title": {
+   "bg": "Оценка на зрелостта на DevOps доставката",
+   "en": "DevOps Delivery Maturity Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_no_review": {
+    "bg": "Промени без преглед",
+    "en": "Changes without review"
+   },
+   "risk_secrets_in_code": {
+    "bg": "Тайни в кода",
+    "en": "Secrets in code"
+   },
+   "risk_manual_release": {
+    "bg": "Ръчни внедрявания",
+    "en": "Manual deployments"
+   },
+   "risk_unknown_artifacts": {
+    "bg": "Неизвестен произход на артефактите",
+    "en": "Unknown artifact provenance"
+   },
+   "risk_no_gates": {
+    "bg": "Автоматично внедряване без спиращи проверки",
+    "en": "Automatic deployment without blocking checks"
+   },
+   "risk_long_branches": {
+    "bg": "Дълго живеещи разклонения",
+    "en": "Long-lived branches"
+   },
+   "qw_branch_protection": {
+    "bg": "Защитени разклонения",
+    "en": "Protected branches"
+   },
+   "qw_secret_scanning": {
+    "bg": "Сканиране за тайни и преместване в хранилище",
+    "en": "Secret scanning and a secrets store"
+   },
+   "qw_dependency_scan": {
+    "bg": "Проверка на зависимостите в CI",
+    "en": "Dependency checks in CI"
+   },
+   "qw_flaky_tests": {
+    "bg": "Списък на нестабилните тестове",
+    "en": "A list of flaky tests"
+   },
+   "qw_measure_delivery": {
+    "bg": "Започнете да измервате доставката",
+    "en": "Start measuring delivery"
+   },
+   "qw_blameless_reviews": {
+    "bg": "Кратък разбор след всеки инцидент",
+    "en": "A short review after every incident"
+   },
+   "rec_version_control": {
+    "bg": "Всичко в контрол на версиите, с прегледи",
+    "en": "Everything in version control, reviewed"
+   },
+   "rec_trunk_based": {
+    "bg": "По-къси разклонения и feature flags",
+    "en": "Shorter branches and feature flags"
+   },
+   "rec_ci": {
+    "bg": "Бърз и стабилен CI",
+    "en": "Fast and stable CI"
+   },
+   "rec_testing": {
+    "bg": "Тестове по риск и спиращи проверки",
+    "en": "Risk-based tests and blocking gates"
+   },
+   "rec_cd": {
+    "bg": "Автоматична доставка до продукция",
+    "en": "Automated delivery to production"
+   },
+   "rec_iac": {
+    "bg": "Средите като код",
+    "en": "Environments as code"
+   },
+   "rec_supply_chain": {
+    "bg": "Проследим произход на артефактите",
+    "en": "Traceable artifact provenance"
+   },
+   "rec_secrets": {
+    "bg": "Хранилище за тайни и смяна",
+    "en": "A secrets store and rotation"
+   },
+   "rec_gitops": {
+    "bg": "Желаното състояние в Git",
+    "en": "Desired state in Git"
+   },
+   "rec_devex": {
+    "bg": "Шаблони и самообслужване",
+    "en": "Templates and self-service"
+   },
+   "rec_feedback": {
+    "bg": "Учене от инциденти и данни за доставката",
+    "en": "Learning from incidents and delivery data"
+   },
+   "pattern_trunk_ci": {
+    "bg": "Модел: trunk-based разработка с бърз CI",
+    "en": "Pattern: trunk-based development with fast CI"
+   },
+   "pattern_gitops_pull": {
+    "bg": "Модел: GitOps с pull агент",
+    "en": "Pattern: pull-based GitOps"
+   },
+   "pattern_progressive": {
+    "bg": "Модел: постепенно пускане с автоматично връщане",
+    "en": "Pattern: progressive delivery with automatic rollback"
+   },
+   "ctx_metrics_estimated": {
+    "bg": "Метриките ви са приблизителни",
+    "en": "Your metrics are estimates"
+   }
+  }
+ },
+ "ecommerce_architecture": {
+  "version": "1.0.0",
+  "title": {
+   "bg": "Оценка на архитектурата на онлайн магазин",
+   "en": "E-commerce Architecture Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_card_data": {
+    "bg": "Картовите данни минават през вас",
+    "en": "Card data passes through you"
+   },
+   "risk_unknown_extensions": {
+    "bg": "Неизвестни или остарели разширения",
+    "en": "Unknown or outdated extensions"
+   },
+   "risk_core_edits": {
+    "bg": "Промени в ядрото",
+    "en": "Core edits"
+   },
+   "risk_consent": {
+    "bg": "Проследяване без съгласие",
+    "en": "Tracking without consent"
+   },
+   "risk_direct_releases": {
+    "bg": "Промени направо в работещия магазин",
+    "en": "Changes straight into the live store"
+   },
+   "risk_silent_integrations": {
+    "bg": "Тихи грешки в интеграциите",
+    "en": "Silent integration failures"
+   },
+   "qw_speed": {
+    "bg": "Измерете и облекчете най-бавните страници",
+    "en": "Measure and lighten the slowest pages"
+   },
+   "qw_uptime": {
+    "bg": "Наблюдение на наличността и поръчката",
+    "en": "Uptime and checkout monitoring"
+   },
+   "qw_order_notifications": {
+    "bg": "Вградените известия за поръчки",
+    "en": "The platform's order notifications"
+   },
+   "qw_zero_results": {
+    "bg": "Търсенията без резултат",
+    "en": "Zero-result searches"
+   },
+   "qw_product_schema": {
+    "bg": "Структурирани данни за продуктите",
+    "en": "Structured product data"
+   },
+   "rec_storefront": {
+    "bg": "Бърза витрина",
+    "en": "A fast storefront"
+   },
+   "rec_maintainability": {
+    "bg": "Подредена платформа",
+    "en": "A tidy platform"
+   },
+   "rec_catalog_sync": {
+    "bg": "Един източник за продуктите и наличностите",
+    "en": "One source for products and stock"
+   },
+   "rec_orders": {
+    "bg": "Автоматизиран път на поръчката",
+    "en": "An automated order path"
+   },
+   "rec_payments": {
+    "bg": "Ясни граници при плащанията",
+    "en": "Clear payment boundaries"
+   },
+   "rec_search": {
+    "bg": "По-добро търсене",
+    "en": "Better search"
+   },
+   "rec_analytics": {
+    "bg": "Надеждни данни със съгласие",
+    "en": "Reliable, consented data"
+   },
+   "rec_seo": {
+    "bg": "Техническо SEO и продуктови данни",
+    "en": "Technical SEO and product data"
+   },
+   "rec_support": {
+    "bg": "Поддръжка с контекст",
+    "en": "Support with context"
+   },
+   "rec_integrations": {
+    "bg": "Надеждни интеграции",
+    "en": "Reliable integrations"
+   },
+   "rec_operations": {
+    "bg": "Безопасно пускане на промени",
+    "en": "Safe releases"
+   },
+   "ai_support_drafts": {
+    "bg": "AI чернови за поддръжката",
+    "en": "AI drafts for support"
+   },
+   "ai_product_content": {
+    "bg": "AI за продуктовите описания",
+    "en": "AI for product content"
+   },
+   "ai_semantic_search": {
+    "bg": "Семантично търсене",
+    "en": "Semantic search"
+   },
+   "ctx_ai_prerequisites": {
+    "bg": "Първо основите, после AI",
+    "en": "Foundations first, then AI"
+   },
+   "ctx_hosted": {
+    "bg": "Shopify: какво е ваше",
+    "en": "Shopify: what is yours"
+   },
+   "ctx_self_hosted": {
+    "bg": "Собствен хостинг: вашата отговорност",
+    "en": "Self-hosted: your responsibility"
+   }
+  }
+ },
+ "finops": {
+  "version": "1.1.0",
+  "title": {
+   "bg": "Оценка на FinOps и разходите за AI",
+   "en": "FinOps & AI Cost Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_no_allocation": {
+    "bg": "Разходи без собственик",
+    "en": "Spend without an owner"
+   },
+   "risk_no_alerts": {
+    "bg": "Изненади във фактурата",
+    "en": "Surprises on the invoice"
+   },
+   "risk_unrestricted_models": {
+    "bg": "Неограничен достъп до платени модели",
+    "en": "Unrestricted paid model access"
+   },
+   "risk_ai_unaccounted": {
+    "bg": "AI разход без отчитане",
+    "en": "AI spend without accounting"
+   },
+   "risk_commitment_lockin": {
+    "bg": "Ангажименти без анализ",
+    "en": "Commitments without analysis"
+   },
+   "qw_tags": {
+    "bg": "Задължителни етикети",
+    "en": "Mandatory tags"
+   },
+   "qw_budget_alerts": {
+    "bg": "Бюджети и известия по собственик",
+    "en": "Budgets and alerts per owner"
+   },
+   "qw_idle_envs": {
+    "bg": "Графици за тестовите среди",
+    "en": "Schedules for test environments"
+   },
+   "qw_model_quotas": {
+    "bg": "Квоти за платените модели",
+    "en": "Quotas for paid models"
+   },
+   "qw_feature_tags": {
+    "bg": "Етикет на функцията към всяка AI заявка",
+    "en": "A feature tag on every AI request"
+   },
+   "rec_allocation": {
+    "bg": "Разпределение на разходите",
+    "en": "Cost allocation"
+   },
+   "rec_ownership": {
+    "bg": "Собственици на бюджетите",
+    "en": "Budget owners"
+   },
+   "rec_forecasting": {
+    "bg": "Прогноза и отклонения",
+    "en": "Forecasts and variances"
+   },
+   "rec_commitments": {
+    "bg": "Решения за ангажименти по анализ",
+    "en": "Commitment decisions from analysis"
+   },
+   "rec_compute": {
+    "bg": "Ефективни изчисления",
+    "en": "Efficient compute"
+   },
+   "rec_waste": {
+    "bg": "Откриване на излишното",
+    "en": "Finding waste"
+   },
+   "rec_model_governance": {
+    "bg": "Правила за моделите",
+    "en": "Model rules"
+   },
+   "rec_token_accounting": {
+    "bg": "Отчитане на AI разхода",
+    "en": "AI spend accounting"
+   },
+   "rec_caching": {
+    "bg": "Кеширане и пакетна обработка",
+    "en": "Caching and batching"
+   },
+   "rec_provider_visibility": {
+    "bg": "Една картина на разходите",
+    "en": "One view of spend"
+   },
+   "rec_alerts": {
+    "bg": "Известия и квоти",
+    "en": "Alerts and quotas"
+   },
+   "rec_approvals": {
+    "bg": "Одобрение на оптимизациите",
+    "en": "Approving optimisations"
+   },
+   "ts_unit_economics": {
+    "bg": "Разход на единица",
+    "en": "Unit economics"
+   },
+   "ctx_not_roi": {
+    "bg": "Това не е калкулатор на ефекта",
+    "en": "This is not an ROI calculator"
+   }
+  }
+ },
+ "observability_reliability": {
+  "version": "1.2.0",
+  "title": {
+   "bg": "Оценка на наблюдаемостта и надеждността",
+   "en": "Observability & Reliability Assessment"
+  },
+  "bands": {
+   "initial": {
+    "bg": "Начално",
+    "en": "Initial"
+   },
+   "developing": {
+    "bg": "В развитие",
+    "en": "Developing"
+   },
+   "defined": {
+    "bg": "Дефинирано",
+    "en": "Defined"
+   },
+   "optimised": {
+    "bg": "Оптимизирано",
+    "en": "Optimised"
+   }
+  },
+  "recommendations": {
+   "risk_no_alerts": {
+    "bg": "Проблемите се откриват от клиентите",
+    "en": "Customers find the problems first"
+   },
+   "risk_blind_spots": {
+    "bg": "Слепи петна в телеметрията",
+    "en": "Blind spots in telemetry"
+   },
+   "risk_no_incident_process": {
+    "bg": "Няма процес при инциденти",
+    "en": "No incident process"
+   },
+   "risk_untested_recovery": {
+    "bg": "Непроверено възстановяване",
+    "en": "Untested recovery"
+   },
+   "risk_external_blind": {
+    "bg": "Външните зависимости са невидими",
+    "en": "External dependencies are invisible"
+   },
+   "qw_on_call_routing": {
+    "bg": "Известия до дежурен",
+    "en": "Alerts to an on-call person"
+   },
+   "qw_golden_signals": {
+    "bg": "Четирите златни сигнала за една ключова услуга",
+    "en": "The four golden signals for one key service"
+   },
+   "qw_alert_noise": {
+    "bg": "Чистка на известията",
+    "en": "Clean up alerts"
+   },
+   "qw_top_runbooks": {
+    "bg": "Инструкции за петте най-чести известия",
+    "en": "Runbooks for the five most frequent alerts"
+   },
+   "qw_deploy_markers": {
+    "bg": "Маркери за внедряване на таблата",
+    "en": "Deployment markers on dashboards"
+   },
+   "rec_golden_signals": {
+    "bg": "Здраве на услугите по златните сигнали",
+    "en": "Service health from golden signals"
+   },
+   "rec_telemetry": {
+    "bg": "Свързана телеметрия",
+    "en": "Correlated telemetry"
+   },
+   "rec_otel": {
+    "bg": "OpenTelemetry като стандарт",
+    "en": "OpenTelemetry as the standard"
+   },
+   "rec_slo": {
+    "bg": "SLO за критичните услуги",
+    "en": "SLOs for critical services"
+   },
+   "rec_alerting": {
+    "bg": "Известия, които изискват действие",
+    "en": "Alerts that require action"
+   },
+   "rec_incidents": {
+    "bg": "Процес при инцидент и устойчиви дежурства",
+    "en": "Incident process and sustainable on-call"
+   },
+   "rec_runbooks": {
+    "bg": "Инструкции и ескалация",
+    "en": "Runbooks and escalation"
+   },
+   "rec_capacity": {
+    "bg": "Капацитет с прогноза",
+    "en": "Capacity with a forecast"
+   },
+   "rec_dependencies": {
+    "bg": "Видими зависимости",
+    "en": "Visible dependencies"
+   },
+   "rec_change_failure": {
+    "bg": "Анализ на неуспешните промени",
+    "en": "Change failure analysis"
+   },
+   "rec_resilience": {
+    "bg": "Тествана устойчивост",
+    "en": "Tested resilience"
+   },
+   "pattern_telemetry_architecture": {
+    "bg": "Примерна еталонна телеметрична архитектура",
+    "en": "Suggested reference telemetry architecture"
+   },
+   "pattern_example_slos": {
+    "bg": "Примерни SLI и SLO (само илюстративни)",
+    "en": "Example SLIs and SLOs (illustrative only)"
+   },
+   "ts_error_budget_policy": {
+    "bg": "Правило за бюджета за грешки",
+    "en": "An error budget policy"
+   },
+   "ts_game_days": {
+    "bg": "Редовни упражнения за отказ",
+    "en": "Regular failure exercises"
+   }
+  }
+ }
+}

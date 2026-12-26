@@ -52,6 +52,13 @@ export default async function AppPage({ params }: PageProps<"/[locale]/prilozhen
             <span className="btn-label">{iphone.title}</span>
           </a>
         </div>
+        {/* A link to a section that no longer exists opens the page here. */}
+        <p className="mt-5 text-body-sm text-fg-muted">
+          {dict.common.moreQuestions}{" "}
+          <Link href={href(routes.contact)} className="link inline-flex min-h-6 items-center">
+            {dict.common.writeToUs}
+          </Link>
+        </p>
       </PageHero>
 
       <Section labelledBy="android-title">

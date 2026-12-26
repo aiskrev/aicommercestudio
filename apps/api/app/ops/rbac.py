@@ -4,8 +4,8 @@ The matrix is the single source of truth: routes declare the permission they nee
 roles directly. Documented in docs/AI_OPERATIONS_PORTAL.md (RBAC matrix) and tested for completeness
 (every permission is granted to owners, every route declares one).
 
-Separation of duties: operators prepare (drafts, datasets, imports, incidents, changes); reviewers
-decide (approve versions and changes, label results, review incidents). Owners and admins can do
+Separation of duties: operators prepare (drafts, datasets, imports, incidents, changes, value reports);
+reviewers decide (approve versions, changes and reports, label results, review incidents). Owners and admins can do
 both, but a decision on their own sensitive work still needs a second person (enforced per module).
 """
 
@@ -39,6 +39,9 @@ class Permission(enum.StrEnum):
     CHANGES_READ = "changes.read"
     CHANGES_WRITE = "changes.write"
     CHANGES_APPROVE = "changes.approve"
+    REPORTS_READ = "reports.read"
+    REPORTS_WRITE = "reports.write"
+    REPORTS_APPROVE = "reports.approve"
     PORTAL_USERS_READ = "portal_users.read"
     PORTAL_USERS_WRITE = "portal_users.write"
 
@@ -53,6 +56,7 @@ _READ = frozenset(
         Permission.OBSERVABILITY_READ,
         Permission.INCIDENTS_READ,
         Permission.CHANGES_READ,
+        Permission.REPORTS_READ,
     }
 )
 
@@ -67,9 +71,16 @@ ROLE_PERMISSIONS: dict[OpsRole, frozenset[Permission]] = {
         Permission.OBSERVABILITY_WRITE,
         Permission.INCIDENTS_WRITE,
         Permission.CHANGES_WRITE,
+        Permission.REPORTS_WRITE,
     },
     OpsRole.REVIEWER: _READ
-    | {Permission.REGISTRY_APPROVE, Permission.EVALS_LABEL, Permission.INCIDENTS_REVIEW, Permission.CHANGES_APPROVE},
+    | {
+        Permission.REGISTRY_APPROVE,
+        Permission.EVALS_LABEL,
+        Permission.INCIDENTS_REVIEW,
+        Permission.CHANGES_APPROVE,
+        Permission.REPORTS_APPROVE,
+    },
     OpsRole.VIEWER: _READ,
 }
 

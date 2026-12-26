@@ -19,6 +19,8 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from app.config import get_settings
 from app.deps import Admin, DbSession, client_ip, client_ip_hash, enforce_rate_limit
 from app.errors import ApiError
+from app.models import Lead
+from app.opportunities import documents
 from app.opportunities.service import WorkflowError
 from app.quotations import service
 from app.quotations.schemas import (
@@ -30,7 +32,7 @@ from app.quotations.schemas import (
     QuotationView,
     QuotationWithdraw,
 )
-from app.routers.admin_opportunities import _lead, _proposal
+from app.routers.admin_opportunities import _lead, _proposal, pdf_response, render, require_documents
 from app.security import hash_ip
 
 logger = logging.getLogger(__name__)
@@ -179,3 +181,34 @@ def decide_quotation(
     if out is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, _NOT_FOUND["bg"], "quotation_not_found")
     return out
+
+
+@public.post(
+    "/document",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}, 409: {"description": "Withdrawn or replaced by a newer one"}},
+    dependencies=[Depends(require_documents), Depends(_limit("document", "quotation_document_rate_limit"))],
+    summary="The quotation behind a link as a PDF (the secret is in the body, never in a URL)",
+)
+def quotation_document(payload: QuotationView, db: DbSession) -> Response:
+    quotation = service.by_token(db, payload.token)
+    found = service.published_version(db, quotation) if quotation else None
+    lead = db.get(Lead, quotation.lead_id) if quotation else None
+    if quotation is None or found is None or lead is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, _NOT_FOUND["bg"], "quotation_not_found")
+    state = service.detailed_status(quotation)
+    if state in ("withdrawn", "superseded"):
+        raise ApiError(status.HTTP_409_CONFLICT, "This quotation is no longer available.", "quotation_closed")
+    proposal, version = found
+    document = documents.build(
+        proposal,
+        version,
+        lead,
+        locale=quotation.locale,
+        audience="client",
+        reference=quotation.id.hex[:8].upper(),
+        issued_on=quotation.published_at,
+        valid_until=quotation.valid_until,
+        state=state,
+    )
+    return pdf_response(render(document, lead.reference), f"{proposal.kind}-{quotation.id.hex[:8].upper()}.pdf")

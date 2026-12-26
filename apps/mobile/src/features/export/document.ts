@@ -6,13 +6,17 @@ import { type ReadinessAnswers, scoreReadiness } from "@/core/generated/readines
 import { ROI_FIELDS, SCENARIO_KEYS } from "@/core/generated/roi";
 import { type SolutionConfig, proposedAgents } from "@/core/generated/solution";
 import type { Project, ToolKey, ToolRecord } from "@/data/projects";
+import { appConfig } from "@/data/config";
 import { SUMMARY_KEYS, hasBriefContent, summarise, toBrief } from "@/features/brief/model";
+import { briefGroups, lineText, toEnquiryBrief } from "@/features/enquiry/brief";
 import { metricRows, savedRoi, toRoiForm } from "@/features/roi/model";
 import { teamSummary, toTeamForm } from "@/features/team/model";
 import { uiText } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 
-export const SECTION_KEYS = ["brief", "roi", "assumptions", "finder", "team", "readiness", "solution", "services", "notes"] as const;
+export const SECTION_KEYS = ["brief", "roi", "assumptions", "finder", "team", "readiness", "solution", "services", "enquiry", "notes"] as const;
+/** Listed so the user can add them, but only on their own choice. */
+const OPTIONAL: readonly SectionKey[] = ["enquiry", "notes"];
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
 export type Block = { type: "heading"; text: string } | { type: "paragraph"; text: string } | { type: "list"; items: string[] } | { type: "table"; head: string[]; rows: string[][] };
@@ -136,11 +140,14 @@ export function buildSections(project: Project, records: Records, locale: Locale
   }
 
   add("services", project.services.length > 0 ? [{ type: "list", items: project.services.map((key) => `${service(locale, key).shortTitle}. ${service(locale, key).summary}`) }] : []);
+  if (appConfig.projectBrief) {
+    add("enquiry", briefGroups(toEnquiryBrief(records.enquiry), locale).flatMap((group): Block[] => [{ type: "heading", text: group.title }, { type: "list", items: group.lines.map((line) => `${line.label}: ${lineText(line, locale)}`) }]));
+  }
   add("notes", project.notes.trim() ? [{ type: "paragraph", text: project.notes.trim() }] : []);
   return out;
 }
 
-export const defaultSelection = (sections: Section[]): SectionKey[] => sections.map((s) => s.key).filter((k) => k !== "notes");
+export const defaultSelection = (sections: Section[]): SectionKey[] => sections.map((s) => s.key).filter((k) => !OPTIONAL.includes(k));
 
 export const escapeHtml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");

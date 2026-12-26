@@ -61,16 +61,18 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function Button({ children, onClick, busy, variant = "secondary", type = "button", disabled }: {
+export function Button({ children, onClick, busy, variant = "secondary", type = "button", disabled, describedBy }: {
   children: ReactNode;
   onClick?: () => void;
   busy?: boolean;
   variant?: "primary" | "secondary" | "ghost";
   type?: "button" | "submit";
   disabled?: boolean;
+  /** The id of the text that says why the button is disabled. */
+  describedBy?: string;
 }) {
   return (
-    <button type={type} className={cx(buttonClass(variant, "sm"), "inline-flex")} onClick={onClick} disabled={busy || disabled}>
+    <button type={type} className={cx(buttonClass(variant, "sm"), "inline-flex")} onClick={onClick} disabled={busy || disabled} aria-describedby={describedBy}>
       {children}
     </button>
   );

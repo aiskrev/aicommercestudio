@@ -215,8 +215,12 @@ Run on a **local or test stack only**, from inside its Docker network (the scrip
 ```powershell
 # 71 non-destructive security probes mapped to OWASP Top 10 and ASVS (exit 1 on any FAIL)
 docker compose -p <name> --profile test run --rm --no-deps -v "${PWD}:/repo:ro" api-tests python -I /repo/scripts/pentest_local.py http://web:3000
-# every sitemap URL: title, description, one h1, canonical, hreflang pairs, JSON-LD, internal links
+# every sitemap URL: title, description, one h1, canonical, hreflang pairs, JSON-LD, links, sections, optional parts, app file
 docker compose -p <name> --profile test run --rm --no-deps -v "${PWD}:/repo:ro" api-tests python -I /repo/scripts/seo_check.py http://web:3000
+# matrix of all public links (page, language, header/body/footer, section, result) as CSV, for the acceptance report
+docker compose -p <name> --profile test run --rm --no-deps -v "${PWD}:/repo" api-tests python /repo/scripts/roadmap/link_matrix.py http://web:3000 /repo/reports/links.csv
+# cost of the main visitor paths: actions, typed fields, values typed twice, bytes sent, time (a description of the interface, not a conversion rate)
+docker compose -p <name> --profile test run --rm --no-deps -v "${PWD}/reports:/e2e/perf-results" -e PATHS_LABEL=now e2e node perf/paths.mjs
 ```
 
 `apps/api/tests/test_route_authorization_inventory.py` runs with the API suite: every `/api/admin` and `/api/ops` operation in the

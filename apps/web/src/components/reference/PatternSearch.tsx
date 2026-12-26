@@ -26,7 +26,7 @@ export function PatternSearch({ cards, labels }: {
   const count = labels.count.replace("{n}", String(visible.length)).replace("{total}", String(cards.length));
   return (
     <div className="grid gap-6">
-      <form role="search" aria-label={labels.search} className="panel grid gap-2 p-5" onSubmit={(e) => e.preventDefault()}>
+      <form method="post" role="search" aria-label={labels.search} className="panel grid gap-2 p-5" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="pattern-search" className="field-label">
           {labels.search}
         </label>

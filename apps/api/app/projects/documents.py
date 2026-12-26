@@ -10,6 +10,8 @@ Rules, all enforced here and tested:
   (`expected_version`); the same bytes again changes nothing.
 * A customer can download only a published, scanned (when scanning is required) version of a document of their own
   project. Every download is authorized on the server and logged.
+* A member may mark the latest published version as reviewed. It is their own reading mark, it approves nothing, and it
+  is what "changed since your last review" compares with (`app/projects/review.py`). A decision marks it as well.
 * An approval request asks for a decision on the *latest published* version. Publishing a newer version supersedes an
   open request; withdrawing or archiving closes it. A decision is made once, by the owner or a `billing` member, and
   records who, which project, which version, what and when; repeating it changes nothing, contradicting it is refused.
@@ -21,7 +23,8 @@ import uuid
 from collections.abc import Iterable, Iterator
 from datetime import timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import audit
@@ -29,6 +32,7 @@ from app.accounts.models import CustomerAccount, OutboxKind
 from app.config import get_settings
 from app.models import AdminUser, utcnow
 from app.projects import filecheck, notify, storage
+from app.projects.delivery_models import DocumentReview
 from app.projects.doc_models import (
     CATEGORIES,
     CLIENT_CATEGORIES,
@@ -50,6 +54,7 @@ from app.projects.doc_schemas import (
     VersionOut,
 )
 from app.projects.models import CommercialProject
+from app.projects.review import since_review
 from app.projects.service import APPROVER_ROLES, ProjectError, _event, _owner  # noqa: F401  (shared project rules)
 
 DRAFT = "draft"
@@ -173,12 +178,22 @@ def client_documents(
         .where(ProjectDocument.project_id == project.id, ProjectDocument.archived_at.is_(None))
         .order_by(ProjectDocument.created_at, ProjectDocument.id)
     ).all()
+    reviews = {
+        row.document_id: row
+        for row in db.scalars(
+            select(DocumentReview).where(
+                DocumentReview.account_id == account_id, DocumentReview.document_id.in_([d.id for d in documents])
+            )
+        ).all()
+    }
     out: list[DocumentOut] = []
     for document in documents:
         versions = [v for v in _versions(db, document) if v.state == "published"]
         if not versions:
             continue
         numbers = {v.id: v.number for v in versions}
+        comments = _comments(db, document, numbers, account_id)
+        review = reviews.get(document.id)
         out.append(
             DocumentOut(
                 id=document.id,
@@ -210,8 +225,20 @@ def client_documents(
                     )
                     for v in versions
                 ],
-                comments=_comments(db, document, numbers, account_id),
+                comments=comments,
                 can_add_version=client_upload and document.origin == "client",
+                since_review=since_review(
+                    versions,
+                    reviewed_version=review.version if review else None,
+                    reviewed_at=review.reviewed_at if review else None,
+                    own_current=versions[-1].uploaded_by_account_id == account_id,
+                    team_comment_times=[c.created_at for c in comments if c.author == "team"],
+                    approved_versions=[
+                        numbers[version_id]
+                        for version_id, rows in approvals.items()
+                        if version_id in numbers and any(row.state == "approved" for row in rows)
+                    ],
+                ),
             )
         )
     return DocumentsOut(
@@ -334,6 +361,59 @@ def _latest_published(db: Session, document: ProjectDocument) -> ProjectDocument
         .order_by(ProjectDocumentVersion.number.desc())
         .limit(1)
     )
+
+
+# --------------------------------------------------------------------------- reading marks
+
+
+def _remember_review(db: Session, document: ProjectDocument, number: int, account_id: uuid.UUID) -> bool:
+    """Sets the member's mark to `number`, once per member and document. Returns False when it is already there and
+    the team has written nothing about the document since."""
+    team_wrote = (
+        select(func.max(DocumentComment.created_at))
+        .where(DocumentComment.document_id == document.id, DocumentComment.author_kind == "staff")
+        .scalar_subquery()
+    )
+    statement = insert(DocumentReview).values(
+        id=uuid.uuid4(), document_id=document.id, account_id=account_id, version=number, reviewed_at=utcnow()
+    )
+    moved = db.execute(
+        statement.on_conflict_do_update(
+            constraint="uq_document_reviews_member",
+            set_={"version": statement.excluded.version, "reviewed_at": statement.excluded.reviewed_at},
+            where=or_(DocumentReview.version != statement.excluded.version, DocumentReview.reviewed_at < team_wrote),
+        ).returning(DocumentReview.id)
+    ).first()
+    return moved is not None
+
+
+def mark_reviewed(
+    db: Session,
+    project: CommercialProject,
+    document: ProjectDocument,
+    number: int,
+    account: CustomerAccount,
+    ip_hash: str | None,
+) -> bool:
+    """Records that this member has read the current version. Returns False for a repeat. The caller holds the
+    document's row lock, so a version published at the same moment is either refused here or marked later."""
+    require_visible_to_customer(db, document)
+    latest = _latest_published(db, document)
+    if latest is None or latest.number != number:
+        raise _error(409, "version_conflict", "The document has another current version. Reload and look at it.")
+    moved = _remember_review(db, document, number, account.id)
+    if moved:
+        _audit(
+            db,
+            "project_document.reviewed",
+            project,
+            f"account:{account.id}",
+            ip_hash,
+            document=str(document.id),
+            version=number,
+        )
+    db.commit()
+    return moved
 
 
 # --------------------------------------------------------------------------- upload
@@ -755,6 +835,7 @@ def decide(
     approval.decided_by_account_id = account.id
     approval.decided_at = utcnow()
     approval.decision_note = comment or None
+    _remember_review(db, document, version.number, account.id)
     _event(
         db,
         project,

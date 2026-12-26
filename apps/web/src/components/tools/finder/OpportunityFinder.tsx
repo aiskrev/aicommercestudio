@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { BarList, Matrix } from "@/components/tools/charts/Charts";
 import { ROI_PROCESS_KEY } from "@/components/tools/roi/RoiCalculator";
 import { fill } from "@/components/tools/team/TeamControls";
@@ -15,6 +16,7 @@ import type { finderTool } from "@/content/bg/tool-finder";
 import type { tools } from "@/content/bg/tools";
 import type { ServiceKey } from "@/content/types";
 import type { Locale } from "@/i18n/config";
+import { toolBriefTexts } from "@/i18n/tool-brief";
 import type { AgentKey, Department } from "@/lib/ai-team";
 import { type ExportFormat, type ToolEvent, trackToolEvent } from "@/lib/analytics";
 import {
@@ -32,6 +34,8 @@ import {
   type Risk,
   suggestPilot,
 } from "@/lib/finder";
+import { finderFacts } from "@/lib/project-brief-adapters";
+import { useSiteFlags } from "@/lib/use-site-flags";
 import { useStepFlow } from "@/lib/use-step-flow";
 
 type Content = typeof finderTool;
@@ -160,6 +164,7 @@ export function OpportunityFinder({
       <FinderResult
         content={content}
         ui={ui}
+        locale={locale}
         ranked={ranked}
         areaNames={areaNames}
         agentNames={agentNames}
@@ -181,7 +186,7 @@ export function OpportunityFinder({
   const current = flow.step - 1;
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="tool-frame grid gap-8 p-5 sm:p-8" data-testid="finder-form" aria-labelledby="finder-step-title">
+    <form method="post" ref={formRef} onSubmit={onSubmit} noValidate className="tool-frame grid gap-8 p-5 sm:p-8" data-testid="finder-form" aria-labelledby="finder-step-title">
       <StepProgress steps={[...stepTitles, content.steps.results]} current={flow.step} label={ui.progress} stepOf={ui.stepOf} />
       <div key={flow.step} className="step-enter grid gap-8">
         <div>
@@ -299,9 +304,41 @@ export function OpportunityFinder({
   );
 }
 
+/** One process goes to the brief: the best ranked one, or another one the visitor picks here. */
+function FinderToBrief({ ranked, locale }: { ranked: Opportunity[]; locale: Locale }) {
+  const enabled = useSiteFlags().projectBrief;
+  const [index, setIndex] = useState(ranked[0].index);
+  if (!enabled) return null;
+  const t = toolBriefTexts[locale].process;
+  const process = ranked.find((o) => o.index === index) ?? ranked[0];
+  return (
+    <div className="grid gap-4" data-testid="finder-to-brief">
+      {ranked.length > 1 && (
+        <div className="max-w-md print:hidden">
+          <label htmlFor="finder-brief-process" className="field-label">
+            {t.label}
+          </label>
+          <select id="finder-brief-process" className="field" value={process.index} aria-describedby="finder-brief-hint" onChange={(event) => setIndex(Number(event.target.value))}>
+            {ranked.map((o) => (
+              <option key={o.index} value={o.index}>
+                {o.rank}. {o.name}
+              </option>
+            ))}
+          </select>
+          <p id="finder-brief-hint" className="field-hint">
+            {t.hint}
+          </p>
+        </div>
+      )}
+      <AddToBrief locale={locale} tool="finder" facts={finderFacts(process, ranked.length)} />
+    </div>
+  );
+}
+
 function FinderResult({
   content,
   ui,
+  locale,
   ranked,
   areaNames,
   agentNames,
@@ -317,6 +354,7 @@ function FinderResult({
 }: {
   content: Content;
   ui: Ui;
+  locale: Locale;
   ranked: Opportunity[];
   areaNames: Record<Department, string>;
   agentNames: Record<AgentKey, string>;
@@ -553,6 +591,7 @@ function FinderResult({
         summaryText={() => finderSummaryText(content, ranked, (d) => areaNames[d], (a) => agentNames[a])}
         onExport={onExport}
       />
+      <FinderToBrief ranked={ranked} locale={locale} />
       <ToolLeadCapture
         title={content.leadCapture.title}
         text={content.leadCapture.text}

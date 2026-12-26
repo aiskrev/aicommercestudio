@@ -65,8 +65,23 @@ if ($Suite -in @("api", "web", "all")) {
     # the single source of the page's choices and texts.
     Invoke-Suite "Demonstration scenarios and codes (API = web copy)" {
         $bad = 0
-        foreach ($pair in @(@("apps/api/app/demos/scenarios.json", "apps/web/src/lib/demo-scenarios.json"), @("apps/api/app/demos/codes.json", "apps/web/src/lib/demo-codes.json"))) {
+        foreach ($pair in @(@("apps/api/app/demos/scenarios.json", "apps/web/src/lib/demo-scenarios.json"), @("apps/api/app/demos/codes.json", "apps/web/src/lib/demo-codes.json"), @("apps/api/app/demos/flows.json", "apps/web/src/lib/demo-flows.json"))) {
             if ((Get-FileHash $pair[0]).Hash -ne (Get-FileHash $pair[1]).Hash) { Write-Host "$($pair[0]) differs from $($pair[1]) (copy the API file)" -ForegroundColor Red; $bad = 1 }
+        }
+        $global:LASTEXITCODE = $bad
+    }
+    # Monthly report: the invented public example is the output of the API function that makes the real reports.
+    Invoke-Suite "Monthly report example (API = web copy)" {
+        $api = (Get-FileHash "apps/api/tests/fixtures/value-report.example.json").Hash
+        $web = (Get-FileHash "apps/web/src/lib/value-report-example.json").Hash
+        if ($api -ne $web) { Write-Host "the report example differs between apps/api and apps/web (copy the API file)" -ForegroundColor Red }
+        $global:LASTEXITCODE = [int]($api -ne $web)
+    }
+    # Project brief contract: generated from the site content (project-brief-spec.test.ts); the API validates against the copy.
+    Invoke-Suite "Project brief contract, ROI vectors and event dictionary (API = web copy)" {
+        $bad = 0
+        foreach ($pair in @(@("apps/api/app/brief/spec.json", "apps/web/src/lib/project-brief-spec.json"), @("apps/api/app/analytics/events.json", "apps/web/src/lib/analytics-events.json"), @("apps/api/tests/fixtures/roi.vectors.json", "apps/web/src/lib/roi.vectors.json"))) {
+            if ((Get-FileHash $pair[0]).Hash -ne (Get-FileHash $pair[1]).Hash) { Write-Host "$($pair[0]) differs from $($pair[1]) (copy the web file)" -ForegroundColor Red; $bad = 1 }
         }
         $global:LASTEXITCODE = $bad
     }

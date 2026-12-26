@@ -36,7 +36,12 @@ def inbox(monkeypatch) -> Inbox:
     # The workspace, zone and billing areas have their own flags; switched on so their routes are checked too.
     monkeypatch.setattr(settings, "advisor_workspace_enabled", True)
     monkeypatch.setattr(settings, "commercial_projects_enabled", True)
-    for flag in ("project_documents_enabled", "project_uploads_enabled", "project_client_uploads_enabled"):
+    for flag in (
+        "project_documents_enabled",
+        "project_uploads_enabled",
+        "project_client_uploads_enabled",
+        "project_changes_enabled",
+    ):
         monkeypatch.setattr(settings, flag, True)
     monkeypatch.setattr(settings, "billing_provider", "stripe")
     monkeypatch.setattr(settings, "email_provider", "smtp")

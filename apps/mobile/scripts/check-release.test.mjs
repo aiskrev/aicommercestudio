@@ -13,6 +13,10 @@ test("each unconfirmed decision blocks", () => {
   for (const key of Object.keys(yes)) assert.equal(problems({ ...ready, ownerConfirmed: { ...yes, [key]: false } }).length, 1, key);
   assert.deepEqual(problems({ ...ready, nativeRequests: false, ownerConfirmed: { ...yes, nativeRequests: false } }), []);
 });
+test("the project summary needs its own approval", () => {
+  assert.equal(problems({ ...ready, projectBrief: true }).length, 1);
+  assert.deepEqual(problems({ ...ready, projectBrief: true, ownerConfirmed: { ...yes, projectBrief: true } }), []);
+});
 test("development and preview never pass, even when confirmed", () => {
   for (const name of ["development", "preview"]) assert.ok(problems({ ...variants[name], ownerConfirmed: yes }).length > 0, name);
 });

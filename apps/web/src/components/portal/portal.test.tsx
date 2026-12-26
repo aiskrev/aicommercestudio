@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -51,6 +51,104 @@ describe("client portal", () => {
     // The state-changing requests send the CSRF header.
     const mfa = calls.find((c) => c.url.endsWith("/login/mfa"))!;
     expect(new Headers(mfa.init?.headers).has("X-CSRF-Token")).toBe(true);
+  });
+
+  describe("when the server does not answer properly", () => {
+    const OFFLINE = "offline" as const;
+    let status: number | typeof OFFLINE;
+    let logout: number | typeof OFFLINE;
+    const data = (url: string) => (url.endsWith("/dashboard") ? { organization: "Tenant A", agents_by_status: {}, open_incidents: 0, evaluations: 0, telemetry: { connected: false } } : []);
+    const answer = async (url: string) => {
+      const code = url.endsWith("/logout") ? logout : status;
+      if (code === OFFLINE) throw new TypeError("Failed to fetch");
+      return respond(code, code === 200 ? data(url) : { code: "x" });
+    };
+    const show = () => act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    const restore = () => act(async () => void window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true })));
+    const open = async () => {
+      status = 200;
+      logout = 204;
+      vi.stubGlobal("fetch", vi.fn(answer));
+      render(<Portal t={portalEn} locale="en" />);
+      await screen.findByTestId("portal-organization");
+    };
+
+    it.each([500, 502, 429, 403, OFFLINE])("keeps the data on returning to the tab (%s)", async (failure) => {
+      await open();
+      status = failure;
+      await show();
+      expect(fetch).toHaveBeenCalledTimes(5);
+      expect(screen.getByTestId("portal-organization")).toHaveTextContent("Tenant A");
+      expect(screen.queryByTestId("portal-login")).toBeNull();
+    });
+
+    it("keeps the data when only a part of the answer fails", async () => {
+      await open();
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.endsWith("/agents") ? respond(500, { detail: "x" }) : answer(url))));
+      await show();
+      expect(screen.getByTestId("portal-organization")).toHaveTextContent("Tenant A");
+    });
+
+    it.each([500, 429, OFFLINE])("says so when there is nothing to show yet, and loads on another try (%s)", async (failure) => {
+      status = failure;
+      vi.stubGlobal("fetch", vi.fn(answer));
+      render(<Portal t={portalEn} locale="en" />);
+      expect(await screen.findByTestId("portal-failed")).toHaveTextContent(portalEn.loadFailedText);
+      expect(screen.queryByTestId("portal-login")).toBeNull();
+      status = 200;
+      await userEvent.setup().click(screen.getByRole("button", { name: portalEn.retry }));
+      expect(await screen.findByTestId("portal-organization")).toHaveTextContent("Tenant A");
+    });
+
+    it("does not wait for good after a page is brought back without a connection, and shows nothing of before", async () => {
+      await open();
+      status = OFFLINE;
+      await restore();
+      expect(await screen.findByTestId("portal-failed")).toBeInTheDocument();
+      expect(document.body.textContent).not.toContain("Tenant A");
+      status = 401;
+      await userEvent.setup().click(screen.getByRole("button", { name: portalEn.retry }));
+      expect(await screen.findByTestId("portal-login")).toBeInTheDocument();
+    });
+
+    it.each([
+      [401, "portal-login"],
+      [404, "portal-unavailable"],
+    ])("still empties the page when the server refuses (%s)", async (refusal, view) => {
+      await open();
+      status = refusal;
+      await show();
+      expect(await screen.findByTestId(view)).toBeInTheDocument();
+      expect(document.body.textContent).not.toContain("Tenant A");
+    });
+
+    it.each([500, OFFLINE])("does not claim a sign-out the server did not confirm (%s)", async (failure) => {
+      await open();
+      const user = userEvent.setup();
+      logout = failure;
+      await user.click(screen.getByRole("button", { name: portalEn.signOut }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(portalEn.signOutFailed);
+      expect(screen.queryByTestId("portal-login")).toBeNull();
+      logout = 204;
+      await user.click(screen.getByRole("button", { name: portalEn.signOut }));
+      expect(await screen.findByTestId("portal-login")).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(document.body.textContent).not.toContain("Tenant A");
+    });
+
+    it("drops an answer that was asked for before the sign-out", async () => {
+      await open();
+      const late: (() => void)[] = [];
+      vi.stubGlobal("fetch", vi.fn((url: string) => (url.endsWith("/logout") ? answer(url) : new Promise<Response>((resolve) => late.push(() => resolve(respond(200, data(url))))))));
+      await show();
+      await userEvent.setup().click(screen.getByRole("button", { name: portalEn.signOut }));
+      expect(await screen.findByTestId("portal-login")).toBeInTheDocument();
+      // The dashboard first, then the three lists it is followed by.
+      await act(async () => late.splice(0).forEach((resolve) => resolve()));
+      await act(async () => late.splice(0).forEach((resolve) => resolve()));
+      expect(screen.getByTestId("portal-login")).toBeInTheDocument();
+      expect(document.body.textContent).not.toContain("Tenant A");
+    });
   });
 
   it("has the same texts in both languages", () => {

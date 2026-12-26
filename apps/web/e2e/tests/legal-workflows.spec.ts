@@ -399,7 +399,7 @@ test.describe("deletion safety (staff)", () => {
     await expect(page.getByText(/Има клиент в Stripe: потвърдете, че сте го проверили\./)).toBeVisible();
     await page.getByLabel("Потвърждавам изпълнението на изтриването").check();
     await page.getByRole("button", { name: "Изпълни изтриване" }).click(); // without the attestation: refused by the server
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(detail.getByRole("alert")).toBeVisible();
     await page.getByLabel(/Проверих клиента в Stripe/).check();
     await page.getByRole("button", { name: "Изпълни изтриване" }).click();
     await expect(page.getByText("Записано.")).toBeVisible();

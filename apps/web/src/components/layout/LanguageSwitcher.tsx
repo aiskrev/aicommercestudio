@@ -84,9 +84,11 @@ export function LanguageSwitcher({
       pathname,
       headAlternate(target),
     );
-    if (withQuery !== event.currentTarget.getAttribute("href")) {
+    // The place on the page too: a step of the configurator, a chosen demonstration.
+    const address = withQuery + window.location.hash;
+    if (address !== event.currentTarget.getAttribute("href")) {
       event.preventDefault();
-      window.location.assign(withQuery);
+      window.location.assign(address);
     }
   }
 

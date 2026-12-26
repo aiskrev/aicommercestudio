@@ -56,6 +56,7 @@ export default async function AgentLibraryPage({ params }: PageProps<"/[locale]/
       </PageHero>
       <Section size="wide">
         <AgentLibraryBrowser
+          locale={locale}
           content={agentLibrary}
           cards={cards}
           departmentNames={Object.fromEntries(Object.entries(teamTool.departments.options).map(([k, v]) => [k, v.title])) as never}

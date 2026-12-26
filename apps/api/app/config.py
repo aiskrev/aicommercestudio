@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     demo_rate_limit: int = Field(default=30, ge=1)
     demo_global_rate_limit: int = Field(default=600, ge=1)
     demo_rate_window_seconds: int = Field(default=600, ge=1)
+    # The three demonstrations with branches (app/demos/flows.py): off by default; while off their route answers 404.
+    demo_flows_enabled: bool = False
     login_rate_limit: int = Field(default=10, ge=1)
     login_rate_window_seconds: int = Field(default=900, ge=1)
     form_token_min_seconds: int = Field(default=3, ge=0)
@@ -135,6 +137,7 @@ class Settings(BaseSettings):
 
     # AI operations platform modules that are switched on (comma-separated). A module that is off has no
     # routes (404) and is not shown in the staff UI. Telemetry ingestion and report uploads do not exist.
+    # "reports" (monthly value reports, docs/VALUE_REPORT.md) is left out until the owner switches it on.
     ops_modules: str = "registry,evaluations,observability,incidents,changes"
     # Read-only client portal (separate client identities with MFA). Off unless explicitly approved for
     # release; its routes answer 404 while off.
@@ -176,6 +179,15 @@ class Settings(BaseSettings):
     configurator_review_rate_limit: int = Field(default=60, ge=1)
     configurator_global_rate_limit: int = Field(default=600, ge=1)
     configurator_rate_window_seconds: int = Field(default=600, ge=1)
+    # Project brief (docs/PROJECT_BRIEF.md): tool results attached to an enquiry. Off by default.
+    project_brief_enabled: bool = False
+    # A consultation without a company (roadmap A08). Off keeps the public behaviour until the owner decides.
+    contact_company_optional: bool = False
+    # Three parts that exist only in the website (lib/site-flags.ts). The API reads the same names from the same .env
+    # for one purpose: the list of optional parts in the control panel and its comparison with the site.
+    own_projects_enabled: bool = False
+    total_cost_enabled: bool = False
+    care_guide_enabled: bool = False
     # Quote basket (docs/QUOTE_BASKET.md): off by default; while off its routes answer 404. Drafts expire.
     quote_basket_enabled: bool = False
     quote_basket_days: int = Field(default=30, ge=1, le=180)
@@ -189,9 +201,19 @@ class Settings(BaseSettings):
     quotation_decision_rate_limit: int = Field(default=10, ge=1)
     quotation_global_rate_limit: int = Field(default=600, ge=1)
     quotation_rate_window_seconds: int = Field(default=600, ge=1)
+    # Statement of work, new versions of an approved proposal and PDF documents (docs/QUOTATIONS.md): off by default.
+    # The document the client can download also needs QUOTATIONS_ENABLED.
+    proposal_documents_enabled: bool = False
+    quotation_document_rate_limit: int = Field(default=20, ge=1)
+    # The daily work screen of the admin (docs/ADMIN_CRM.md): off by default; while off its routes answer 404.
+    crm_today_enabled: bool = False
+    # Working hours, time zone and public holidays; empty = app/crm/schedule.json. A wrong file stops the start-up.
+    crm_schedule_file: str = ""
     # Commercial customer projects (docs/COMMERCIAL_PROJECTS.md): off by default; while off its routes answer 404.
     # The customer side also needs customer accounts.
     commercial_projects_enabled: bool = False
+    # Scope changes with their effect on scope, price and time, answered by the customer. Off by default.
+    project_changes_enabled: bool = False
     project_read_rate_limit: int = Field(default=120, ge=1)
     project_action_rate_limit: int = Field(default=30, ge=1)
     project_rate_window_seconds: int = Field(default=600, ge=1)
@@ -366,6 +388,8 @@ class Settings(BaseSettings):
             self.commercial_projects_enabled and self.customer_accounts_enabled
         ):
             problems.append("PROJECT_NOTIFICATIONS_ENABLED needs COMMERCIAL_PROJECTS_ENABLED and customer accounts")
+        if self.project_changes_enabled and not self.commercial_projects_enabled:
+            problems.append("PROJECT_CHANGES_ENABLED needs COMMERCIAL_PROJECTS_ENABLED")
         if self.project_documents_enabled and not self.commercial_projects_enabled:
             problems.append("PROJECT_DOCUMENTS_ENABLED needs COMMERCIAL_PROJECTS_ENABLED")
         if self.project_uploads_enabled and not self.project_documents_enabled:
@@ -383,8 +407,10 @@ class Settings(BaseSettings):
                 customer_accounts_enabled=self.customer_accounts_enabled,
                 project_configurator_enabled=self.project_configurator_enabled,
                 quote_basket_enabled=self.quote_basket_enabled,
+                project_brief_enabled=self.project_brief_enabled,
                 quotations_enabled=self.quotations_enabled,
                 project_uploads_enabled=self.project_uploads_enabled,
+                project_changes_enabled=self.project_changes_enabled,
             )
         )
         if self.customer_accounts_enabled or self.billing_provider != "disabled":
