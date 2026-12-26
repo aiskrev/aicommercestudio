@@ -503,6 +503,7 @@ def test_every_staff_write_refuses_a_missing_csrf_token_and_writes_nothing(
         "project_notifications_enabled",
         "project_configurator_enabled",
         "quote_basket_enabled",
+        "project_changes_enabled",
     ):
         monkeypatch.setattr(get_settings(), flag, True)
     from app.main import app

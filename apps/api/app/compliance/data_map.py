@@ -1,6 +1,6 @@
-"""Data map of the commercial expansion (docs/SECURITY_GDPR_REVIEW_COMMERCIAL.md).
+"""Data map of the commercial expansion and the project delivery (docs/SECURITY_GDPR_REVIEW_COMMERCIAL.md).
 
-One entry for every table added by migrations 0026 to 0032: what personal data it can hold, who owns it, who can read it,
+One entry for every table added since migration 0026: what personal data it can hold, who owns it, who can read it,
 how it is erased, how the person gets it back and how long it is kept. A test (`tests/test_data_map.py`) fails when a table
 created by those migrations has no entry, and checks the claims that can be checked in code: a table that "goes with its
 lead" has a cascading foreign key to leads, one that "goes with its project" has one to the project, one that "expires" has
@@ -108,6 +108,38 @@ DATA_MAP: dict[str, Entry] = {
         "account_export",
         "as the document; the customer's own text becomes '[erased]' on erasure",
     ),
+    "document_reviews": Entry(
+        "indirect",
+        "a customer account (which version of a project document it marked as reviewed, and when)",
+        "the account itself, as 'changed since your last review'; nobody else",
+        "cascade_document",
+        "account_export",
+        "one row per member and document; removed on erasure",
+    ),
+    "project_result_links": Entry(
+        "none",
+        "a commercial project (which document or stage answers which acceptance criterion)",
+        "the workspace's members; administrators",
+        "cascade_project",
+        "none",
+        "as the project; replaced when staff save the links",
+    ),
+    "project_changes": Entry(
+        "indirect",
+        "a commercial project (a proposed change, who answered it, when and with what note)",
+        "the workspace's members once it is proposed; administrators",
+        "cascade_project",
+        "account_export",
+        "kept with the project: the answer is a record of a decision; the customer's note becomes '[erased]' on erasure",
+    ),
+    "project_handover_items": Entry(
+        "none",
+        "a commercial project (states and short staff notes; credentials are refused)",
+        "the workspace's members once published, without the internal notes; administrators",
+        "cascade_project",
+        "none",
+        "as the project",
+    ),
     "lead_tasks": Entry(
         "indirect",
         "an enquiry (a short staff-written title, a date and an assignee)",
@@ -119,5 +151,5 @@ DATA_MAP: dict[str, Entry] = {
     ),
 }
 
-#: The tables the map must cover: those created by migrations 0026 to 0032 (found by the test from the migration files).
+#: The tables the map must cover: those created since migration 0026 (found by the test from the migration files).
 FIRST_COMMERCIAL_REVISION = 26

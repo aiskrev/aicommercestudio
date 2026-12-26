@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import io
+import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
 import pytest
@@ -19,6 +21,8 @@ from app.compliance import service as compliance_service
 from app.config import Settings, get_settings
 from app.models import AuditLog
 from app.projects import documents, storage
+from app.projects.delivery_models import HANDOVER_KEYS, DocumentReview, ProjectChange, ProjectHandoverItem
+from app.projects.delivery_schemas import without_credentials
 from app.projects.doc_models import (
     DocumentApproval,
     DocumentComment,
@@ -27,7 +31,11 @@ from app.projects.doc_models import (
 )
 from app.projects.models import CommercialProject, ProjectEvent
 from app.workspace.models import CustomerWorkspace, WorkspaceMember
+from tests.test_accounts import PASSWORD
+from tests.test_catalogue_api import staff_client
+from tests.test_opportunities import COMPLETE
 from tests.test_projects import (  # noqa: F401  (fixtures and helpers shared with the project tests)
+    ACTIVE,
     API,
     CUSTOMER,
     another_customer,
@@ -38,6 +46,8 @@ from tests.test_projects import (  # noqa: F401  (fixtures and helpers shared wi
     make_project,
     move,
     signup,
+    staff_get,
+    with_quotation,
 )
 from tests.test_security import _production
 
@@ -1134,3 +1144,621 @@ def test_the_upload_cap_is_not_granted_while_uploads_are_off(
     monkeypatch.setattr(get_settings(), "project_uploads_enabled", False)
     response = staff_upload(admin_client, project["id"], pdf() + b"x" * LARGE)
     assert response.status_code == 413 and response.json()["code"] == "payload_too_large"
+
+
+# --- Changed since the last review -----------------------------------------------------------------------
+
+
+def review(client, project_id, document_id, version, extra=None):
+    return client.post(
+        f"{API}/{project_id}/documents/{document_id}/review",
+        json={"version": version},
+        headers={**csrf(client), **(extra or {})},
+    )
+
+
+def since(client, project_id, extra=None) -> dict:
+    return customer_docs(client, project_id, extra)["documents"][0]["since_review"]
+
+
+def next_version(admin_client, project_id, document_id, number, data, filename="plan.pdf", note=None) -> None:
+    response = staff_version(admin_client, project_id, document_id, data, filename, expected=number - 1, note=note)
+    assert response.status_code == 201, response.text
+    assert publish(admin_client, project_id, document_id, number).status_code == 200
+
+
+def test_what_changed_since_the_last_review_in_words_a_person_can_check(
+    customer, admin_client, configured_lead, docs, db
+):
+    project = active_project(admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    first = since(customer, project["id"])
+    assert first["reviewed_version"] is None and first["up_to_date"] is False
+    assert [v["number"] for v in first["new_versions"]] == [1] and first["compared_with"] is None
+    marked = review(customer, project["id"], document["id"], 1)
+    assert marked.status_code == 200 and marked.json()["documents"][0]["since_review"]["up_to_date"] is True
+    assert review(customer, project["id"], document["id"], 1).status_code == 200  # a repeat changes nothing
+    assert db.scalar(select(func.count()).select_from(DocumentReview)) == 1
+    assert (
+        db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.action == "project_document.reviewed")) == 1
+    )
+
+    next_version(admin_client, project["id"], document["id"], 2, pdf("bb"), note="Сменени са цветовете на бутоните")
+    next_version(admin_client, project["id"], document["id"], 3, pdf("cccc"), filename="plan-final.pdf")
+    admin_client.post(
+        f"{ADMIN}/projects/{project['id']}/documents/{document['id']}/comments",
+        json={"version": 3, "body": "Вижте страница две."},
+    )
+    view = since(customer, project["id"])
+    assert (view["reviewed_version"], view["current_version"], view["compared_with"]) == (1, 3, 1)
+    assert view["up_to_date"] is False and view["same_content"] is False
+    assert [(v["number"], v["note"]) for v in view["new_versions"]] == [
+        (2, "Сменени са цветовете на бутоните"),
+        (3, None),  # nothing was written, and nothing is invented
+    ]
+    assert view["file_name"] == {"before": "plan.pdf", "after": "plan-final.pdf"} and view["file_type"] is None
+    assert view["file_size"] == {"before": len(pdf("a")), "after": len(pdf("cccc"))}
+    assert view["new_team_comments"] == 1
+
+
+def test_an_old_version_cannot_be_marked_and_a_withdrawn_one_says_so(customer, admin_client, configured_lead, docs):
+    project = active_project(admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    next_version(admin_client, project["id"], document["id"], 2, pdf("b"))
+    old = review(customer, project["id"], document["id"], 1)
+    assert old.status_code == 409 and old.json()["code"] == "version_conflict"
+    assert review(customer, project["id"], document["id"], 9).status_code == 409
+    assert review(customer, project["id"], document["id"], 0).status_code == 422
+    assert since(customer, project["id"])["reviewed_version"] is None
+    assert since(customer, project["id"])["compared_with"] == 1  # never marked: compared with the version before
+    assert review(customer, project["id"], document["id"], 2).status_code == 200
+    withdrawn = admin_client.post(f"{ADMIN}/projects/{project['id']}/documents/{document['id']}/versions/2/withdraw")
+    assert withdrawn.status_code == 200
+    view = since(customer, project["id"])
+    assert view["reviewed_version_available"] is False and view["up_to_date"] is False and view["current_version"] == 1
+
+
+def test_a_decision_marks_the_version_and_an_old_approval_does_not_cover_a_new_file(
+    customer, admin_client, configured_lead, docs
+):
+    project = active_project(admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    approval = request_approval(admin_client, project["id"], document["id"]).json()["documents"][0]["versions"][0][
+        "approval"
+    ]
+    assert decide(customer, project["id"], approval["id"], "approve", 1).status_code == 200
+    assert since(customer, project["id"])["up_to_date"] is True
+    next_version(admin_client, project["id"], document["id"], 2, pdf("b"))
+    view = since(customer, project["id"])
+    assert view["up_to_date"] is False and view["approved_version"] == 1
+
+
+def test_the_reading_mark_is_personal_and_reviews_stay_inside_the_organisation(
+    customer, admin_client, configured_lead, docs, inbox, db
+):
+    project = active_project(admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    workspace = db.scalar(select(CustomerWorkspace))
+    member = another_customer(inbox, "member@example.com")
+    stranger = another_customer(inbox, "stranger@example.com")
+    account = db.scalar(select(CustomerAccount).where(CustomerAccount.email == "member@example.com"))
+    db.add(WorkspaceMember(workspace_id=workspace.id, account_id=account.id, role="member"))
+    db.commit()
+    header = {"X-Workspace": str(workspace.id)}
+    assert review(member, project["id"], document["id"], 1, header).status_code == 200
+    assert since(member, project["id"], header)["up_to_date"] is True
+    assert since(customer, project["id"])["reviewed_version"] is None  # someone else's mark is not shown as mine
+    foreign = review(stranger, project["id"], document["id"], 1)
+    missing = review(customer, project["id"], str(uuid.uuid4()), 1)
+    assert foreign.status_code == missing.status_code == 404
+    db.execute(text("DELETE FROM workspace_members WHERE account_id = :a"), {"a": account.id})
+    db.commit()
+    download = f"{API}/{project['id']}/documents/{document['id']}/versions/1/download"
+    assert member.get(download, headers=header).status_code == 404
+    assert review(member, project["id"], document["id"], 1, header).status_code == 404
+
+
+def test_the_same_download_after_another_person_signs_in_is_refused(
+    customer, admin_client, configured_lead, docs, inbox
+):
+    project = active_project(admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    path = f"{API}/{project['id']}/documents/{document['id']}/versions/1/download"
+    first = customer.get(path)
+    assert first.status_code == 200 and first.headers["cache-control"] == "no-store"
+    another_customer(inbox, "second@example.com")
+    assert customer.post("/api/accounts/logout", headers=csrf(customer)).status_code == 204
+    assert customer.get(path).status_code == 401
+    login = customer.post("/api/accounts/login", json={"email": "second@example.com", "password": PASSWORD})
+    assert login.status_code == 200
+    again = customer.get(path)
+    assert again.status_code == 404 and b"%PDF" not in again.content
+
+
+# --- Results and acceptance criteria --------------------------------------------------------------------
+
+
+CRITERIA = ["Сайтът се отваря на телефон.", "Формата изпраща запитване."]
+
+
+def delivered_project(customer, admin_client, lead, *steps) -> dict:
+    return with_quotation(
+        customer, admin_client, lead, *(steps or ACTIVE), content={**COMPLETE, "acceptance_criteria": CRITERIA}
+    )
+
+
+def link_results(admin_client, project, links):
+    return admin_client.put(
+        f"{ADMIN}/projects/{project['id']}/results", json={"expected_revision": project["revision"], "links": links}
+    )
+
+
+def test_each_criterion_shows_its_results_and_how_far_they_are(customer, admin_client, configured_lead, docs):
+    def seen() -> list[dict]:
+        return customer.get(f"{API}/{project['id']}").json()["results"]
+
+    project = delivered_project(customer, admin_client, configured_lead)
+    assert [(r["text"], r["state"], r["links"]) for r in seen()] == [(text, "none", []) for text in CRITERIA]
+    document = published_document(admin_client, project["id"])
+    project = admin_client.put(
+        f"{ADMIN}/projects/{project['id']}/milestones",
+        json={
+            "expected_revision": staff_get(admin_client, project["id"])["revision"],
+            "milestones": [{"title": "Форма", "status": "in_progress"}],
+        },
+    ).json()
+    saved = link_results(
+        admin_client,
+        project,
+        [
+            {"criterion": 0, "document_id": document["id"]},
+            {"criterion": 0, "document_id": document["id"]},  # the same link twice is one link
+            {"criterion": 1, "milestone_id": project["milestones"][0]["id"]},
+        ],
+    )
+    assert saved.status_code == 200, saved.text
+    assert [(r["state"], len(r["links"])) for r in seen()] == [("delivered", 1), ("in_progress", 1)]
+    approval = request_approval(admin_client, project["id"], document["id"]).json()["documents"][0]["versions"][0][
+        "approval"
+    ]
+    assert seen()[0]["state"] == "waiting"
+    decide(customer, project["id"], approval["id"], "reject", 1, comment="Менюто не се отваря.")
+    assert seen()[0]["state"] == "changes_requested"
+    next_version(admin_client, project["id"], document["id"], 2, pdf("fixed"), note="Менюто е поправено")
+    assert seen()[0]["state"] == "delivered"  # the refusal was about version 1
+    approval = request_approval(admin_client, project["id"], document["id"], 2).json()["documents"][0]["versions"][1][
+        "approval"
+    ]
+    decide(customer, project["id"], approval["id"], "approve", 2)
+    assert (seen()[0]["state"], seen()[0]["links"][0]["version"]) == ("accepted", 2)
+    assert customer.get(f"{API}/{project['id']}").json()["overview"]["last_confirmed"]["kind"] == "document"
+
+
+def test_a_missing_document_is_named_as_missing_and_never_by_title(
+    customer, admin_client, configured_lead, docs, monkeypatch
+):
+    project = delivered_project(customer, admin_client, configured_lead)
+    document = published_document(admin_client, project["id"], title="Поверителен план")
+    project = staff_get(admin_client, project["id"])
+    assert link_results(admin_client, project, [{"criterion": 0, "document_id": document["id"]}]).status_code == 200
+    archive = admin_client.post(f"{ADMIN}/projects/{project['id']}/documents/{document['id']}/archive")
+    assert archive.status_code == 200
+    mine = customer.get(f"{API}/{project['id']}")
+    result = mine.json()["results"][0]
+    assert result["state"] == "unavailable" and result["links"][0]["title"] is None
+    staff = staff_get(admin_client, project["id"])
+    assert staff["results"][0]["links"][0]["title"] == "Поверителен план"
+    # An archived document cannot be linked again, and with the module off nothing points to documents.
+    refused = link_results(admin_client, staff, [{"criterion": 0, "document_id": document["id"]}])
+    assert refused.status_code == 422 and refused.json()["code"] == "document_unknown"
+    monkeypatch.setattr(get_settings(), "project_documents_enabled", False)
+    off = customer.get(f"{API}/{project['id']}").json()
+    assert off["results"][0]["links"] == [] and off["overview"]["documents"] is None
+
+
+def test_results_are_checked_against_the_accepted_scope_and_the_same_project(
+    customer, admin_client, configured_lead, docs
+):
+    project = delivered_project(customer, admin_client, configured_lead)
+    other = with_quotation(customer, admin_client, configured_lead, *ACTIVE, title="Друг проект")
+    foreign = published_document(admin_client, other["id"])
+    for links, code in (
+        ([{"criterion": 2, "document_id": foreign["id"]}], "criterion_unknown"),
+        ([{"criterion": 0, "document_id": foreign["id"]}], "document_unknown"),
+        ([{"criterion": 0, "milestone_id": str(uuid.uuid4())}], "milestone_unknown"),
+        ([{"criterion": 0}], None),
+        ([{"criterion": 0, "document_id": foreign["id"], "milestone_id": str(uuid.uuid4())}], None),
+    ):
+        response = link_results(admin_client, project, links)
+        assert response.status_code == 422, links
+        if code:
+            assert response.json()["code"] == code
+    assert link_results(admin_client, project, []).status_code == 200
+    stale = link_results(admin_client, project, [])
+    assert stale.status_code == 409 and stale.json()["code"] == "project_stale"
+
+
+# --- Scope changes ---------------------------------------------------------------------------------------
+
+
+CHANGE = {
+    "title": "Втори език",
+    "reason": "Клиентът продава и в чужбина.",
+    "scope_impact": "Превод на всички страници и формата.",
+    "price_kind": "increase",
+    "price_amount": "350.50",
+    "time_kind": "longer",
+    "time_days": 10,
+}
+
+
+@pytest.fixture
+def changes(docs, monkeypatch):
+    monkeypatch.setattr(get_settings(), "project_changes_enabled", True)
+
+
+def new_change(admin_client, project, **overrides):
+    return admin_client.post(f"{ADMIN}/projects/{project['id']}/changes", json={**CHANGE, **overrides})
+
+
+def change_step(admin_client, project, change, step):
+    return admin_client.post(
+        f"{ADMIN}/projects/{project['id']}/changes/{change['id']}/{step}",
+        json={"expected_revision": change["revision"]},
+    )
+
+
+def answer(client, project, change, decision, note=None, extra=None):
+    return client.post(
+        f"{API}/{project['id']}/changes/{change['id']}/decision",
+        json={
+            "expected_revision": change["revision"],
+            "decision": decision,
+            **({"note": note} if note is not None else {}),
+        },
+        headers={**csrf(client), **(extra or {})},
+    )
+
+
+def proposed_change(admin_client, project, **overrides) -> dict:
+    draft = new_change(admin_client, project, **overrides).json()["changes"][-1]
+    response = change_step(admin_client, project, draft, "propose")
+    assert response.status_code == 200, response.text
+    return response.json()["changes"][-1]
+
+
+def offer_state(db, project) -> tuple:
+    db.expire_all()
+    quotation = db.execute(
+        text(
+            "SELECT to_jsonb(q) FROM quotations q JOIN commercial_projects p ON p.quotation_id = q.id WHERE p.id = :i"
+        ),
+        {"i": project["id"]},
+    ).scalar_one()
+    versions = db.execute(text("SELECT jsonb_agg(v ORDER BY v.id) FROM lead_proposal_versions v")).scalar_one()
+    scope = db.execute(
+        text("SELECT scope, scope_version, quotation_id FROM commercial_projects WHERE id = :i"), {"i": project["id"]}
+    ).one()
+    return quotation, versions, tuple(scope)
+
+
+def test_a_scope_change_shows_its_effect_and_leaves_the_accepted_offer_as_it_is(
+    customer, admin_client, configured_lead, changes, db
+):
+    project = delivered_project(customer, admin_client, configured_lead)
+    before = offer_state(db, project)
+    asked = customer.post(
+        f"{API}/{project['id']}/requests",
+        json={"kind": "change_request", "body": "Искаме и английска версия."},
+        headers=csrf(customer),
+    ).json()
+    request_id = next(e["id"] for e in asked["events"] if e["kind"] == "change_request")
+    draft = new_change(admin_client, project, request_id=request_id)
+    assert draft.status_code == 201, draft.text
+    assert new_change(admin_client, project).status_code == 200  # the same title again is the same change
+    assert customer.get(f"{API}/{project['id']}").json()["changes"] == []  # a draft is staff's only
+    change = draft.json()["changes"][0]
+    assert answer(customer, project, change, "agree").status_code == 404
+
+    change = change_step(admin_client, project, change, "propose").json()["changes"][0]
+    view = customer.get(f"{API}/{project['id']}").json()
+    shown = view["changes"][0]
+    assert (shown["price_kind"], shown["price_amount"], shown["currency"]) == ("increase", "350.50", "EUR")
+    assert (shown["time_kind"], shown["time_days"], shown["scope_impact"]) == ("longer", 10, CHANGE["scope_impact"])
+    assert shown["state"] == "proposed" and shown["can_decide"] is True and "request_id" not in shown
+    assert next(e for e in view["events"] if e["id"] == request_id)["state"] == "answered"
+    assert ("decide_change", "Втори език") in [(i["kind"], i["title"]) for i in view["overview"]["expected_from_you"]]
+
+    agreed = answer(customer, project, shown, "agree")
+    assert agreed.status_code == 200, agreed.text
+    done = agreed.json()["changes"][0]
+    assert done["state"] == "agreed" and done["decided_by"] == "you" and done["can_decide"] is False
+    assert agreed.json()["scope"] == view["scope"] and agreed.json()["scope_version"] == view["scope_version"]
+    assert offer_state(db, project) == before  # the quotation, the proposal versions and the scope copy did not move
+    assert answer(customer, project, shown, "agree").status_code == 200  # a repeat returns the recorded answer
+    contrary = answer(customer, project, shown, "decline", "Размислихме.")
+    assert contrary.status_code == 409 and contrary.json()["code"] == "change_closed"
+    assert db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.action == "project.change_decided")) == 1
+
+
+def test_a_refused_change_needs_a_reason_and_stays_on_record(customer, admin_client, configured_lead, changes, db):
+    project = delivered_project(customer, admin_client, configured_lead)
+    change = proposed_change(admin_client, project)
+    for note in (None, "", " a "):
+        response = answer(customer, project, change, "decline", note)
+        assert response.status_code == 422 and response.json()["code"] == "note_required", note
+    declined = answer(customer, project, change, "decline", "Извън бюджета ни.")
+    assert declined.status_code == 200 and declined.json()["changes"][0]["decision_note"] == "Извън бюджета ни."
+    late = change_step(admin_client, project, declined.json()["changes"][0], "withdraw")
+    assert late.status_code == 409 and late.json()["code"] == "change_closed"
+    # A new proposal with the same title is a new change; the refusal stays readable.
+    second = proposed_change(admin_client, project, price_kind="none", price_amount=None)
+    assert second["number"] == 2
+    states = [c["state"] for c in customer.get(f"{API}/{project['id']}").json()["changes"]]
+    assert states == ["declined", "proposed"]
+
+
+def test_concurrent_edits_and_answers_of_a_change_have_one_winner(customer, admin_client, configured_lead, changes, db):
+    project = delivered_project(customer, admin_client, configured_lead)
+    draft = new_change(admin_client, project).json()["changes"][0]
+    path = f"{ADMIN}/projects/{project['id']}/changes/{draft['id']}"
+    edit = {**CHANGE, "expected_revision": draft["revision"], "time_days": 5}
+    assert admin_client.put(path, json=edit).status_code == 200
+    stale = admin_client.put(path, json={**edit, "time_days": 7})
+    assert stale.status_code == 409 and stale.json()["code"] == "change_stale"
+    draft = staff_get(admin_client, project["id"])["changes"][0]
+    change = change_step(admin_client, project, draft, "propose").json()["changes"][0]
+    assert change["time_days"] == 5
+    locked = admin_client.put(path, json={**edit, "expected_revision": change["revision"]})
+    assert locked.status_code == 409 and locked.json()["code"] == "change_locked"
+
+    def act(which):
+        if which == "withdraw":
+            return change_step(admin_client, project, change, "withdraw").status_code
+        return answer(customer, project, change, "agree").status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        codes = list(pool.map(act, ("withdraw", "agree")))
+    assert sorted(codes) == [200, 409]
+    final = staff_get(admin_client, project["id"])["changes"][0]["state"]
+    assert final == ("withdrawn" if codes[0] == 200 else "agreed")
+
+
+def test_only_the_owner_and_billing_answer_a_change_and_a_removed_member_cannot(
+    customer, admin_client, configured_lead, changes, inbox, db
+):
+    project = delivered_project(customer, admin_client, configured_lead)
+    change = proposed_change(admin_client, project)
+    workspace = db.scalar(select(CustomerWorkspace))
+    people = {role: another_customer(inbox, f"{role}@example.com") for role in ("member", "billing", "stranger")}
+    ids = {}
+    for role in ("member", "billing"):
+        account = db.scalar(select(CustomerAccount).where(CustomerAccount.email == f"{role}@example.com"))
+        ids[role] = account.id
+        db.add(WorkspaceMember(workspace_id=workspace.id, account_id=account.id, role=role))
+    db.commit()
+    header = {"X-Workspace": str(workspace.id)}
+    seen = people["member"].get(f"{API}/{project['id']}", headers=header).json()["changes"][0]
+    assert seen["can_decide"] is False
+    refused = answer(people["member"], project, change, "agree", extra=header)
+    assert refused.status_code == 403 and refused.json()["code"] == "role_not_allowed"
+    assert answer(people["stranger"], project, change, "agree").status_code == 404
+    assert answer(people["stranger"], project, change, "agree", extra=header).status_code == 404
+    db.execute(text("DELETE FROM workspace_members WHERE account_id = :a"), {"a": ids["billing"]})
+    db.commit()
+    assert answer(people["billing"], project, change, "agree", extra=header).status_code == 404
+    assert staff_get(admin_client, project["id"])["changes"][0]["state"] == "proposed"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"price_amount": None},
+        {"price_kind": "none"},
+        {"price_amount": "0"},
+        {"price_amount": "10.555"},
+        {"time_days": None},
+        {"time_kind": "unknown"},
+        {"scope_impact": ""},
+        {"title": "<b>x</b>"},
+        {"state": "agreed"},
+    ],
+)
+def test_a_change_must_state_its_effect_consistently(customer, admin_client, configured_lead, changes, body):
+    project = delivered_project(customer, admin_client, configured_lead)
+    assert new_change(admin_client, project, **body).status_code == 422
+
+
+def test_a_change_needs_an_approved_unfinished_scope_and_a_request_of_the_same_project(
+    customer, admin_client, configured_lead, changes
+):
+    early = delivered_project(customer, admin_client, configured_lead, "quotation", "awaiting_approval")
+    refused = new_change(admin_client, early)
+    assert refused.status_code == 409 and refused.json()["code"] == "change_not_allowed"
+    project = with_quotation(customer, admin_client, configured_lead, *ACTIVE, title="Друг проект")
+    foreign = customer.post(
+        f"{API}/{early['id']}/requests",
+        json={"kind": "change_request", "body": "Нещо друго."},
+        headers=csrf(customer),
+    ).json()
+    request_id = next(e["id"] for e in foreign["events"] if e["kind"] == "change_request")
+    assert new_change(admin_client, project, request_id=request_id).json()["code"] == "request_not_found"
+
+
+def test_changes_are_off_by_default_and_production_refuses_them_until_the_wording_is_approved(
+    customer, admin_client, configured_lead, docs, monkeypatch
+):
+    assert Settings.model_fields["project_changes_enabled"].default is False
+    project = delivered_project(customer, admin_client, configured_lead)
+    assert new_change(admin_client, project).status_code == 404
+    fake = {"id": str(uuid.uuid4()), "revision": 1}
+    assert answer(customer, project, fake, "agree").status_code == 404
+    assert customer.get(f"{API}/{project['id']}").json()["changes"] is None
+    assert staff_get(admin_client, project["id"])["changes"] is None
+    with pytest.raises(ValidationError, match="BLOCKER-COM-ACCEPT-01"):
+        _production(project_changes_enabled=True)
+    with pytest.raises(ValidationError, match="PROJECT_CHANGES_ENABLED needs COMMERCIAL_PROJECTS_ENABLED"):
+        _production(project_changes_enabled=True)
+
+
+# --- Handover --------------------------------------------------------------------------------------------
+
+
+def handover_items(**overrides) -> list[dict]:
+    return [
+        {"key": key, "state": "handed_over", "holder": "client", "note": "", **overrides.get(key, {})}
+        for key in HANDOVER_KEYS
+    ]
+
+
+def save_handover(admin_client, project, items):
+    return admin_client.put(
+        f"{ADMIN}/projects/{project['id']}/handover", json={"expected_revision": project["revision"], "items": items}
+    )
+
+
+def publish_handover(admin_client, project, published=True):
+    return admin_client.post(
+        f"{ADMIN}/projects/{project['id']}/handover/publication",
+        json={"expected_revision": project["revision"], "published": published},
+    )
+
+
+def test_the_handover_list_is_complete_published_by_staff_and_readable(customer, admin_client, configured_lead, docs):
+    project = delivered_project(customer, admin_client, configured_lead)
+    manual = published_document(admin_client, project["id"], title="Ръководство")
+    project = staff_get(admin_client, project["id"])
+    assert [i["key"] for i in project["handover"]["items"]] == list(HANDOVER_KEYS)
+    assert project["handover"]["blocking"] == list(HANDOVER_KEYS)
+    items = handover_items(
+        instructions={"document_id": manual["id"], "note": "Как се добавя новина."},
+        limitations={"state": "pending", "note": "Плащането с карта още не е включено."},
+        support_owner={"holder": "studio", "state": "ready", "internal_note": "Свободен капацитет от март."},
+    )
+    project = save_handover(admin_client, project, items).json()
+    early = publish_handover(admin_client, project)
+    assert early.status_code == 409 and early.json()["code"] == "handover_too_early"
+    assert customer.get(f"{API}/{project['id']}").json()["handover"] is None
+    project = move(admin_client, project, "client_review", "Готово.").json()
+    shown = publish_handover(admin_client, project)
+    assert shown.status_code == 200, shown.text
+    assert publish_handover(admin_client, project).status_code == 200  # a repeat changes nothing
+    answer_ = customer.get(f"{API}/{project['id']}")
+    view = answer_.json()["handover"]
+    assert "Свободен капацитет" not in answer_.text and "internal_note" not in answer_.text
+    assert [i["key"] for i in view["items"]] == list(HANDOVER_KEYS)
+    by_key = {i["key"]: i for i in view["items"]}
+    assert by_key["instructions"]["document"] == {"id": manual["id"], "title": "Ръководство"}
+    assert by_key["limitations"]["state"] == "pending" and by_key["limitations"]["note"]
+    # A published list cannot be saved incomplete, and a document that is gone leaves no link.
+    project = shown.json()
+    broken = save_handover(admin_client, project, handover_items(code={"state": "pending"}))
+    assert broken.status_code == 422 and broken.json()["code"] == "handover_incomplete"
+    admin_client.post(f"{ADMIN}/projects/{project['id']}/documents/{manual['id']}/archive")
+    items = {i["key"]: i for i in customer.get(f"{API}/{project['id']}").json()["handover"]["items"]}
+    assert items["instructions"]["document"] is None
+    hidden = publish_handover(admin_client, staff_get(admin_client, project["id"]), False)
+    assert hidden.status_code == 200 and customer.get(f"{API}/{project['id']}").json()["handover"] is None
+
+
+@pytest.mark.parametrize(
+    "text_",
+    [
+        "Парола: abc",
+        "password=hunter2",
+        "Паролата е tajna2026",
+        "PIN: 4821",
+        "https://admin:tajna@example.com/wp-admin",
+        "Ключ: 9f8e7d",
+        "sk-ant-abcdefghijklmnopqrstuv",
+    ],
+)
+@pytest.mark.parametrize("field", ["note", "internal_note"])
+def test_the_handover_list_refuses_credentials(customer, admin_client, configured_lead, docs, db, text_, field):
+    project = delivered_project(customer, admin_client, configured_lead)
+    refused = save_handover(admin_client, project, handover_items(access={field: text_}))
+    assert refused.status_code == 422
+    assert db.scalar(select(func.count()).select_from(ProjectHandoverItem)) == 0
+
+
+@pytest.mark.parametrize(
+    "text_",
+    ["Паролите са сменени от клиента.", "Ключът е предаден на ръка.", "Достъпът е в мениджъра на пароли на фирмата."],
+)
+def test_a_status_about_access_is_not_mistaken_for_a_credential(text_):
+    assert without_credentials(text_) == text_
+
+
+def test_the_handover_list_needs_every_line_once_and_a_document_of_the_project(
+    customer, admin_client, configured_lead, docs
+):
+    project = delivered_project(customer, admin_client, configured_lead)
+    assert save_handover(admin_client, project, handover_items()[:-1]).status_code == 422
+    twice = [*handover_items()[:-1], handover_items()[0]]
+    assert save_handover(admin_client, project, twice).status_code == 422
+    foreign = save_handover(admin_client, project, handover_items(tests={"document_id": str(uuid.uuid4())}))
+    assert foreign.status_code == 422 and foreign.json()["code"] == "document_unknown"
+    assert save_handover(admin_client, project, handover_items()).status_code == 200
+    assert save_handover(admin_client, project, handover_items()).json()["code"] == "project_stale"
+
+
+# --- Data rights, roles and grants of the new records ---------------------------------------------------
+
+
+def test_export_and_erasure_cover_reading_marks_and_answers_to_changes(
+    customer, admin_client, configured_lead, changes, db
+):
+    project = delivered_project(customer, admin_client, configured_lead)
+    document = published_document(admin_client, project["id"])
+    review(customer, project["id"], document["id"], 1)
+    answer(customer, project, proposed_change(admin_client, project), "decline", "Личен мотив")
+    account = db.scalar(select(CustomerAccount).where(CustomerAccount.email == CUSTOMER))
+    export = compliance_service.build_export(db, account)
+    assert [(r["document"], r["version"]) for r in export["project_documents"]["reviews"]] == [("Дизайн на сайта", 1)]
+    answers = export["commercial_projects"][0]["your_change_answers"]
+    assert [(a["change"], a["answer"], a["note"]) for a in answers] == [("Втори език", "declined", "Личен мотив")]
+    assert compliance_service.erase_account(db, account) == "anonymized"
+    db.commit()
+    db.expire_all()
+    assert db.scalar(select(func.count()).select_from(DocumentReview)) == 0
+    assert db.scalar(select(ProjectChange.decision_note)) == "[erased]"
+    assert "Личен мотив" not in admin_client.get(f"{ADMIN}/projects/{project['id']}").text
+
+
+def test_only_administrators_reach_the_delivery_routes_of_staff(customer, admin_client, configured_lead, changes, db):
+    project = delivered_project(customer, admin_client, configured_lead)
+    for role in ("editor", "viewer"):
+        staff = staff_client(db, f"delivery.{role}@example.com", role)
+        assert link_results(staff, project, []).status_code == 403
+        assert save_handover(staff, project, handover_items()).status_code == 403
+        assert new_change(staff, project).status_code == 403
+
+
+def test_the_new_tables_hold_the_rules_and_the_grants(customer, admin_client, configured_lead, changes, db):
+    project = delivered_project(customer, admin_client, configured_lead)
+    proposed_change(admin_client, project)
+    for statement in (
+        "UPDATE project_changes SET state = 'agreed'",  # an answer needs its time
+        "UPDATE project_changes SET price_amount = NULL",
+        "UPDATE project_changes SET price_kind = 'none'",
+        "UPDATE project_changes SET time_days = 0",
+        "UPDATE project_milestones SET waiting_on = 'x'; INSERT INTO project_milestones"
+        " (id, project_id, position, title, waiting_on) SELECT gen_random_uuid(), id, 0, 'x', 'x'"
+        " FROM commercial_projects",
+        "INSERT INTO project_result_links (id, project_id, criterion) SELECT gen_random_uuid(), id, 0"
+        " FROM commercial_projects",
+        "INSERT INTO project_handover_items (id, project_id, key) SELECT gen_random_uuid(), id, 'password'"
+        " FROM commercial_projects",
+    ):
+        with pytest.raises(DBAPIError):
+            db.execute(text(statement))
+        db.rollback()
+
+    def may(table: str, privilege: str, role: str = "acs_app_api") -> bool:
+        return db.scalar(text("SELECT has_table_privilege(:r, :t, :p)"), {"r": role, "t": table, "p": privilege})
+
+    for table in ("document_reviews", "project_result_links", "project_changes", "project_handover_items"):
+        assert may(table, "SELECT") and may(table, "INSERT") and may(table, "UPDATE")
+        assert not may(table, "SELECT", "acs_app_runtime")
+    assert may("document_reviews", "DELETE") and may("project_result_links", "DELETE")
+    assert not may("project_changes", "DELETE") and not may("project_handover_items", "DELETE")

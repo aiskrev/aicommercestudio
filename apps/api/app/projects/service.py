@@ -7,8 +7,10 @@ Lifecycle (decided before any code; every other move is refused with 409 `projec
       client_review ──client or staff──▶ in_progress (changes requested; a note is required)
       maintenance ──staff──▶ in_progress (new work)
 
-* `quotation → awaiting_approval` needs a linked quotation the client accepted: the offer was answered before the
-  project asks for the approval of its scope.
+* A project starts from a quotation the client accepted, and a quotation starts one project: the lead's row lock and a
+  unique index make a second click, a retry or two administrators at once end with the same project.
+* `quotation → awaiting_approval` checks the accepted quotation again: a project that lost it (the enquiry was removed)
+  cannot ask for an approval.
 * `awaiting_approval → approved` is the client's approval of the scope: an owner or billing member of the workspace,
   never staff on their behalf, and it records who and when.
 * A draft is invisible to the customer. Everything after it is visible.
@@ -234,15 +236,21 @@ def _detail(
 
 
 def client_detail(db: Session, project: CommercialProject, account_id: uuid.UUID, role: str) -> ProjectDetailOut:
+    from app.projects import delivery
+
     return ProjectDetailOut(
-        **_detail(db, project, internal=False, viewer=account_id, actions=allowed_for_client(project, role))
+        **_detail(db, project, internal=False, viewer=account_id, actions=allowed_for_client(project, role)),
+        **delivery.client_view(db, project, account_id, role),
     )
 
 
 def staff_detail(db: Session, project: CommercialProject) -> StaffProjectOut:
+    from app.projects import delivery
+
     owner = _owner(db, project)
     return StaffProjectOut(
         **_detail(db, project, internal=True, viewer=None, actions=[]),
+        **delivery.staff_view(db, project),
         lead_id=project.lead_id,
         quotation_id=project.quotation_id,
         customer_email=owner.email if owner else None,
@@ -449,50 +457,50 @@ def list_all(db: Session, status: str | None = None, lead_id: uuid.UUID | None =
 def create(
     db: Session, lead: Lead, payload: ProjectCreate, actor: AdminUser, ip_hash: str | None
 ) -> tuple[CommercialProject, bool]:
-    """Creates a draft for the workspace of a verified customer account. Returns (project, created)."""
+    """Creates a draft for the workspace of a verified customer account from a quotation the client accepted.
+
+    Returns (project, created). The caller holds the lead's row lock.
+    """
     account = db.scalar(select(CustomerAccount).where(CustomerAccount.email == payload.account_email))
     if account is None or account.email_verified_at is None or account.erased_at is not None:
         raise ProjectError(422, "account_not_found", "No verified customer account has this e-mail address.")
+    if payload.quotation_id is None:
+        raise ProjectError(422, "quotation_required", "A project starts from a quotation the client accepted.")
     workspace = entitlements.workspace_for(db, account.id)
-    quotation: Quotation | None = None
-    scope: dict | None = None
-    scope_version: int | None = None
-    if payload.quotation_id is not None:
-        quotation = db.get(Quotation, payload.quotation_id)
-        if quotation is None or quotation.lead_id != lead.id:
-            raise ProjectError(404, "quotation_not_found", "The quotation does not belong to this lead.")
-        existing = db.scalar(select(CommercialProject).where(CommercialProject.quotation_id == quotation.id))
-        if existing is not None:
-            if existing.workspace_id != workspace.id:
-                raise ProjectError(409, "project_exists", "This quotation already has a project for another customer.")
-            return existing, False
-        if quotation.status != "accepted":
-            raise ProjectError(409, "quotation_not_accepted", "Only an accepted quotation can start a project.")
-        proposal = db.get(LeadProposal, quotation.proposal_id)
-        version = (
-            next((v for v in proposal.versions if v.number == quotation.version_number), None) if proposal else None
-        )
-        if version is None:
-            raise ProjectError(409, "quotation_not_found", "The approved version of the quotation is missing.")
-        scope, scope_version = ProposalContent.model_validate(version.content).model_dump(mode="json"), version.number
-    existing = db.scalar(
-        select(CommercialProject).where(
+    quotation = db.get(Quotation, payload.quotation_id)
+    if quotation is None or quotation.lead_id != lead.id:
+        raise ProjectError(404, "quotation_not_found", "The quotation does not belong to this lead.")
+    existing = db.scalar(select(CommercialProject).where(CommercialProject.quotation_id == quotation.id))
+    if existing is not None:
+        if existing.workspace_id != workspace.id:
+            raise ProjectError(409, "project_exists", "This quotation already has a project for another customer.")
+        return existing, False
+    if quotation.status != "accepted":
+        raise ProjectError(409, "quotation_not_accepted", "Only an accepted quotation can start a project.")
+    proposal = db.get(LeadProposal, quotation.proposal_id)
+    version = next((v for v in proposal.versions if v.number == quotation.version_number), None) if proposal else None
+    if version is None:
+        raise ProjectError(409, "quotation_not_found", "The approved version of the quotation is missing.")
+    scope = ProposalContent.model_validate(version.content).model_dump(mode="json")
+    same_title = db.scalar(
+        select(CommercialProject.id).where(
             CommercialProject.workspace_id == workspace.id,
             CommercialProject.lead_id == lead.id,
             CommercialProject.title == payload.title,
         )
     )
-    if existing is not None:
-        return existing, False
+    if same_title is not None:
+        # Another quotation's project: returning it would hide that this quotation has none.
+        raise ProjectError(409, "project_title_exists", "This lead already has a project with the same title.")
     project = CommercialProject(
         workspace_id=workspace.id,
         lead_id=lead.id,
-        quotation_id=quotation.id if quotation else None,
+        quotation_id=quotation.id,
         title=payload.title,
         summary=payload.summary or None,
         status=S.DRAFT.value,
         scope=scope,
-        scope_version=scope_version,
+        scope_version=version.number,
         contract_reference=payload.contract_reference,
         invoice_references=[],
         created_by_id=actor.id,
@@ -515,7 +523,7 @@ def create(
         actor=actor,
         ip_hash=ip_hash,
         lead=str(lead.id),
-        quotation=str(quotation.id) if quotation else None,
+        quotation=str(quotation.id),
     )
     db.commit()
     return project, True
@@ -545,13 +553,21 @@ def update_details(
     return project
 
 
+def _plan(db: Session, project: CommercialProject) -> list[tuple[str | None, ...]]:
+    """What the customer reads in the plan: a save that changes none of it sends no message."""
+    return [
+        (m.title, m.description, m.indicative_timing, m.status, m.waiting_on, m.dependency)
+        for m in _milestones(db, project)
+    ]
+
+
 def set_milestones(
     db: Session, project: CommercialProject, payload: MilestonesIn, actor: AdminUser, ip_hash: str | None
 ) -> CommercialProject:
     if payload.expected_revision != project.revision:
         raise _stale()
     existing = {m.id: m for m in _milestones(db, project)}
-    before = [(m.title, m.description, m.indicative_timing, m.status) for m in _milestones(db, project)]
+    before = _plan(db, project)
     keep: set[uuid.UUID] = set()
     now = utcnow()
     for position, item in enumerate(payload.milestones):
@@ -565,6 +581,11 @@ def set_milestones(
         row.title = item.title
         row.description = item.description or None
         row.indicative_timing = item.indicative_timing or None
+        # An older client that does not know the two fields leaves what is recorded.
+        if "waiting_on" in item.model_fields_set:
+            row.waiting_on = item.waiting_on
+        if "dependency" in item.model_fields_set:
+            row.dependency = item.dependency or None
         if item.status == "done" and row.status != "done":
             row.completed_at = now
         elif item.status != "done":
@@ -575,8 +596,7 @@ def set_milestones(
     removed = [mid for mid in existing if mid not in keep]
     if removed:
         db.execute(delete(ProjectMilestone).where(ProjectMilestone.id.in_(removed)))
-    after = [(m.title, m.description, m.indicative_timing, m.status) for m in _milestones(db, project)]
-    if after != before:
+    if _plan(db, project) != before:
         notify.queue(db, project, OutboxKind.PROJECT_UPDATE, uuid.uuid4())
     _touch(project)
     _audit(db, "project.milestones", project, actor=actor, ip_hash=ip_hash, count=len(payload.milestones))
