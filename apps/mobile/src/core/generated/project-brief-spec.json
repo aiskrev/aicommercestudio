@@ -1,0 +1,1192 @@
+{
+ "version": "1",
+ "goals": {
+  "new_site": {
+   "bg": "Нов сайт или онлайн магазин",
+   "en": "A new website or online store"
+  },
+  "more_orders": {
+   "bg": "Повече поръчки в съществуващ магазин",
+   "en": "More orders in an existing store"
+  },
+  "stop_manual_entry": {
+   "bg": "Край на ръчното прехвърляне на данни",
+   "en": "No more manual copying of data"
+  },
+  "connect_systems": {
+   "bg": "Свързване на системи",
+   "en": "Connecting systems"
+  },
+  "reliability": {
+   "bg": "По-надеждна и бърза платформа",
+   "en": "A more reliable and faster platform"
+  },
+  "support": {
+   "bg": "Поддръжка на съществуващо решение",
+   "en": "Support for an existing solution"
+  }
+ },
+ "nextSteps": {
+  "consultation": {
+   "bg": "Кратък разговор",
+   "en": "A short conversation"
+  },
+  "written_quote": {
+   "bg": "Писмена оферта",
+   "en": "A written quote"
+  },
+  "demo": {
+   "bg": "Да видя как работи",
+   "en": "To see how it works"
+  },
+  "unsure": {
+   "bg": "Още не знам",
+   "en": "I don't know yet"
+  }
+ },
+ "constraints": {
+  "fixed_deadline": {
+   "bg": "Има твърд краен срок",
+   "en": "There is a fixed deadline"
+  },
+  "limited_budget": {
+   "bg": "Бюджетът е ограничен",
+   "en": "The budget is limited"
+  },
+  "keep_platform": {
+   "bg": "Сегашната платформа остава",
+   "en": "The current platform stays"
+  },
+  "no_api": {
+   "bg": "Някоя от системите няма API",
+   "en": "One of the systems has no API"
+  },
+  "personal_data": {
+   "bg": "Обработват се лични данни",
+   "en": "Personal data is processed"
+  },
+  "eu_data": {
+   "bg": "Данните трябва да останат в ЕС",
+   "en": "The data must stay in the EU"
+  },
+  "human_approval": {
+   "bg": "Човек трябва да одобрява",
+   "en": "A person must approve"
+  }
+ },
+ "questions": {
+  "volume": {
+   "bg": "Какъв е реалният обем",
+   "en": "What the real volume is"
+  },
+  "system_access": {
+   "bg": "Как се достъпват системите",
+   "en": "How the systems can be accessed"
+  },
+  "data_quality": {
+   "bg": "Какво е състоянието на данните",
+   "en": "What state the data is in"
+  },
+  "scope": {
+   "bg": "Какво точно влиза в обхвата",
+   "en": "What exactly is in scope"
+  },
+  "migration": {
+   "bg": "Какво трябва да се прехвърли",
+   "en": "What has to be migrated"
+  },
+  "cost": {
+   "bg": "Колко би струвало",
+   "en": "What it would cost"
+  },
+  "approval": {
+   "bg": "Кой одобрява решенията",
+   "en": "Who approves the decisions"
+  },
+  "support": {
+   "bg": "Кой ще поддържа решението",
+   "en": "Who will support the solution"
+  }
+ },
+ "tools": {
+  "roi": {
+   "title": {
+    "bg": "Калкулатор на ефекта (ROI)",
+    "en": "AI ROI calculator"
+   },
+   "service": "automation",
+   "version": "2026-11.1",
+   "facts": {
+    "volume": {
+     "type": "number",
+     "label": {
+      "bg": "Задачи на месец",
+      "en": "Tasks per month"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "tasks_month",
+     "min": 1,
+     "max": 1000000,
+     "integer": true
+    },
+    "minutes": {
+     "type": "number",
+     "label": {
+      "bg": "Средно време за задача",
+      "en": "Average time per task"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "minutes",
+     "min": 0.1,
+     "max": 600
+    },
+    "hourly_cost": {
+     "type": "number",
+     "label": {
+      "bg": "Пълна цена на час труд",
+      "en": "Fully loaded hourly labour cost"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "eur_hour",
+     "min": 1,
+     "max": 500,
+     "money": true,
+     "optIn": true
+    },
+    "coverage": {
+     "type": "number",
+     "label": {
+      "bg": "Дял на автоматизираните задачи",
+      "en": "Share of tasks automated"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "time_reduction": {
+     "type": "number",
+     "label": {
+      "bg": "Намаление на времето за автоматизирана задача",
+      "en": "Time reduction per automated task"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "review_minutes": {
+     "type": "number",
+     "label": {
+      "bg": "Време за човешки преглед",
+      "en": "Human review time"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "minutes",
+     "min": 0,
+     "max": 600
+    },
+    "exception_rate": {
+     "type": "number",
+     "label": {
+      "bg": "Дял на изключенията и преработката",
+      "en": "Exception and rework rate"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "implementation_cost": {
+     "type": "number",
+     "label": {
+      "bg": "Еднократни разходи за внедряване",
+      "en": "One-time implementation cost"
+     },
+     "origins": [
+      "entered",
+      "estimate"
+     ],
+     "unit": "eur",
+     "min": 0,
+     "max": 10000000,
+     "money": true
+    },
+    "run_cost": {
+     "type": "number",
+     "label": {
+      "bg": "Месечни разходи за AI, API и инфраструктура",
+      "en": "Monthly AI, API and infrastructure cost"
+     },
+     "origins": [
+      "entered",
+      "estimate"
+     ],
+     "unit": "eur_month",
+     "min": 0,
+     "max": 1000000,
+     "money": true
+    },
+    "maintenance_cost": {
+     "type": "number",
+     "label": {
+      "bg": "Месечни разходи за поддръжка",
+      "en": "Monthly maintenance cost"
+     },
+     "origins": [
+      "entered",
+      "estimate"
+     ],
+     "unit": "eur_month",
+     "min": 0,
+     "max": 1000000,
+     "money": true
+    },
+    "horizon": {
+     "type": "number",
+     "label": {
+      "bg": "Хоризонт на изчислението",
+      "en": "Calculation horizon"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "months",
+     "min": 1,
+     "max": 60,
+     "integer": true
+    },
+    "realization": {
+     "type": "number",
+     "label": {
+      "bg": "Каква част от освободеното време става реални спестявания?",
+      "en": "How much of the released time becomes real savings?"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "percent",
+     "min": 0,
+     "max": 100
+    },
+    "hours_released": {
+     "type": "number",
+     "label": {
+      "bg": "Освободено време",
+      "en": "Time released"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "hours_month",
+     "min": -1000000000,
+     "max": 1000000000
+    },
+    "payback_months": {
+     "type": "number",
+     "label": {
+      "bg": "Срок на откупуване",
+      "en": "Payback period"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "months",
+     "min": 0,
+     "max": 1000000000,
+     "none": {
+      "bg": "не се откупува при тези стойности",
+      "en": "not reached with these values"
+     }
+    },
+    "realized_savings": {
+     "type": "number",
+     "label": {
+      "bg": "Реални месечни спестявания",
+      "en": "Realised monthly savings"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "eur_month",
+     "min": -1000000000,
+     "max": 1000000000,
+     "money": true
+    },
+    "net_monthly": {
+     "type": "number",
+     "label": {
+      "bg": "Нетен месечен ефект",
+      "en": "Net monthly benefit"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "eur_month",
+     "min": -1000000000,
+     "max": 1000000000,
+     "money": true
+    },
+    "net_horizon": {
+     "type": "number",
+     "label": {
+      "bg": "Нетен резултат за хоризонта",
+      "en": "Net result over the horizon"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "eur",
+     "min": -1000000000,
+     "max": 1000000000,
+     "money": true
+    }
+   }
+  },
+  "finder": {
+   "title": {
+    "bg": "Откриване на възможности за автоматизация",
+    "en": "Automation opportunity finder"
+   },
+   "service": "automation",
+   "version": "1",
+   "facts": {
+    "area": {
+     "type": "choice",
+     "label": {
+      "bg": "Област на процеса",
+      "en": "Area of the process"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "sales": {
+       "bg": "Продажби",
+       "en": "Sales"
+      },
+      "marketing": {
+       "bg": "Маркетинг",
+       "en": "Marketing"
+      },
+      "support": {
+       "bg": "Обслужване на клиенти",
+       "en": "Customer support"
+      },
+      "operations": {
+       "bg": "Операции",
+       "en": "Operations"
+      },
+      "finance": {
+       "bg": "Финанси",
+       "en": "Finance"
+      },
+      "hr": {
+       "bg": "Човешки ресурси",
+       "en": "HR"
+      },
+      "it_knowledge": {
+       "bg": "ИТ и вътрешни знания",
+       "en": "IT and internal knowledge"
+      },
+      "custom": {
+       "bg": "Друг отдел",
+       "en": "Other department"
+      }
+     }
+    },
+    "suitability": {
+     "type": "number",
+     "label": {
+      "bg": "Пригодност (0–100)",
+      "en": "Suitability (0–100)"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "score",
+     "min": 0,
+     "max": 100,
+     "integer": true
+    },
+    "category": {
+     "type": "choice",
+     "label": {
+      "bg": "Категория",
+      "en": "Category"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "quick_win": {
+       "bg": "Бърза победа",
+       "en": "Quick win"
+      },
+      "strategic": {
+       "bg": "Сложен проект с висока стойност",
+       "en": "High-value complex project"
+      },
+      "consider": {
+       "bg": "За по-късно",
+       "en": "Later"
+      },
+      "not_ready": {
+       "bg": "Още не е готов",
+       "en": "Not ready yet"
+      }
+     }
+    },
+    "pattern": {
+     "type": "choice",
+     "label": {
+      "bg": "Подходящ подход",
+      "en": "Suitable approach"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "workflow_automation": {
+       "bg": "Класическа автоматизация на процеса",
+       "en": "Classic workflow automation"
+      },
+      "ai_extraction": {
+       "bg": "AI за класифициране и извличане",
+       "en": "AI classification and extraction"
+      },
+      "ai_assistant_review": {
+       "bg": "AI асистент с човешко решение",
+       "en": "AI assistant with a human decision"
+      },
+      "agent_workflow": {
+       "bg": "Агентен работен поток",
+       "en": "Agentic workflow"
+      },
+      "fix_first": {
+       "bg": "Първо подредете процеса",
+       "en": "Sort out the process first"
+      }
+     }
+    },
+    "risk": {
+     "type": "choice",
+     "label": {
+      "bg": "Риск",
+      "en": "Risk"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "low": {
+       "bg": "Нисък",
+       "en": "Low"
+      },
+      "medium": {
+       "bg": "Среден",
+       "en": "Medium"
+      },
+      "high": {
+       "bg": "Висок",
+       "en": "High"
+      }
+     }
+    },
+    "blockers": {
+     "type": "list",
+     "label": {
+      "bg": "Пречки",
+      "en": "Blockers"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "data_not_digital": {
+       "bg": "Данните не са цифрови или са разпилени.",
+       "en": "The data is not digital or is scattered."
+      },
+      "unclear_rules": {
+       "bg": "Правилата не са описани.",
+       "en": "The rules are not documented."
+      },
+      "many_exceptions": {
+       "bg": "Много изключения от обичайния ход.",
+       "en": "Many exceptions from the usual path."
+      },
+      "compliance": {
+       "bg": "Чувствителни или регулирани данни и решения.",
+       "en": "Sensitive or regulated data and decisions."
+      },
+      "integration": {
+       "bg": "Сложни интеграции, част от системите без API.",
+       "en": "Complex integrations; some systems have no API."
+      },
+      "low_volume": {
+       "bg": "Нисък обем — ефектът ще е малък.",
+       "en": "Low volume — the effect will be small."
+      }
+     },
+     "maxItems": 12
+    },
+    "processes": {
+     "type": "number",
+     "label": {
+      "bg": "Оценени процеси",
+      "en": "Processes rated"
+     },
+     "origins": [
+      "entered"
+     ],
+     "unit": "count",
+     "min": 0,
+     "max": 20,
+     "integer": true
+    }
+   }
+  },
+  "team": {
+   "title": {
+    "bg": "Съберете своя AI екип",
+    "en": "Build your AI team"
+   },
+   "service": "ai_agents",
+   "version": "2026-10.1",
+   "facts": {
+    "agents": {
+     "type": "list",
+     "label": {
+      "bg": "Избрани агенти",
+      "en": "Chosen agents"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "lead_qualification": {
+       "bg": "Агент за квалификация на запитвания",
+       "en": "Lead Qualification Agent"
+      },
+      "sales_research": {
+       "bg": "Агент за проучване на клиенти",
+       "en": "Sales Research Agent"
+      },
+      "proposal_generation": {
+       "bg": "Асистент за изготвяне на оферти",
+       "en": "Proposal generation assistant"
+      },
+      "customer_support": {
+       "bg": "Агент за обслужване на клиенти",
+       "en": "Customer Support Agent"
+      },
+      "content_operations": {
+       "bg": "Агент за съдържание",
+       "en": "Content Operations Agent"
+      },
+      "catalog_assistant": {
+       "bg": "Асистент за продуктов каталог",
+       "en": "E-commerce catalogue assistant"
+      },
+      "document_processing": {
+       "bg": "Агент за обработка на документи",
+       "en": "Document Processing Agent"
+      },
+      "knowledge_assistant": {
+       "bg": "Асистент за вътрешни знания",
+       "en": "Knowledge Assistant"
+      },
+      "scheduling": {
+       "bg": "Агент за срещи и графици",
+       "en": "Scheduling Agent"
+      },
+      "reporting_insights": {
+       "bg": "Агент за отчети и анализи",
+       "en": "Reporting and Insights Agent"
+      },
+      "workflow_coordinator": {
+       "bg": "Координатор на работните процеси",
+       "en": "Workflow Coordinator"
+      },
+      "approval_supervisor": {
+       "bg": "Контролер на одобренията",
+       "en": "Human Approval Supervisor"
+      }
+     },
+     "maxItems": 12
+    },
+    "complexity": {
+     "type": "choice",
+     "label": {
+      "bg": "Сложност",
+      "en": "Complexity"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "high": {
+       "bg": "Висока",
+       "en": "High"
+      },
+      "medium": {
+       "bg": "Средна",
+       "en": "Medium"
+      },
+      "low": {
+       "bg": "Ниска",
+       "en": "Low"
+      }
+     }
+    },
+    "deployment": {
+     "type": "choice",
+     "label": {
+      "bg": "Среда",
+      "en": "Environment"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "managed_cloud": {
+       "bg": "Управлявана облачна среда",
+       "en": "Managed cloud environment"
+      },
+      "customer_cloud": {
+       "bg": "Във вашия облак",
+       "en": "In your cloud"
+      },
+      "on_premise": {
+       "bg": "Във ваша инфраструктура",
+       "en": "On your infrastructure"
+      }
+     }
+    },
+    "operations": {
+     "type": "choice",
+     "label": {
+      "bg": "Кой управлява екипа",
+      "en": "Who operates the team"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "studio_managed": {
+       "bg": "Ние",
+       "en": "We do"
+      },
+      "shared": {
+       "bg": "Съвместно",
+       "en": "Shared"
+      },
+      "internal": {
+       "bg": "Вашият екип",
+       "en": "Your team"
+      }
+     }
+    },
+    "one_time_expected": {
+     "type": "number",
+     "label": {
+      "bg": "Ориентировъчен еднократен разход",
+      "en": "Indicative one-time cost"
+     },
+     "origins": [
+      "estimate"
+     ],
+     "unit": "eur",
+     "min": 0,
+     "max": 1000000000,
+     "money": true
+    },
+    "monthly_expected": {
+     "type": "number",
+     "label": {
+      "bg": "Ориентировъчен месечен разход",
+      "en": "Indicative monthly cost"
+     },
+     "origins": [
+      "estimate"
+     ],
+     "unit": "eur_month",
+     "min": 0,
+     "max": 1000000000,
+     "money": true
+    }
+   }
+  },
+  "readiness": {
+   "title": {
+    "bg": "Оценка на AI готовността",
+    "en": "AI readiness assessment"
+   },
+   "service": "audit",
+   "version": "2026-11.1",
+   "facts": {
+    "overall": {
+     "type": "number",
+     "label": {
+      "bg": "Обща оценка (0–100)",
+      "en": "Overall score (0–100)"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "unit": "score",
+     "min": 0,
+     "max": 100,
+     "integer": true
+    },
+    "band": {
+     "type": "choice",
+     "label": {
+      "bg": "Ниво",
+      "en": "Level"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "exploration": {
+       "bg": "Проучване",
+       "en": "Exploration"
+      },
+      "foundation": {
+       "bg": "Изграждане на основи",
+       "en": "Foundation building"
+      },
+      "pilot_ready": {
+       "bg": "Готовност за пилот",
+       "en": "Pilot ready"
+      },
+      "scaling": {
+       "bg": "Готовност за мащабиране",
+       "en": "Scaling readiness"
+      }
+     }
+    },
+    "blockers": {
+     "type": "list",
+     "label": {
+      "bg": "Пречки",
+      "en": "Blockers"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "governance": {
+       "bg": "Контролът и защитата на данните",
+       "en": "Governance and data protection"
+      },
+      "data_quality": {
+       "bg": "Качеството на данните",
+       "en": "Data quality"
+      },
+      "integration": {
+       "bg": "Достъпът до системите",
+       "en": "Access to systems"
+      },
+      "expertise": {
+       "bg": "Техническата експертиза",
+       "en": "Technical expertise"
+      },
+      "organisation": {
+       "bg": "Отговорността в екипа",
+       "en": "Ownership in the team"
+      }
+     },
+     "maxItems": 12
+    },
+    "actions": {
+     "type": "list",
+     "label": {
+      "bg": "Приоритетни действия",
+      "en": "Priority actions"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "governance_first": {
+       "bg": "Определете правилата за данни и одобрение",
+       "en": "Set rules for data and approval"
+      },
+      "data_quality_first": {
+       "bg": "Подредете качеството на данните",
+       "en": "Fix data quality"
+      },
+      "integration_path": {
+       "bg": "Осигурете достъп до системите",
+       "en": "Secure access to your systems"
+      },
+      "ownership_first": {
+       "bg": "Определете отговорник",
+       "en": "Name an owner"
+      },
+      "strategy_definition": {
+       "bg": "Свържете AI с бизнес цел",
+       "en": "Tie AI to a business goal"
+      },
+      "data_foundation": {
+       "bg": "Направете данните достъпни",
+       "en": "Make the data accessible"
+      },
+      "tech_foundation": {
+       "bg": "Подгответе техническата среда",
+       "en": "Prepare the technical setup"
+      },
+      "expertise_first": {
+       "bg": "Осигурете техническа подкрепа",
+       "en": "Secure technical support"
+      },
+      "talent_enablement": {
+       "bg": "Развийте уменията на екипа",
+       "en": "Build the team's skills"
+      },
+      "people_enablement": {
+       "bg": "Подгответе екипа за промяната",
+       "en": "Prepare the team for change"
+      },
+      "governance_framework": {
+       "bg": "Укрепете контрола",
+       "en": "Strengthen governance"
+      },
+      "discovery_workshop": {
+       "bg": "Проведете разговор за възможностите",
+       "en": "Hold a discovery conversation"
+      },
+      "foundation_plan": {
+       "bg": "Изградете основите по план",
+       "en": "Build the foundations to a plan"
+      },
+      "scoped_pilot": {
+       "bg": "Пуснете ограничен пилот",
+       "en": "Run a scoped pilot"
+      },
+      "scale_operations": {
+       "bg": "Мащабирайте с наблюдение",
+       "en": "Scale with monitoring"
+      }
+     },
+     "maxItems": 3
+    }
+   }
+  },
+  "solution": {
+   "title": {
+    "bg": "Конструктор на AI решение",
+    "en": "AI solution builder"
+   },
+   "service": "ai_agents",
+   "version": "2026-11.1",
+   "facts": {
+    "objective": {
+     "type": "choice",
+     "label": {
+      "bg": "Бизнес цел",
+      "en": "Business goal"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "reduce_handling_time": {
+       "bg": "По-малко време за обработка",
+       "en": "Less handling time"
+      },
+      "faster_response": {
+       "bg": "По-бързи отговори",
+       "en": "Faster responses"
+      },
+      "grow_revenue": {
+       "bg": "Повече приходи",
+       "en": "More revenue"
+      },
+      "fewer_errors": {
+       "bg": "По-малко грешки",
+       "en": "Fewer errors"
+      },
+      "scale_capacity": {
+       "bg": "Повече капацитет",
+       "en": "More capacity"
+      },
+      "knowledge_access": {
+       "bg": "Достъп до знания",
+       "en": "Access to knowledge"
+      }
+     }
+    },
+    "workflow": {
+     "type": "choice",
+     "label": {
+      "bg": "Процес",
+      "en": "Process"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "lead_to_meeting": {
+       "bg": "От запитване до среща",
+       "en": "From inquiry to meeting"
+      },
+      "support_resolution": {
+       "bg": "Разрешаване на клиентски въпрос",
+       "en": "Resolving a customer question"
+      },
+      "document_intake": {
+       "bg": "Приемане на документи",
+       "en": "Document intake"
+      },
+      "content_pipeline": {
+       "bg": "Подготовка на съдържание",
+       "en": "Content preparation"
+      },
+      "insight_reporting": {
+       "bg": "Редовен отчет",
+       "en": "Regular report"
+      },
+      "knowledge_answers": {
+       "bg": "Отговори от вътрешните знания",
+       "en": "Answers from internal knowledge"
+      },
+      "proposal_drafting": {
+       "bg": "Подготовка на оферта",
+       "en": "Preparing a proposal"
+      },
+      "catalog_enrichment": {
+       "bg": "Обогатяване на каталога",
+       "en": "Catalogue enrichment"
+      }
+     }
+    },
+    "capabilities": {
+     "type": "list",
+     "label": {
+      "bg": "AI възможности",
+      "en": "AI capabilities"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "rag": {
+       "bg": "Извличане на знания (RAG)",
+       "en": "Knowledge retrieval (RAG)"
+      },
+      "extraction": {
+       "bg": "Извличане от документи",
+       "en": "Document extraction"
+      },
+      "classification": {
+       "bg": "Класифициране",
+       "en": "Classification"
+      },
+      "generation": {
+       "bg": "Генериране",
+       "en": "Generation"
+      },
+      "decision_support": {
+       "bg": "Подкрепа на решения",
+       "en": "Decision support"
+      },
+      "tool_execution": {
+       "bg": "Изпълнение на действия",
+       "en": "Tool execution"
+      },
+      "orchestration": {
+       "bg": "Оркестрация на няколко агента",
+       "en": "Multi-agent orchestration"
+      },
+      "business_rules": {
+       "bg": "Бизнес правила",
+       "en": "Business rules"
+      }
+     },
+     "maxItems": 12
+    },
+    "integrations": {
+     "type": "list",
+     "label": {
+      "bg": "Интеграции",
+      "en": "Integrations"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "crm": {
+       "bg": "CRM",
+       "en": "CRM"
+      },
+      "erp": {
+       "bg": "ERP и бизнес системи",
+       "en": "ERP and business systems"
+      },
+      "email_calendar": {
+       "bg": "Имейл, календар и чат",
+       "en": "E-mail, calendar and chat"
+      },
+      "helpdesk": {
+       "bg": "Helpdesk",
+       "en": "Helpdesk"
+      },
+      "databases": {
+       "bg": "Бази данни",
+       "en": "Databases"
+      },
+      "document_storage": {
+       "bg": "Документи и знания",
+       "en": "Documents and knowledge"
+      },
+      "internal_apis": {
+       "bg": "Вътрешни API и други системи",
+       "en": "Internal APIs and other systems"
+      }
+     },
+     "maxItems": 12
+    },
+    "sensitivity": {
+     "type": "choice",
+     "label": {
+      "bg": "Най-чувствителните данни",
+      "en": "Most sensitive data"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "public": {
+       "bg": "Публична информация",
+       "en": "Public information"
+      },
+      "internal": {
+       "bg": "Вътрешна информация",
+       "en": "Internal information"
+      },
+      "personal": {
+       "bg": "Лични данни",
+       "en": "Personal data"
+      },
+      "regulated": {
+       "bg": "Регулирани данни",
+       "en": "Regulated data"
+      }
+     }
+    },
+    "complexity": {
+     "type": "choice",
+     "label": {
+      "bg": "Сложност",
+      "en": "Complexity"
+     },
+     "origins": [
+      "calculated"
+     ],
+     "options": {
+      "high": {
+       "bg": "Висока",
+       "en": "High"
+      },
+      "medium": {
+       "bg": "Средна",
+       "en": "Medium"
+      },
+      "low": {
+       "bg": "Ниска",
+       "en": "Low"
+      }
+     }
+    }
+   }
+  },
+  "agents": {
+   "title": {
+    "bg": "Библиотека с AI агенти",
+    "en": "AI agent library"
+   },
+   "service": "ai_agents",
+   "version": "2026-11.1",
+   "facts": {
+    "agents": {
+     "type": "list",
+     "label": {
+      "bg": "Избрани агенти",
+      "en": "Chosen agents"
+     },
+     "origins": [
+      "entered"
+     ],
+     "options": {
+      "lead_qualification": {
+       "bg": "Агент за квалификация на запитвания",
+       "en": "Lead Qualification Agent"
+      },
+      "sales_research": {
+       "bg": "Агент за проучване на клиенти",
+       "en": "Sales Research Agent"
+      },
+      "proposal_generation": {
+       "bg": "Асистент за изготвяне на оферти",
+       "en": "Proposal generation assistant"
+      },
+      "customer_support": {
+       "bg": "Агент за обслужване на клиенти",
+       "en": "Customer Support Agent"
+      },
+      "content_operations": {
+       "bg": "Агент за съдържание",
+       "en": "Content Operations Agent"
+      },
+      "catalog_assistant": {
+       "bg": "Асистент за продуктов каталог",
+       "en": "E-commerce catalogue assistant"
+      },
+      "document_processing": {
+       "bg": "Агент за обработка на документи",
+       "en": "Document Processing Agent"
+      },
+      "knowledge_assistant": {
+       "bg": "Асистент за вътрешни знания",
+       "en": "Knowledge Assistant"
+      },
+      "scheduling": {
+       "bg": "Агент за срещи и графици",
+       "en": "Scheduling Agent"
+      },
+      "reporting_insights": {
+       "bg": "Агент за отчети и анализи",
+       "en": "Reporting and Insights Agent"
+      },
+      "workflow_coordinator": {
+       "bg": "Координатор на работните процеси",
+       "en": "Workflow Coordinator"
+      },
+      "approval_supervisor": {
+       "bg": "Контролер на одобренията",
+       "en": "Human Approval Supervisor"
+      }
+     },
+     "maxItems": 12
+    }
+   }
+  }
+ }
+}

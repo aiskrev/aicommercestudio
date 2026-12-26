@@ -2,13 +2,16 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { renderToStaticMarkup } from "react-dom/server";
+import { encode } from "uqr";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import manifest from "@/app/manifest";
+import { AppBand } from "@/components/layout/AppBand";
 import { getContent } from "@/content";
 import { locales, localizePath } from "@/i18n/config";
-import { parseMobileRelease } from "@/lib/mobile-release";
+import { androidFilePath, mobileRelease, parseMobileRelease } from "@/lib/mobile-release";
 import { routes } from "@/lib/routes";
+import { absoluteUrl } from "@/lib/site";
 
 const release = {
   version: "0.1.0",
@@ -82,6 +85,42 @@ describe("app page", () => {
   it("has a readable address in both languages", () => {
     expect(localizePath("bg", routes.app)).toBe("/bg/prilozhenie");
     expect(localizePath("en", routes.app)).toBe("/en/app");
+  });
+});
+
+/** The record that is in the repository now, not an example. apps/mobile/scripts/release-record.test.mjs compares it with the signed file. */
+describe.skipIf(!mobileRelease)("the published release", () => {
+  const { version, url, bytes, sha256, certificateSha256 } = mobileRelease ?? release;
+
+  it("names one version in the tag and in the file", () => {
+    expect(url.split("/").slice(-2)).toEqual([`app-v${version}`, `aics-${version}.apk`]);
+  });
+
+  it.each(locales)("is what the page shows (%s)", async (locale) => {
+    vi.resetModules();
+    const { default: Page } = await import("@/app/[locale]/prilozhenie/page");
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) } as never));
+    for (const text of [`href="${url}"`, `>${version}<`, `${Math.round(bytes / 1_000_000)} MB`, sha256, certificateSha256]) expect(html).toContain(text);
+  });
+
+  it.each(locales)("has QR codes with two fixed public addresses and nothing about the visitor (%s)", (locale) => {
+    const codes = [absoluteUrl(androidFilePath), absoluteUrl(`${localizePath(locale, routes.app)}#iphone-title`)];
+    const drawn = [...renderToStaticMarkup(<AppBand locale={locale} />).matchAll(/<path d="([^"]+)" class="fill-ink-950"/g)].map((match) => match[1]);
+    expect(drawn).toEqual(codes.map((code) => encode(code, { ecc: "M", border: 4 }).data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("")));
+    for (const code of codes) {
+      const { origin, search, username, password } = new URL(code);
+      expect({ origin, search, username, password }).toEqual({ origin: new URL(absoluteUrl("/")).origin, search: "", username: "", password: "" });
+    }
+  });
+
+  it.each(locales)("tells iPhone users about a home screen icon, not an app to download (%s)", (locale) => {
+    const { band, iphone } = getContent(locale).appPage;
+    const says = (text: string, bg: RegExp, en: RegExp) => expect(text).toMatch(locale === "bg" ? bg : en);
+    says(iphone.lead, /няма отделно приложение/, /no separate app/i);
+    says(iphone.lead, /изисква интернет/, /internet/i);
+    says(iphone.steps.join(" "), /Safari.*начал(?:ен|ния) екран/, /Safari.*Home Screen/);
+    says(band.iphone.text, /Не се сваля нищо/, /nothing to download|download nothing|no download/i);
+    expect(`${iphone.lead} ${iphone.steps.join(" ")}`).not.toMatch(/App Store|TestFlight/i);
   });
 });
 

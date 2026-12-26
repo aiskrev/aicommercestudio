@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { fill } from "@/core/content";
 import { CRITERIA, CRITERION_DIRECTION, type Criterion, FINDER_MODEL_VERSION, type Level, MAX_NAME_LENGTH, MAX_PROCESSES, type Opportunity, PROCESS_AREAS, type ProcessInput, cleanProcessName, missingCriteria, rankOpportunities, suggestPilot } from "@/core/generated/finder";
+import { AddToEnquiry } from "@/features/enquiry/AddToEnquiry";
 import { emptyProcess, finderComplete, nameValid, processComplete, toFinderForm } from "@/features/finder/model";
 import { toRoiForm, withProcess } from "@/features/roi/model";
 import { useApp } from "@/ui/app-context";
@@ -104,6 +105,7 @@ export default withProject(function Finder({ project, records }) {
             </>
           ) : <Txt tone="secondary">{f.pilot.none}</Txt>}
         </Card>
+        <AddToEnquiry project={project} records={records} tool="finder" draft={form} hint={t.enquiry.addFinder} />
         {ranked.map((o) => <OpportunityCard key={o.index} o={o} onRoi={() => setTarget(o.name)} />)}
         <Disclosure title={f.methodologyTitle}><Bullets items={f.methodology} /></Disclosure>
         <Txt v="small" tone="muted">{f.result.suitabilityNote}</Txt>
