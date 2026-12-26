@@ -7,6 +7,9 @@ import uuid
 from datetime import timedelta
 
 import pytest
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 
@@ -683,6 +686,29 @@ def test_long_tables_continue_on_the_next_page_with_their_header(locale):
     with_rows = [page for page in found if "Проверява и потвърждава" in page]
     assert len(with_rows) >= 3 and all(header in page for page in with_rows)
     assert ("Страница 1 от" if locale == "bg" else "Page 1 of") in found[0]
+
+
+def test_a_long_title_does_not_run_into_the_brand_and_a_heading_is_never_alone():
+    from app.reports.pdf import _header_title, _register_fonts
+
+    regular, bold = _register_fonts()
+    title = "Много дълго заглавие на предложението за свързване на магазина, склада и счетоводството"
+    fitted = _header_title(title, documents.BRAND, regular, bold)
+    assert fitted.endswith("…") and title.startswith(fitted[:-1])
+    brand = stringWidth(documents.BRAND, bold, 10.5)
+    assert 29 * mm + brand < A4[0] - 18 * mm - stringWidth(fitted, regular, 8.5)
+    assert _header_title("Кратко", documents.BRAND, regular, bold) == "Кратко"
+    assert _header_title("Щ" * 200, documents.BRAND, regular, bold).endswith("Щ…")
+    # Whatever stands above the table, its heading is on the page where the table starts.
+    rows = [{"party": "client", "item": "Първи ред на таблицата"}]
+    starts = set()
+    for lines in range(14, 40):
+        content = {**COMPLETE, "deliverables": ["Ред"] * lines, "responsibilities": rows}
+        for number, page in enumerate(pdf_text.pages(render_pdf(_document(content)))):
+            assert ("Отговорности" in page) == ("Първи ред на таблицата" in page), lines
+            if "Отговорности" in page:
+                starts.add(number)
+    assert starts == {0, 1}, "the section never reached the end of the first page"
 
 
 def test_a_document_that_is_too_long_is_refused_and_not_cut(admin_client, lead, documents_on, monkeypatch):
