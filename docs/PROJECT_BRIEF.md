@@ -32,6 +32,17 @@ sent until the visitor sends the contact form, and the form shows the exact line
 A tool offers its result with `<AddToBrief locale tool facts />`; the mapping from the tool to facts is a pure function in
 `lib/project-brief-adapters.ts`.
 
+| Tool | Hands over | Stays in the tool |
+| --- | --- | --- |
+| Advisor | Kind of business, monthly volume, complexity, suggested approaches, number of approval points. In demo mode the last three are marked as an example | Process description, listed software, every text of the answer |
+| Readiness | Score, level, blockers, up to three actions | The 12 answers and the scores per area |
+| AI team | Agents, complexity, where it runs, who operates it, expected amounts (estimate, only when loaded) | Company profile, departments and a typed department name, settings per agent |
+| Finder | Area, suitability, category, approach, risk and blockers of **one** process (the visitor picks which), number of processes | Names of the processes, single ratings |
+| Solution builder | Goal, process, capabilities, integrations, data sensitivity, complexity | — |
+| Agent library | Chosen agents, one card at a time | — |
+| Eight assessments | Score, level and up to five priorities (risks first); each priority can be left out before adding | Answers, metrics, reasons behind a finding |
+| ROI comparison | Volume, period and the results of both options | Assumptions of both options |
+
 ## With the enquiry
 
 `GET /api/public/form-token` tells the form what this API accepts (`accepts`, `company_required`). A new page therefore

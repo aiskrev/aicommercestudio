@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { briefSummaryText } from "@/components/brief/ProjectBriefView";
 import { LIBRARY_KEYS } from "@/lib/agent-library";
 import type { AdvisorResponse, AdvisorValues } from "@/lib/advisor";
 import { emptyAdvisorValues } from "@/lib/advisor";
@@ -137,6 +138,14 @@ describe("what each tool hands over to the brief", () => {
       expect(spec.tools[tool].facts[key].origins).toContain(fact.origin);
       for (const locale of ["bg", "en"] as const) expect(factText(spec.tools[tool].facts[key], fact.value, locale)).not.toBe("");
     }
+  });
+
+  it.each(Object.keys(handovers))("%s: copies as Bulgarian on the Bulgarian site and as English on the English one", (tool) => {
+    const brief: Brief = { ...EMPTY_BRIEF, items: [toItem(spec, tool, handovers[tool])!] };
+    const [bg, en] = [briefSummaryText(brief, spec, "bg"), briefSummaryText(brief, spec, "en")];
+    expect(bg).toMatch(/[А-я]/);
+    expect(en).not.toMatch(/[А-я]/);
+    expect(en.split("\n")).toHaveLength(bg.split("\n").length);
   });
 
   it.each(Object.keys(handovers))("%s: lets no text written by a person through", (tool) => {

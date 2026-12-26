@@ -48,6 +48,22 @@ state it, and a CTA: the tool's own CTA when live, "Learn more" (intro page) whe
 Flags: defaults in `lib/feature-flags.ts`; override at build/render time with
 `TOOL_FLAGS="tool_readiness=off,tool_team=on"`. Turning on a planned tool's flag has no effect.
 
+## Which tool to start with
+
+Section `#koi-instrument` of the hub (`components/tools/ToolGuide.tsx`; other pages may link to it or show the component with
+`guideTools(locale)`). Three questions — goal, what the visitor has, wanted result — each can be skipped. Fixed rules in
+`lib/tool-guide.ts` give one tool and at most two alternatives; the same answers always give the same tool.
+
+* Only available tools with a title and a result text in the current language are considered (`lib/tool-guide-data.ts`). If the
+  first choice is switched off, the next suitable one takes its place. If none of the goal's tools is available, a general
+  start is offered and marked as such. Without any tool the section shows a link to the contact page.
+* `TOOL_RESULTS` states what each result page contains. When no tool for the goal gives the wanted kind of result, the guide
+  says so (for example the FinOps assessment calculates no amounts).
+* The texts are in `i18n/tool-guide.ts`; time comes from the registry and the result from `content/{bg,en}/tools.ts`.
+* The number of tools is the number of different keys (`countTools`), never the number of cards.
+* A new tool needs an entry in `TOOL_RESULTS`, in the texts and in a rule. `lib/tool-guide.test.ts` holds the decision table for
+  all 225 combinations and fails when a tool cannot be reached.
+
 ## Architecture
 
 | Layer | Files |
