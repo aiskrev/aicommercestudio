@@ -106,8 +106,8 @@ const PATHS = {
     await page.goto(`${BASE}/bg/kontakti?usluga=automation`);
     await page.locator("#contact-service").waitFor();
     await page.waitForTimeout(500);
-    const required = await page.locator("#contact-company").getAttribute("aria-required");
-    const optional = required !== "true" && !(await page.locator("#contact-company").evaluate((input) => input.required));
+    // The label says when the company may stay empty; an older form checks it only after the click.
+    const optional = /по желание|незадължително/i.test(await page.locator(`label[for="contact-company"]`).innerText());
     return send(visitor, { message: "Искам консултация за автоматизация.", company: !optional });
   },
 };
