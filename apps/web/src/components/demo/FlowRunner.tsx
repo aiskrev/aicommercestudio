@@ -6,7 +6,7 @@ import { AddToBrief } from "@/components/brief/AddToBrief";
 import { MOTION_EVENT, motionPaused } from "@/components/motion/pause";
 import { prefersReducedMotion } from "@/components/motion/reveal";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Alert, Button, cx } from "@/components/ui/primitives";
+import { Alert, Button, buttonClass, cx } from "@/components/ui/primitives";
 import type { Locale } from "@/i18n/config";
 import { demoFlowTexts } from "@/i18n/demo-flows";
 import { demoTexts } from "@/i18n/demos";
@@ -328,10 +328,10 @@ export function FlowRunner({ locale, links }: { locale: Locale; links: Record<De
           <Choices legend={t.mine.need} name={`${id}-need`} value={need} options={DEMO_NEEDS.map((key) => ({ key, title: t.mine.needs[key] }))} onChange={setNeed} />
           <AddToBrief locale={locale} tool="demo" facts={demoFacts(run.flow, need)} label={t.mine.add} />
           <p className="flex flex-wrap gap-3">
-            <a className="btn btn-primary" href={links[run.flow].contact} data-testid="flow-contact">
+            <a className={buttonClass("primary")} href={links[run.flow].contact} data-testid="flow-contact">
               {t.mine.contact}
             </a>
-            <a className="btn btn-secondary" href={links[run.flow].service} data-testid="flow-service">
+            <a className={buttonClass("secondary")} href={links[run.flow].service} data-testid="flow-service">
               {t.mine.service}
             </a>
           </p>

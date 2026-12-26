@@ -27,6 +27,7 @@ const ANSWERS: [string, string][] = [
 ];
 
 async function sendEnquiry(page: Page) {
+  await page.locator("#contact-service").selectOption("automation");
   await page.locator("#contact-name").fill("Measured Visitor");
   await page.locator("#contact-email").fill(`analytics-${Date.now()}@example.com`);
   await page.locator("#contact-message").fill("Secret plan with a budget of 48213 euro.");

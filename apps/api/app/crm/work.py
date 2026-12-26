@@ -93,11 +93,18 @@ def work_out(db: Session, lead: Lead) -> WorkOut:
     )
 
 
-def _check(db: Session, lead: Lead, payload: WorkEventIn, now: datetime) -> None:
-    if payload.occurred_at is not None:
-        if payload.occurred_at > now + CLOCK_SKEW:
+def _moment(lead: Lead, occurred_at: datetime | None) -> datetime | None:
+    """The form records whole minutes: a reply in the minute the enquiry came in is at the enquiry, not before it."""
+    if occurred_at is not None and lead.created_at.replace(second=0, microsecond=0) <= occurred_at < lead.created_at:
+        return lead.created_at
+    return occurred_at
+
+
+def _check(db: Session, lead: Lead, payload: WorkEventIn, occurred_at: datetime | None, now: datetime) -> None:
+    if occurred_at is not None:
+        if occurred_at > now + CLOCK_SKEW:
             raise CrmError(422, "occurred_in_future", "A reply cannot be recorded before it happened.")
-        if payload.occurred_at < lead.created_at:
+        if occurred_at < lead.created_at:
             raise CrmError(422, "occurred_before_enquiry", "The time is before the enquiry was received.")
     if payload.until is not None and payload.until < current().local_day(now):
         raise CrmError(422, "due_in_past", "The date cannot be in the past.")
@@ -122,13 +129,14 @@ def record(
         raise CrmError(409, "work_stale", "Someone else recorded something here. Reload and try again.")
     if seen >= MAX_EVENTS_PER_LEAD:
         raise CrmError(409, "work_limit", "This enquiry has too many entries.")
-    _check(db, lead, payload, now)
+    occurred_at = _moment(lead, payload.occurred_at)
+    _check(db, lead, payload, occurred_at, now)
     event = LeadWorkEvent(
         lead_id=lead.id,
         number=seen + 1,
         kind=payload.kind,
         channel=payload.channel,
-        occurred_at=payload.occurred_at,
+        occurred_at=occurred_at,
         waiting_on=payload.waiting_on,
         until=payload.until,
         undoes=payload.undoes,

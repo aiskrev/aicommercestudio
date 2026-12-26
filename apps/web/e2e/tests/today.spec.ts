@@ -77,7 +77,7 @@ test.describe("switched on (commercial test stack)", () => {
     const work = page.getByTestId("lead-work");
     await expect(work.getByTestId("work-first-reply")).toContainText("Още няма");
     await expect(work).toContainText("Автоматичното потвърждение от сайта не се брои за отговор.");
-    await work.getByLabel("Как", { exact: true }).selectOption("phone");
+    await work.getByRole("combobox", { name: "Как", exact: true }).selectOption("phone");
     await work.getByRole("button", { name: "Запишете", exact: true }).click();
     await expect(work.getByText("Записано.")).toBeVisible();
     await expect(work.getByTestId("work-turn")).toHaveText("Чакаме клиента.");

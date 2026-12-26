@@ -116,8 +116,10 @@ current; the earlier one is labelled "Before the change".
 ## Entry points
 
 With the flag on, "Configure a project" appears in the homepage section "What do you want to build?" and on the
-packages page (`components/configurator/ConfiguratorEntry.tsx` asks `/api/configurator-flag`, because those pages
-are prerendered).
+packages page (`components/configurator/ConfiguratorEntry.tsx`). Those pages are made in advance and again at runtime at most
+once a minute (`revalidate`), so a link that is on is already in their HTML and nothing moves when the page becomes
+interactive (`lib/server-switches.tsx`). The browser still asks `/api/configurator-flag`, which has the last word: after a
+switch the page follows at once. The first visit after a new image may still get the page from the build.
 
 ## Tests
 

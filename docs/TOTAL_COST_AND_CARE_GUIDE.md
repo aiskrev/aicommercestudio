@@ -7,8 +7,9 @@ Two aids next to the published prices and support plans. **Both are off by defau
 | `TOTAL_COST_ENABLED` | The section `#total-cost` on `/bg/tseni` ↔ `/en/pricing`, and "Total for the project and its support" in the configurator result |
 | `CARE_GUIDE_ENABLED` | The section `#care-guide` on `/bg/paketi` ↔ `/en/care-plans` |
 
-The pages are prerendered, so the sections ask `/api/site-flags` (`lib/site-flags.ts`). While the answer is missing or
-slow they draw nothing and the pages stay as they are. Neither stores anything on the server or in the browser, and
+The pages are made in advance and again at runtime at most once a minute, so a section that is on is in their HTML
+(`lib/server-switches.tsx`); the browser also asks `/api/site-flags` (`lib/site-flags.ts`), which has the last word. While the
+answer is missing, slow or wrong, the page stays as the server made it. Neither stores anything on the server or in the browser, and
 neither puts a value into an address. Neither is an order: a quote is asked for with the usual form.
 
 ## Total cost

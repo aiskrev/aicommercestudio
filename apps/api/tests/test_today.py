@@ -735,3 +735,21 @@ def test_migration_0034_on_a_populated_database():
             assert conn.execute(text("SELECT count(*) FROM lead_work_events")).scalar_one() == 0
     finally:
         engine.dispose()
+
+
+def test_a_reply_in_the_minute_of_the_enquiry_counts(admin_client, three_leads, db, on):
+    """The form records whole minutes, so an immediate reply carries a time up to a minute before the enquiry."""
+    lead = three_leads[0]
+    row = db.get(Lead, lead)
+    row.created_at = utcnow().replace(second=40, microsecond=5) - timedelta(minutes=3)
+    db.commit()
+    received = row.created_at
+    minute = received.replace(second=0, microsecond=0)
+    early = record(
+        admin_client, lead, 0, kind="reply", channel="phone", occurred_at=(minute - timedelta(seconds=1)).isoformat()
+    )
+    assert early.status_code == 422 and early.json()["code"] == "occurred_before_enquiry"
+    saved = record(admin_client, lead, 0, kind="reply", channel="phone", occurred_at=minute.isoformat())
+    assert saved.status_code in (200, 201), saved.text
+    assert db.scalar(select(LeadWorkEvent.occurred_at)) == received
+    assert saved.json()["first_reply"]["working_minutes"] == 0 and saved.json()["first_reply"]["elapsed_minutes"] == 0

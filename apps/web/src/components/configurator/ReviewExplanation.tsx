@@ -138,14 +138,14 @@ export function ScopeComparison({
                 </div>
                 <div>
                   <dt className="t-label">{x.oneTime}</dt>
-                  <dd className="text-fg" data-total="one-time">
+                  <dd className="text-fg" data-scope-total="one-time">
                     {column.totals.one_time_from > 0 ? startingPrice(t, money, { from: column.totals.one_time_from, unit: "project" }) : t.review.requiresAssessment}
                     {column.totals.one_time_from > 0 && !column.totals.primary_priced && <span className="block text-fg-muted">{t.review.primaryUnpriced}</span>}
                   </dd>
                 </div>
                 <div>
                   <dt className="t-label">{x.monthly}</dt>
-                  <dd className="text-fg" data-total="monthly">
+                  <dd className="text-fg" data-scope-total="monthly">
                     {column.totals.monthly_from > 0 ? startingPrice(t, money, { from: column.totals.monthly_from, unit: "month" }) : hasUnpricedCare(column.unpriced) ? t.review.requiresAssessment : x.noMonthly}
                   </dd>
                 </div>

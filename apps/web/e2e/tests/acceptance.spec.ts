@@ -20,6 +20,8 @@ async function onlyLead(request: APIRequestContext, address: string): Promise<Le
 }
 
 async function fillContact(page: Page, address: string, message: string) {
+  const service = page.locator("#contact-service");
+  if (!(await service.inputValue())) await service.selectOption("automation");
   await page.locator("#contact-name").fill("Тест Приемане");
   await page.locator("#contact-email").fill(address);
   await page.locator("#contact-message").fill(message);
@@ -48,7 +50,8 @@ test.describe("R01: a shop owner on a phone, in Bulgarian", () => {
     await expect(page.getByTestId("choose-order_stock")).toBeChecked();
     await page.getByTestId("flow-start").click();
     const mine = page.getByTestId("flow-mine");
-    await page.getByTestId("choose-approval").check({ force: true });
+    await mine.getByText("Да е ясно кой одобрява").click();
+    await expect(page.getByTestId("choose-approval")).toBeChecked();
     await mine.getByTestId("add-to-brief").getByRole("button").click();
     await mine.getByTestId("add-to-brief").getByRole("link").click();
 
@@ -85,7 +88,7 @@ test("R02: Finder, team and ROI in English; a second option, another period and 
 
   const team = { c: ["ecommerce", "s51_250", "support", "slow_response", "v1k_10k"], d: ["support"], a: ["customer_support"], g: {}, p: ["managed_cloud", "shared"] };
   await page.goto(`/en/tools/ai-team?t=${Buffer.from(JSON.stringify(team)).toString("base64url")}`);
-  await page.getByTestId("team-result").getByTestId("add-to-brief").getByRole("button").first().click();
+  await page.getByTestId("add-to-brief").getByRole("button").first().click();
   await page.getByTestId("team-roi-link").click();
 
   // The costs came from the team; the visitor sees where from, changes one and adds their own figures.
@@ -103,10 +106,10 @@ test("R02: Finder, team and ROI in English; a second option, another period and 
     ["Exception and rework rate", "4"],
   ]) await page.getByLabel(label).first().fill(value);
   await page.getByRole("radio", { name: "12 months" }).check();
-  const net = page.getByTestId("roi-net-horizon");
-  const first = (await net.count()) ? await net.innerText() : null;
+  const breakEven = page.getByTestId("roi-break-even-volume");
+  const inOneYear = await breakEven.innerText();
   await page.getByRole("radio", { name: "24 months" }).check();
-  if (first) await expect(net).not.toHaveText(first);
+  await expect(breakEven).not.toHaveText(inOneYear);
 
   const comparison = page.getByTestId("roi-comparison");
   await comparison.getByRole("button", { name: "Add a second option" }).click();
@@ -134,7 +137,7 @@ test("R02: Finder, team and ROI in English; a second option, another period and 
 
 test("R04: store, ERP and support; the part without a price stays unknown everywhere, and no old sum is left", async ({ page, request }) => {
   const address = `r04-${Date.now()}@example.com`;
-  const known = () => page.getByTestId("total-cost").getAttribute("data-known");
+  const known = () => page.getByTestId("total-cost-result").getAttribute("data-known");
   await page.goto("/bg/konfigurator");
   await expect(page.getByTestId("project-configurator")).toHaveAttribute("data-ready", "true");
   const next = () => page.getByRole("button", { name: /^(Напред|Към прегледа)$/ }).click();
@@ -159,7 +162,8 @@ test("R04: store, ERP and support; the part without a price stays unknown everyw
   const withErp = await known();
 
   // Another language: the same answers, the same known part, still "known part" and not a total.
-  await page.goto("/en/configurator");
+  await page.getByTestId("lang-en").first().click();
+  await expect(page).toHaveURL(/\/en\/configurator#/);
   await expect(page.getByTestId("project-configurator")).toHaveAttribute("data-ready", "true");
   await expect(page.getByTestId("review-result")).toHaveAttribute("data-package", "store_complete");
   await expect(page.getByTestId("total-cost-title")).toContainText("Known part");
@@ -174,12 +178,24 @@ test("R04: store, ERP and support; the part without a price stays unknown everyw
   await expect(page.getByTestId("review-result")).toHaveAttribute("data-package", "store_complete");
   expect(await known()).toBe(withErp);
 
-  const basket = page.getByTestId("configurator-basket");
-  if (await basket.count()) {
-    await basket.getByRole("button").first().click();
-    await page.goto("/en/quote-request");
-    await expect(page.getByRole("main")).toContainText(/assessment|on request/i);
-  }
-  void address;
-  void request;
+  // The request and the CRM name the part without a price; the sums are the published ones without it.
+  await page.getByTestId("configurator-basket").getByRole("button").first().click();
+  await expect(page).toHaveURL(/\/en\/quote-request$/);
+  await expect(page.getByTestId("basket-unpriced")).toContainText("ERP");
+  const form = page.getByTestId("basket-quote-form");
+  await form.locator('input[autocomplete="name"]').fill("Acceptance Test");
+  await form.locator('input[autocomplete="organization"]').fill("R04 Company");
+  await form.locator('input[type="email"]').fill(address);
+  await form.getByRole("checkbox").first().check();
+  await form.locator("button[type=submit]").click();
+  await expect(page.getByTestId("basket-quote-form-sent")).toBeVisible();
+
+  const lead = await onlyLead(request, address);
+  expect(lead.company).toBe("R04 Company");
+  const review = JSON.stringify(lead.service_details);
+  expect(review).toContain("erp");
+  await page.goto("/admin");
+  await page.request.post("/api/admin/auth/login", { data: { email, password } });
+  await page.goto(`/admin/leads/${lead.id}`);
+  await expect(page.getByRole("main")).toContainText("ERP");
 });
