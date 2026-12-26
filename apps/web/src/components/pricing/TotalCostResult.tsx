@@ -14,13 +14,17 @@ export interface TotalCostState {
   setHorizon: (months: number) => void;
   own: OwnAssumptions;
   setOwn: (own: OwnAssumptions) => void;
+  /** Used where the support comes from the choice above (the configurator). */
+  withSupport: boolean;
+  setWithSupport: (on: boolean) => void;
 }
 
-/** Period and own assumptions. Kept apart from the result, so they stay when the choice above it changes. */
+/** Period, own assumptions and support on or off. Kept apart from the result, so they stay when the choice above it changes. */
 export function useTotalCostState(): TotalCostState {
   const [horizon, setHorizon] = useState<number>(HORIZONS[0]);
   const [own, setOwn] = useState<OwnAssumptions>(NO_ASSUMPTIONS);
-  return { horizon, setHorizon, own, setOwn };
+  const [withSupport, setWithSupport] = useState(true);
+  return { horizon, setHorizon, own, setOwn, withSupport, setWithSupport };
 }
 
 /** Euro with cents only when there are any: an own assumption of 60.50 must not be shown as 61. */

@@ -9,11 +9,16 @@ import { buttonClass, cx } from "@/components/ui/primitives";
 let cached: boolean | undefined;
 let pending: Promise<boolean> | undefined;
 
+/** A slow answer counts as "off" for this page view; the next page asks again. */
+export const FLAG_TIMEOUT_MS = 5_000;
+
+const tooSlow = () => new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), FLAG_TIMEOUT_MS));
+
 /** Reads the runtime flag once per page load (the pages that show the link are prerendered). */
 export function loadConfiguratorEnabled(): Promise<boolean> {
   if (cached !== undefined) return Promise.resolve(cached);
   if (typeof fetch !== "function") return Promise.resolve(false);
-  pending ??= fetch("/api/configurator-flag", { cache: "no-store" })
+  pending ??= Promise.race([fetch("/api/configurator-flag", { cache: "no-store" }), tooSlow()])
     .then((response) => (response.ok ? response.json() : { enabled: false }))
     .then((data: { enabled?: unknown }) => (cached = data.enabled === true))
     .catch(() => {
