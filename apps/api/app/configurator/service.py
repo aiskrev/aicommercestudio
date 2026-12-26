@@ -9,12 +9,17 @@ from sqlalchemy.orm import Session
 
 from app import audit, pricing
 from app.config import Settings
-from app.configurator import model
+from app.configurator import explain, model
 from app.configurator.schemas import (
     BandOut,
+    DriverOut,
+    ExplainedReviewOut,
+    ExplanationOut,
     HumanReviewOut,
     ItemOut,
     ReviewOut,
+    ScopeAnswersOut,
+    ScopeOut,
     SubmissionCreate,
     TotalsOut,
 )
@@ -33,6 +38,26 @@ _LABELS = {
 }
 
 
+def _items_out(result: model.Review) -> list[ItemOut]:
+    return [
+        ItemOut(
+            kind=item.kind,  # type: ignore[arg-type]
+            key=item.key,
+            reason=item.reason,
+            band=BandOut(unit=item.band.unit, from_=item.band.from_, typical=item.band.typical) if item.band else None,
+        )
+        for item in result.items
+    ]
+
+
+def _totals_out(result: model.Review) -> TotalsOut:
+    return TotalsOut(
+        one_time_from=result.one_time_from,
+        monthly_from=result.monthly_from,
+        primary_priced=result.primary_priced,
+    )
+
+
 def review_out(result: model.Review) -> ReviewOut:
     schedule = pricing.schedule()
     return ReviewOut(
@@ -44,27 +69,52 @@ def review_out(result: model.Review) -> ReviewOut:
         package=result.package,
         service=result.service,
         delivery=result.delivery,  # type: ignore[arg-type]
-        items=[
-            ItemOut(
-                kind=item.kind,  # type: ignore[arg-type]
-                key=item.key,
-                reason=item.reason,
-                band=BandOut(unit=item.band.unit, from_=item.band.from_, typical=item.band.typical)
-                if item.band
-                else None,
-            )
-            for item in result.items
-        ],
+        items=_items_out(result),
         included=list(result.included),
         unpriced=list(result.unpriced),
         assumptions=list(result.assumptions),
         exclusions=list(result.exclusions),
-        totals=TotalsOut(
-            one_time_from=result.one_time_from,
-            monthly_from=result.monthly_from,
-            primary_priced=result.primary_priced,
-        ),
+        totals=_totals_out(result),
         human_review=HumanReviewOut(reasons=list(result.review_reasons)),
+    )
+
+
+def explained_review_out(answers: model.Answers, result: model.Review) -> ExplainedReviewOut:
+    explanation = explain.explain(answers, result)
+    return ExplainedReviewOut(
+        **dict(review_out(result)),
+        explanation=ExplanationOut(
+            why=list(explanation.why),
+            drivers=[
+                DriverOut(
+                    key=driver.key,
+                    effect=driver.effect,
+                    item=driver.item,
+                    switches_package=driver.switches_package,
+                )
+                for driver in explanation.drivers
+            ],
+            open_questions=list(explanation.open_questions),
+            scopes=[
+                ScopeOut(
+                    key=scope.key,
+                    answers=ScopeAnswersOut(
+                        features=list(scope.answers.features),
+                        operations=list(scope.answers.operations),
+                        design_level=scope.answers.design_level,
+                        interactive_elements=scope.answers.interactive_elements,
+                    ),
+                    added=list(scope.added),
+                    removed=list(scope.removed),
+                    package=scope.review.package,
+                    delivery=scope.review.delivery,  # type: ignore[arg-type]
+                    items=_items_out(scope.review),
+                    unpriced=list(scope.review.unpriced),
+                    totals=_totals_out(scope.review),
+                )
+                for scope in explanation.scopes
+            ],
+        ),
     )
 
 

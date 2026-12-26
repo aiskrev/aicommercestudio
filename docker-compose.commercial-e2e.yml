@@ -30,5 +30,7 @@ services:
       PROJECT_BRIEF_ENABLED: "true"
       DEMO_FLOWS_ENABLED: "true"
       OWN_PROJECTS_ENABLED: "true"
+      TOTAL_COST_ENABLED: "true"
+      CARE_GUIDE_ENABLED: "true"
       QUOTATIONS_ENABLED: "true"
       QUOTE_BASKET_ENABLED: "${E2E_QUOTE_BASKET:-true}"

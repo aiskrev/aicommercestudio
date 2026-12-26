@@ -27,11 +27,14 @@ ASSET = re.compile(r"\.(png|jpe?g|webp|avif|svg|ico|css|js|woff2?|pdf|xml|txt|ap
 SERVICE_PARAMS = ("usluga", "service")
 CONTACT_PATHS = ("/bg/kontakti", "/en/contact")
 # Optional parts: the address that says whether the site shows it, the field in the answer, and its pages.
-MODULES: dict[str, tuple[str, str, tuple[str, str]]] = {
+MODULES: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "project_configurator": ("/api/configurator-flag", "enabled", ("/bg/konfigurator", "/en/configurator")),
     "project_brief": ("/api/site-flags", "projectBrief", ("/bg/proektno-rezyume", "/en/project-summary")),
     "demo_flows": ("/api/site-flags", "demoFlows", ("/bg/demo-tsentar/protsesi", "/en/demo-centre/processes")),
     "own_projects": ("/api/site-flags", "ownProjects", ("/bg/proekti", "/en/case-studies")),
+    # Sections of pages that exist in any case, so there is no address of their own to try.
+    "total_cost": ("/api/site-flags", "totalCost", ()),
+    "care_guide": ("/api/site-flags", "careGuide", ()),
 }
 APP_PAGES = ("/bg/prilozhenie", "/en/app")
 

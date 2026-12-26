@@ -65,6 +65,36 @@ fewer than three languages and none of the features in `store_complete_triggers`
   treatment. Language, country and address play no part.
 * Hosting, licences and AI model usage are exclusions, not unpriced requirements.
 
+## Explanation, comparison and changes
+
+The review response also carries `explanation` (`app/configurator/explain.py`), built from the same evaluation:
+
+* `why`: the answers that lead to the package. A store names each condition that needs the complete package.
+* `drivers`: every condition that affects the price, once, with its effect: `published` (brings a priced line), `shared`
+  (part of a line that is already there), `included`, `assessment` (no published price), `package` (only decides the
+  package) or `third_party`. `switches_package` = without this one condition another package fits.
+* `open_questions`: what has to be asked before a written quote, from the chosen dependencies. A deadline is a question,
+  never a promise.
+* `scopes`: the same project with only the basis (`minimal`) and with common additions (`extended`, listed in
+  `extended_scope` of the model file). Facts such as the number of pages, languages and migration stay the same in both.
+  The extended scope is a comparison: nothing from it is added until the visitor chooses it, and the choice can be undone.
+
+A stored lead and a basket item keep the plain review without the explanation.
+
+On the review step every answer can be changed in place. The browser keeps all given answers: one that does not apply
+to another project type is set aside, named, and comes back with the earlier type. A removed sum is never shown as
+current; the earlier one is labelled "Before the change".
+
+| What happens | What the visitor sees |
+| --- | --- |
+| The flag address is slow (5 s) or unavailable | The entry is not drawn; packages, prices and the enquiry stay |
+| Switched off before or between two steps (404) | A message, links to the packages, the prices and the enquiry, a retry. The answers stay in the tab |
+| No answer within 15 s | A message and a retry |
+| A package this page does not know, or another model version | A request to reload, no half-named result |
+| Another price schedule than the page was built with | The server's prices, with a note |
+| The schedule changes between the review and sending | 409 `price_schedule_changed`: nothing is stored, the new guide is shown and the form keeps its text |
+| An offer has no price in the schedule | "Requires assessment", never zero |
+
 ## Human review
 
 `human_review.required` is always true. Reasons: `indicative_only` (always), `custom_application`, `migration`,
@@ -94,8 +124,10 @@ are prerendered).
 | Suite | What |
 | --- | --- |
 | `apps/api/tests/test_configurator.py` | flag off = 404; model file against the lead enums and the schedule; recommendations; priced, included and unpriced lines; unsupported combinations; determinism; amount tampering; invalid, missing and stale requests; rate limit; lead creation; duplicate and simultaneous submissions; spam guards; the admin view; no dependence on language or country |
+| `apps/api/tests/test_configurator_explain.py` | every allowed combination explained once and from the same rules; scopes; open questions; a missing price; changed prices and switching off between two steps |
 | `apps/web/src/lib/configurator.test.ts` | model = packages page; labels for every option and every result key in BG and EN; no amount in the texts; draft normalisation; step requirements |
 | `apps/web/src/components/configurator/configurator.test.tsx` | step validation, options per project type, the request body (answers only), the review, "requires assessment", unsupported combinations, quote form validation, one submission on a double click, no contact details in storage, reload and back button, the entry link |
+| `apps/web/src/components/configurator/review-step.test.tsx` | the three questions, comparison and undo, changing one condition, every failure in the table above, total cost of the project |
 | `apps/web/e2e/tests/configurator.spec.ts` | default stack: nothing reachable. Commercial stack (`scripts/test.ps1 -Suite commercial`): BG and EN flows, the amount equals the pricing page, quote request, back/forward/reload, keyboard, axe on every state, 360–1440 px, entry points, API tampering and duplicate submission |
 
 ## Switching it on

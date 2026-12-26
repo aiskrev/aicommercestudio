@@ -3,7 +3,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { onceValue } from "@/lib/once-value";
+import { ANSWER_TIMEOUT_MS, onceValue } from "@/lib/once-value";
 
 const setup = (ask: () => Promise<boolean>) => {
   const store = onceValue(false, ask);
@@ -49,6 +49,18 @@ describe("onceValue", () => {
     render(<View />);
     expect(await screen.findByText("on")).toBeInTheDocument();
     expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up on a slow answer, so nobody waits for it", async () => {
+    vi.useFakeTimers();
+    try {
+      const { store } = setup(() => new Promise<boolean>(() => {}));
+      const answer = store.load();
+      await vi.advanceTimersByTimeAsync(ANSWER_TIMEOUT_MS);
+      await expect(answer).resolves.toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("ignores an answer that arrives after a reset", async () => {

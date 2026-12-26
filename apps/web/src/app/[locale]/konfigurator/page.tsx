@@ -52,6 +52,7 @@ export default async function ConfiguratorPage({ params }: PageProps<"/[locale]/
           inquiry={dict.inquiry}
           names={names}
           privacyHref={href(routes.privacy)}
+          links={{ packages: href(routes.projectPackages), pricing: href(routes.pricing), enquiry: href(routes.contact) }}
           basket={quoteBasketEnabled() ? { href: href(routes.quoteBasket), texts: content.quoteBasket.configurator } : undefined}
         />
       </Section>

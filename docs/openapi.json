@@ -1247,7 +1247,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReviewOut"
+                  "$ref": "#/components/schemas/ExplainedReviewOut"
                 }
               }
             }
@@ -20163,6 +20163,50 @@
         ],
         "title": "DomainSummary"
       },
+      "DriverOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "published",
+              "assessment",
+              "included",
+              "shared",
+              "package",
+              "third_party"
+            ],
+            "title": "Effect"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "switches_package": {
+            "type": "boolean",
+            "title": "Switches Package"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "effect",
+          "item",
+          "switches_package"
+        ],
+        "title": "DriverOut",
+        "description": "One thing the price of this configuration depends on (app/configurator/explain.py)."
+      },
       "Duration": {
         "properties": {
           "min_days": {
@@ -20896,6 +20940,161 @@
           "assignment"
         ],
         "title": "EventKind"
+      },
+      "ExplainedReviewOut": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "schedule_version": {
+            "type": "string",
+            "title": "Schedule Version"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "owner_approval": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved"
+            ],
+            "title": "Owner Approval"
+          },
+          "tax_treatment": {
+            "type": "string",
+            "title": "Tax Treatment"
+          },
+          "binding": {
+            "type": "boolean",
+            "const": false,
+            "title": "Binding",
+            "default": false
+          },
+          "package": {
+            "type": "string",
+            "title": "Package"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "fixed_scope",
+              "staged"
+            ],
+            "title": "Delivery"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__configurator__schemas__ItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "included": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Included"
+          },
+          "unpriced": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unpriced"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "exclusions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exclusions"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsOut"
+          },
+          "human_review": {
+            "$ref": "#/components/schemas/HumanReviewOut"
+          },
+          "explanation": {
+            "$ref": "#/components/schemas/ExplanationOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_version",
+          "schedule_version",
+          "currency",
+          "owner_approval",
+          "tax_treatment",
+          "package",
+          "service",
+          "delivery",
+          "items",
+          "included",
+          "unpriced",
+          "assumptions",
+          "exclusions",
+          "totals",
+          "human_review",
+          "explanation"
+        ],
+        "title": "ExplainedReviewOut",
+        "description": "What the configurator page gets. The lead and the quote basket keep the plain review."
+      },
+      "ExplanationOut": {
+        "properties": {
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Why"
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/DriverOut"
+            },
+            "type": "array",
+            "title": "Drivers"
+          },
+          "open_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Questions"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/ScopeOut"
+            },
+            "type": "array",
+            "title": "Scopes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "why",
+          "drivers",
+          "open_questions",
+          "scopes"
+        ],
+        "title": "ExplanationOut"
       },
       "ExtendIn": {
         "properties": {
@@ -29464,6 +29663,113 @@
         ],
         "title": "ScanIn"
       },
+      "ScopeAnswersOut": {
+        "properties": {
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "operations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Operations"
+          },
+          "design_level": {
+            "type": "string",
+            "title": "Design Level"
+          },
+          "interactive_elements": {
+            "type": "boolean",
+            "title": "Interactive Elements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features",
+          "operations",
+          "design_level",
+          "interactive_elements"
+        ],
+        "title": "ScopeAnswersOut",
+        "description": "The answers in which a comparison scope may differ from the visitor's own ones; the rest stays as it is."
+      },
+      "ScopeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "minimal",
+              "extended"
+            ],
+            "title": "Key"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/ScopeAnswersOut"
+          },
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed"
+          },
+          "package": {
+            "type": "string",
+            "title": "Package"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "fixed_scope",
+              "staged"
+            ],
+            "title": "Delivery"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__configurator__schemas__ItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "unpriced": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unpriced"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "answers",
+          "added",
+          "removed",
+          "package",
+          "delivery",
+          "items",
+          "unpriced",
+          "totals"
+        ],
+        "title": "ScopeOut",
+        "description": "A comparison scope: computed like any configuration, never applied unless the visitor chooses it."
+      },
       "Seo": {
         "properties": {
           "title": {
@@ -31181,6 +31487,18 @@
             "type": "string",
             "format": "uuid",
             "title": "Submission Id"
+          },
+          "schedule_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Version"
           }
         },
         "additionalProperties": false,

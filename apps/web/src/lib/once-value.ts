@@ -2,10 +2,25 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
+/** A slow answer counts as no answer for this page view: the page keeps what the server rendered. */
+export const ANSWER_TIMEOUT_MS = 5_000;
+
+async function inTime<T>(answer: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timeout")), ANSWER_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([answer, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * One answer for the whole page load, asked at most once. The first render in the browser uses `fallback`, as the server
  * did, even in a part of the page that becomes interactive after the answer has arrived, so the two never differ.
- * A failed request gives `fallback` and is repeated on the next mount.
+ * A failed or slow request gives `fallback` and is repeated on the next mount.
  */
 export function onceValue<T>(fallback: T, ask: () => Promise<T>) {
   let value: T | undefined;
@@ -21,7 +36,7 @@ export function onceValue<T>(fallback: T, ask: () => Promise<T>) {
     if (value !== undefined) return Promise.resolve(value);
     if (typeof fetch !== "function") return Promise.resolve(fallback);
     if (!pending) {
-      const request = ask().then(
+      const request = inTime(ask()).then(
         (answer) => {
           if (pending !== request) return answer; // forgotten meanwhile
           value = answer;
