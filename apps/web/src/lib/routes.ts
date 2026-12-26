@@ -79,6 +79,7 @@ export const routes = {
   adminStaff: "/admin/staff",
   adminProjects: "/admin/projects",
   adminCrm: "/admin/crm",
+  adminToday: "/admin/today",
 } as const;
 
 export function contactWithService(serviceKey: string): string {

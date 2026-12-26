@@ -297,4 +297,17 @@ describe("CRM panel", () => {
     expect(within(roi).getByText("Преизчислено, съвпада")).toBeInTheDocument();
     expect(screen.getByTestId("lead-brief-retired")).toHaveTextContent("old_key");
   });
+
+  it("names the service and the source, and points to the staff notes instead of mixing them in", async () => {
+    render(
+      <AdminI18nProvider locale="bg">
+        <ProjectBriefPanel service="AI процеси" source="Контактна форма" brief={{ schema_version: "1", locale: "bg", goal: "retired_goal", next_step: null, constraints: [], open_questions: [], items: [] }} />
+      </AdminI18nProvider>,
+    );
+    const panel = await screen.findByTestId("lead-project-brief");
+    expect(panel).toHaveTextContent("AI процеси");
+    expect(panel).toHaveTextContent("Контактна форма");
+    expect(panel).toHaveTextContent("retired_goal");
+    expect(panel).toHaveTextContent("Бележките на екипа са отделно");
+  });
 });
