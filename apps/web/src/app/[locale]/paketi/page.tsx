@@ -1,4 +1,4 @@
-import { CareGuide } from "@/components/care/CareGuide";
+import { CareGuideWhenOn } from "@/components/care/CareGuideWhenOn";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { OptionalJumpLink } from "@/components/pricing/OptionalJumpLink";
 import { CtaBand } from "@/components/sections/CtaBand";
@@ -21,8 +21,8 @@ import { contactWithService, routes } from "@/lib/routes";
 import { buildMetadata, collectionPageJsonLd } from "@/lib/seo";
 import { CARE_MATRIX_ANCHOR } from "@/lib/site-nav";
 
-/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
-export const revalidate = 60;
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/paketi">) {
   const locale = await resolveLocale(params);
@@ -102,7 +102,7 @@ export default async function CarePlansPage({ params }: PageProps<"/[locale]/pak
           })}
         </div>
       </Section>
-      <CareGuide locale={locale} scopes={careScopes(getContent(locale))} />
+      <CareGuideWhenOn locale={locale} scopes={careScopes(getContent(locale))} />
       {/* V5 phase 11: every recurring and secondary service, split into covered / billing / third-party / unconfirmed. */}
       <Section labelledBy={`${CARE_MATRIX_ANCHOR}-title`} tone="light" size="wide">
         <div id={CARE_MATRIX_ANCHOR}>

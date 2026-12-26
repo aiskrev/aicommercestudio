@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { OptionalJumpLink } from "@/components/pricing/OptionalJumpLink";
-import { TotalCostCalculator } from "@/components/pricing/TotalCostCalculator";
+import { TotalCostWhenOn } from "@/components/pricing/TotalCostWhenOn";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Alert, ButtonLink, PageHero, Section, SectionHeading } from "@/components/ui/primitives";
 import { UiPreview } from "@/components/v5/UiPreview";
@@ -22,8 +22,8 @@ import { type AiLevel, TOTAL_COST_ANCHOR } from "@/lib/total-cost";
 import { costContents } from "@/lib/total-cost-contents";
 import { WORKSHOP_KEYS, WORKSHOP_SLUGS } from "@/lib/workshop-slugs";
 
-/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
-export const revalidate = 60;
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/tseni">) {
   const locale = await resolveLocale(params);
@@ -161,7 +161,7 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tseni
         </Section>
       ))}
 
-      <TotalCostCalculator
+      <TotalCostWhenOn
         locale={locale}
         names={{
           packages: namesOf(content.projectPackages.packages),

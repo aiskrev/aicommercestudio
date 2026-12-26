@@ -35,8 +35,8 @@ function Chip({ kind, label }: { kind: DemoKind; label: string }) {
   );
 }
 
-/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
-export const revalidate = 60;
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/demo-tsentar">) {
   const locale = await resolveLocale(params);

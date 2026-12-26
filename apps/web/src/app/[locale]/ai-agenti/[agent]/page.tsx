@@ -21,8 +21,8 @@ import { contactWithService, routes } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { isToolAvailable, toolByKey, toolHrefs } from "@/lib/tools";
 
-/** Made again at runtime, so the optional parts that are switched on are in the HTML (lib/server-switches.tsx). */
-export const revalidate = 60;
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export const dynamicParams = false;
 
