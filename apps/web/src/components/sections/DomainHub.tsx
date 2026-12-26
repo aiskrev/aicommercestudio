@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { VeloraBackdrop } from "@/components/velora/VeloraBackdrop";
 import { RelatedTools } from "@/components/home/ToolsPreview";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { SeeExamples } from "@/components/sections/SeeExamples";
 import { StatusChip } from "@/components/sections/StatusChip";
 import { Icon } from "@/components/ui/Icon";
 import { EditorialSplit } from "@/components/ui/patterns";
@@ -24,6 +25,7 @@ import type { Dictionary } from "@/i18n";
 import { type Locale, localizePath } from "@/i18n/config";
 import { type DomainDefinition, type DomainKey, domainStatus, isDomainPublished } from "@/lib/domains";
 import { contactWithService, routes } from "@/lib/routes";
+import { domainExamples } from "@/lib/service-examples";
 import { isToolAvailable, toolByKey, toolHrefs, toolMinutes } from "@/lib/tools";
 import { workshopLinks } from "@/lib/workshop-links";
 import { workshopsForDomains } from "@/lib/workshops";
@@ -165,6 +167,7 @@ export function DomainHub({
             );
           })}
         </ul>
+        <SeeExamples locale={locale} examples={domainExamples(definition.key)} id="domain-examples-title" />
       </Section>
 
       {offerings && <Section labelledBy="domain-offerings-title">{offerings}</Section>}

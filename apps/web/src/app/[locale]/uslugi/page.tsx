@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/uslugi">
 
 export default async function ServicesPage({ params }: PageProps<"/[locale]/uslugi">) {
   const locale = await resolveLocale(params);
-  const { servicesPage, coreServices, home, v5 } = getContent(locale);
+  const { servicesPage, coreServices, home, industries, v5 } = getContent(locale);
   const fc = v5.future;
   const compare = compareData(locale);
   const dict = getDictionary(locale);
@@ -96,6 +96,12 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/uslu
             </li>
           ))}
         </ul>
+        <p className="mt-6 text-body-sm text-fg-muted">
+          {industries.eyebrow}:{" "}
+          <Link href={href(routes.industries)} className="link">
+            {industries.title}
+          </Link>
+        </p>
       </Section>
 
       {/* Future Commerce: what to build → the matching package and services (the configurator's model, flag off). */}
