@@ -195,6 +195,14 @@ class Settings(BaseSettings):
     quotation_decision_rate_limit: int = Field(default=10, ge=1)
     quotation_global_rate_limit: int = Field(default=600, ge=1)
     quotation_rate_window_seconds: int = Field(default=600, ge=1)
+    # Statement of work, new versions of an approved proposal and PDF documents (docs/QUOTATIONS.md): off by default.
+    # The document the client can download also needs QUOTATIONS_ENABLED.
+    proposal_documents_enabled: bool = False
+    quotation_document_rate_limit: int = Field(default=20, ge=1)
+    # The daily work screen of the admin (docs/ADMIN_CRM.md): off by default; while off its routes answer 404.
+    crm_today_enabled: bool = False
+    # Working hours, time zone and public holidays; empty = app/crm/schedule.json. A wrong file stops the start-up.
+    crm_schedule_file: str = ""
     # Commercial customer projects (docs/COMMERCIAL_PROJECTS.md): off by default; while off its routes answer 404.
     # The customer side also needs customer accounts.
     commercial_projects_enabled: bool = False

@@ -18,7 +18,7 @@ from app.control import business, sitecheck
 from app.control import service as control
 from app.control.models import SiteCheckReport
 from app.control.sitecheck import Answer
-from app.crm.models import LeadTask
+from app.crm.models import LeadTask, LeadWorkEvent
 from app.invoicing.models import AccountingDocument
 from app.models import AuditLog, Lead
 from app.opportunities.models import LeadProposal
@@ -149,6 +149,27 @@ def test_known_records_give_the_expected_figures(db):
     gaps = {gap.key: gap.count for gap in data.gaps}
     assert gaps["enquiry_without_company"] == 1 and gaps["accepted_without_project"] == 1
     assert gaps["enquiry_without_owner"] == 4
+
+
+def test_the_reply_time_counts_only_replies_a_person_recorded(db):
+    received = datetime(2027, 3, 10, 9, 0, tzinfo=UTC)  # Wednesday, 11:00 in Sofia
+    _, by = figures(db)
+    assert (by["reply_time"].status, by["reply_time"].value) == ("empty", None)
+    assert (by["reply_missing"].status, by["reply_missing"].value) == ("ok", 0)
+
+    for hours in (1, 3):
+        lead = add_lead(db, received, status="CONTACTED")
+        reply = {"kind": "reply", "channel": "email", "occurred_at": received + timedelta(hours=hours)}
+        db.add(LeadWorkEvent(lead_id=lead.id, number=1, **reply))
+    add_lead(db, received)
+    add_lead(db, received, status="CONTACTED")  # moved on, but nobody wrote down a reply
+    demo = add_lead(db, received, source=business.SYNTHETIC_SOURCE)
+    db.add(LeadWorkEvent(lead_id=demo.id, number=1, kind="reply", channel="email", occurred_at=received))
+    db.commit()
+
+    _, by = figures(db)
+    assert (by["reply_time"].value, by["reply_time"].counted, by["reply_time"].of) == (120, 2, 4)
+    assert (by["reply_missing"].value, by["reply_missing"].of) == (2, 4)
 
 
 def test_a_changed_status_moves_the_record_and_never_counts_it_twice(db):

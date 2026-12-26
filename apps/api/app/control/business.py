@@ -11,6 +11,7 @@ import csv
 import io
 from collections.abc import Iterable
 from datetime import date, datetime, time, timedelta
+from statistics import median
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, func, not_, or_, select
@@ -21,6 +22,7 @@ from app.config import Settings
 from app.control.schemas import BusinessOut, Cohort, Gap, Metric, QuotationRow
 from app.crm.models import LeadTask
 from app.crm.service import ACTIVE_PROJECT_STATUSES, OPEN_STATUSES, safe_cell
+from app.crm.today import first_reply_times
 from app.invoicing.models import AccountingDocument, DocumentKind, DocumentStatus
 from app.models import Lead, LeadStatus, utcnow
 from app.projects.models import CommercialProject
@@ -311,7 +313,21 @@ def cohort(db: Session, start: datetime, end: datetime, now: datetime) -> Cohort
 
 
 def reply_metrics(db: Session, start: datetime, end: datetime) -> list[Metric]:
-    return []
+    """Only replies a person recorded count; an enquiry without a record says nothing about how fast it was answered."""
+    times = first_reply_times(db, start, end, not_(is_demo()))
+    minutes = times.working_minutes
+    missing = times.waiting + times.not_recorded
+    return [
+        metric(
+            "reply_time",
+            "period",
+            median(minutes) if minutes else None,
+            unit="minutes",
+            counted=len(minutes),
+            of=times.enquiries,
+        ),
+        metric("reply_missing", "period", missing, counted=missing, of=times.enquiries),
+    ]
 
 
 CSV_COLUMNS = ("section", "key", "basis", "unit", "value", "counted", "of", "status")

@@ -126,6 +126,15 @@ DATA_MAP: dict[str, Entry] = {
         "90 days after the check",
         "maintenance",
     ),
+    "lead_work_events": Entry(
+        "indirect",
+        "an enquiry (when staff and the client exchanged messages, a staff-written reason, an approved question)",
+        "administrators only",
+        "cascade_lead",
+        "lead_data_request",
+        "with the enquiry; entries are append-only, a wrong one is taken back by a later entry",
+        "maintenance",
+    ),
 }
 
 #: The tables the map must cover: those created since migration 0026 (found by the test from the migration files).

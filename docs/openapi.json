@@ -1749,6 +1749,46 @@
         }
       }
     },
+    "/api/public/quotations/document": {
+      "post": {
+        "tags": [
+          "quotations"
+        ],
+        "summary": "The quotation behind a link as a PDF (the secret is in the body, never in a URL)",
+        "operationId": "quotation_document_api_public_quotations_document_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuotationView"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "409": {
+            "description": "Withdrawn or replaced by a newer one"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation": {
       "get": {
         "tags": [
@@ -3806,6 +3846,9 @@
               }
             }
           },
+          "409": {
+            "description": "`expected_owner_id` is stale"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -4378,6 +4421,241 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/crm/features": {
+      "get": {
+        "tags": [
+          "admin-crm"
+        ],
+        "summary": "Which optional parts of the CRM are switched on",
+        "operationId": "features_api_admin_crm_features_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmFeatures"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/crm/today": {
+      "get": {
+        "tags": [
+          "admin-crm"
+        ],
+        "summary": "Open enquiries grouped by what they need today, each with the reasons",
+        "operationId": "day_screen_api_admin_crm_today_get",
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(none|me|[0-9a-fA-F-]{36})$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "unassigned_new",
+                    "overdue",
+                    "quotation_expiring",
+                    "waiting_team",
+                    "missing_next_step",
+                    "waiting_client"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/leads/{lead_id}/work": {
+      "get": {
+        "tags": [
+          "admin-crm"
+        ],
+        "summary": "Replies, corrections and approved questions of an enquiry, with the version to send back",
+        "operationId": "get_work_api_admin_leads__lead_id__work_get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin-crm"
+        ],
+        "summary": "Record a reply, a correction, an approved question, or take an entry back; sends nothing",
+        "operationId": "add_work_api_admin_leads__lead_id__work_post",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkEventIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_version` is stale, or the entry cannot be taken back"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/leads/{lead_id}/next-question": {
+      "get": {
+        "tags": [
+          "admin-crm"
+        ],
+        "summary": "A proposed next question in the client's language, to copy or approve; sends nothing",
+        "operationId": "next_question_api_admin_leads__lead_id__next_question_get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionDraftOut"
                 }
               }
             }
@@ -5831,7 +6109,7 @@
             }
           },
           "409": {
-            "description": "`expected_status` no longer matches (concurrent change)"
+            "description": "`expected_status` or `expected_service` no longer matches (concurrent change)"
           },
           "422": {
             "description": "Validation Error",
@@ -7378,6 +7656,238 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/admin/leads/{lead_id}/proposals/{proposal_id}/diff": {
+      "get": {
+        "tags": [
+          "admin-opportunities"
+        ],
+        "summary": "What changed between two versions: price, dates, scope and staff notes apart",
+        "operationId": "compare_versions_api_admin_leads__lead_id__proposals__proposal_id__diff_get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          },
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Proposal Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalDiff"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/leads/{lead_id}/proposals/{proposal_id}/revise": {
+      "post": {
+        "tags": [
+          "admin-opportunities"
+        ],
+        "summary": "Start a new version of an approved proposal; the approved one stays as it is",
+        "operationId": "revise_proposal_api_admin_leads__lead_id__proposals__proposal_id__revise_post",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          },
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Proposal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalRevise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the transition is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/leads/{lead_id}/proposals/{proposal_id}/document": {
+      "get": {
+        "tags": [
+          "admin-opportunities"
+        ],
+        "summary": "PDF of a version, for the client (no staff notes) or for the team",
+        "operationId": "download_document_api_admin_leads__lead_id__proposals__proposal_id__document_get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lead Id"
+            }
+          },
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Proposal Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          },
+          {
+            "name": "audience",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "client",
+                "internal"
+              ],
+              "type": "string",
+              "default": "client",
+              "title": "Audience"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "bg",
+                    "en"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Locale"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Too long for one document"
           }
         }
       }
@@ -16465,7 +16975,7 @@
           },
           "questions": {
             "items": {
-              "$ref": "#/components/schemas/QuestionOut"
+              "$ref": "#/components/schemas/app__assessments__api_schemas__QuestionOut"
             },
             "type": "array",
             "title": "Questions"
@@ -19102,6 +19612,46 @@
         ],
         "title": "ConsultationOut"
       },
+      "CorrectionOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "waiting_on": {
+            "type": "string",
+            "enum": [
+              "client",
+              "team"
+            ],
+            "title": "Waiting On"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "waiting_on",
+          "until",
+          "reason"
+        ],
+        "title": "CorrectionOut"
+      },
       "CountRow": {
         "properties": {
           "name": {
@@ -19119,6 +19669,25 @@
           "count"
         ],
         "title": "CountRow"
+      },
+      "CrmFeatures": {
+        "properties": {
+          "today": {
+            "type": "boolean",
+            "title": "Today"
+          },
+          "proposal_documents": {
+            "type": "boolean",
+            "title": "Proposal Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "proposal_documents"
+        ],
+        "title": "CrmFeatures",
+        "description": "Which optional parts of the CRM are switched on; true or false only."
       },
       "CustomerOut": {
         "properties": {
@@ -19653,6 +20222,108 @@
           "bespoke"
         ],
         "title": "DesignLevel"
+      },
+      "DiffChange": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "scope",
+              "price",
+              "date",
+              "internal"
+            ],
+            "title": "Group"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "added": {
+            "items": {
+              "$ref": "#/components/schemas/DiffItem"
+            },
+            "type": "array",
+            "title": "Added",
+            "default": []
+          },
+          "removed": {
+            "items": {
+              "$ref": "#/components/schemas/DiffItem"
+            },
+            "type": "array",
+            "title": "Removed",
+            "default": []
+          },
+          "reordered": {
+            "type": "boolean",
+            "title": "Reordered",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "section"
+        ],
+        "title": "DiffChange"
+      },
+      "DiffItem": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "DiffItem"
       },
       "DimensionScoreOut": {
         "properties": {
@@ -21563,7 +22234,8 @@
               "signature_wording",
               "price_outside_commercial",
               "staffing_claim",
-              "empty_section"
+              "empty_section",
+              "open_questions"
             ],
             "title": "Code"
           },
@@ -21670,6 +22342,137 @@
           "because"
         ],
         "title": "FindingOut"
+      },
+      "FirstReplyOut": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "replied",
+              "waiting",
+              "not_recorded"
+            ],
+            "title": "State"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "phone",
+                  "meeting",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "elapsed_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Minutes"
+          },
+          "working_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "at",
+          "channel",
+          "elapsed_minutes",
+          "working_minutes"
+        ],
+        "title": "FirstReplyOut",
+        "description": "The first reply a person recorded. The confirmation the site shows after sending is not one."
+      },
+      "FirstReplyStatsOut": {
+        "properties": {
+          "period_days": {
+            "type": "integer",
+            "title": "Period Days"
+          },
+          "enquiries": {
+            "type": "integer",
+            "title": "Enquiries"
+          },
+          "replied": {
+            "type": "integer",
+            "title": "Replied"
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting"
+          },
+          "not_recorded": {
+            "type": "integer",
+            "title": "Not Recorded"
+          },
+          "median_elapsed_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Elapsed Minutes"
+          },
+          "median_working_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Working Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_days",
+          "enquiries",
+          "replied",
+          "waiting",
+          "not_recorded",
+          "median_elapsed_minutes",
+          "median_working_minutes"
+        ],
+        "title": "FirstReplyStatsOut"
       },
       "FlowRecordOut": {
         "properties": {
@@ -22160,6 +22963,30 @@
           "details"
         ],
         "title": "HistoryEntry"
+      },
+      "HolidayOut": {
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "title": "On"
+          },
+          "bg": {
+            "type": "string",
+            "title": "Bg"
+          },
+          "en": {
+            "type": "string",
+            "title": "En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "bg",
+          "en"
+        ],
+        "title": "HolidayOut"
       },
       "HumanApproval": {
         "properties": {
@@ -23940,12 +24767,24 @@
                 "type": "null"
               }
             ]
+          },
+          "expected_service": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Service"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "LeadUpdate",
-        "description": "Change pipeline status and/or service categorisation.\n\n`expected_status` enables optimistic concurrency: if another administrator changed the\nstatus in the meantime, the update is rejected with 409 instead of silently overwriting it."
+        "description": "Change pipeline status and/or service categorisation.\n\n`expected_status` and `expected_service` enable optimistic concurrency: if another administrator changed the\nvalue in the meantime, the update is rejected with 409 instead of silently overwriting it."
       },
       "LevelOut": {
         "properties": {
@@ -25501,6 +26340,18 @@
               }
             ],
             "title": "Owner Id"
+          },
+          "expected_owner_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Owner Id"
           }
         },
         "additionalProperties": false,
@@ -26873,6 +27724,22 @@
       },
       "ProposalContent-Input": {
         "properties": {
+          "need": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Need",
+            "default": ""
+          },
+          "facts": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Facts"
+          },
           "scope": {
             "type": "string",
             "maxLength": 4000,
@@ -26953,16 +27820,53 @@
             "maxItems": 30,
             "title": "Risks"
           },
+          "support": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Support"
+          },
+          "questions": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Questions"
+          },
           "commercial": {
             "$ref": "#/components/schemas/Commercial"
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "title": "ProposalContent"
+        "title": "ProposalContent",
+        "description": "What the client reads once the version is approved. Staff notes never belong here (see `internal_notes`)."
       },
       "ProposalContent-Output": {
         "properties": {
+          "need": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Need",
+            "default": ""
+          },
+          "facts": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Facts"
+          },
           "scope": {
             "type": "string",
             "maxLength": 4000,
@@ -27043,13 +27947,34 @@
             "maxItems": 30,
             "title": "Risks"
           },
+          "support": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Support"
+          },
+          "questions": {
+            "items": {
+              "type": "string",
+              "maxLength": 500,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Questions"
+          },
           "commercial": {
             "$ref": "#/components/schemas/Commercial"
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "title": "ProposalContent"
+        "title": "ProposalContent",
+        "description": "What the client reads once the version is approved. Staff notes never belong here (see `internal_notes`)."
       },
       "ProposalCreate": {
         "properties": {
@@ -27076,6 +28001,18 @@
                 "type": "null"
               }
             ]
+          },
+          "internal_notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Internal Notes"
           }
         },
         "additionalProperties": false,
@@ -27085,6 +28022,32 @@
           "title"
         ],
         "title": "ProposalCreate"
+      },
+      "ProposalDiff": {
+        "properties": {
+          "from_version": {
+            "type": "integer",
+            "title": "From Version"
+          },
+          "to_version": {
+            "type": "integer",
+            "title": "To Version"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DiffChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_version",
+          "to_version",
+          "changes"
+        ],
+        "title": "ProposalDiff"
       },
       "ProposalKind": {
         "type": "string",
@@ -27182,6 +28145,18 @@
             ],
             "title": "Approved At"
           },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -27223,6 +28198,21 @@
           "latest"
         ],
         "title": "ProposalOut"
+      },
+      "ProposalRevise": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "ProposalRevise"
       },
       "ProposalTransition": {
         "properties": {
@@ -27278,138 +28268,36 @@
         ],
         "title": "QualificationStatus"
       },
-      "QuestionOut": {
+      "QuestionDraftOut": {
         "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key"
-          },
-          "type": {
+          "locale": {
             "type": "string",
             "enum": [
-              "single_choice",
-              "multi_choice",
-              "scale",
-              "boolean",
-              "number"
+              "bg",
+              "en"
             ],
-            "title": "Type"
+            "title": "Locale"
           },
-          "dimension": {
-            "type": "string",
-            "title": "Dimension"
-          },
-          "required": {
-            "type": "boolean",
-            "title": "Required"
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/app__crm__schemas__QuestionOut"
+            },
+            "type": "array",
+            "title": "Questions"
           },
           "text": {
             "type": "string",
             "title": "Text"
-          },
-          "help": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Help"
-          },
-          "unit": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit"
-          },
-          "options": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/OptionOut"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Options"
-          },
-          "max_selections": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Selections"
-          },
-          "min": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Min"
-          },
-          "max": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max"
-          },
-          "integer": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Integer"
-          },
-          "evidence": {
-            "type": "string",
-            "enum": [
-              "practice",
-              "metric",
-              "context"
-            ],
-            "title": "Evidence",
-            "default": "practice"
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "key",
-          "type",
-          "dimension",
-          "required",
-          "text",
-          "help",
-          "unit"
+          "locale",
+          "questions",
+          "text"
         ],
-        "title": "QuestionOut"
+        "title": "QuestionDraftOut",
+        "description": "A proposed wording in the client's language. Staff copy or approve it; the system sends nothing."
       },
       "QuotationDecision": {
         "properties": {
@@ -27498,7 +28386,8 @@
               "accepted",
               "declined",
               "withdrawn",
-              "expired"
+              "expired",
+              "superseded"
             ],
             "title": "Status"
           },
@@ -27566,6 +28455,11 @@
           "open": {
             "type": "boolean",
             "title": "Open"
+          },
+          "document": {
+            "type": "boolean",
+            "title": "Document",
+            "default": false
           }
         },
         "type": "object",
@@ -27584,7 +28478,7 @@
           "open"
         ],
         "title": "QuotationPublicOut",
-        "description": "What the holder of the link sees. `content` is the approved version, or null once withdrawn."
+        "description": "What the holder of the link sees. `content` is the approved version, or null once closed."
       },
       "QuotationPublish": {
         "properties": {
@@ -27604,6 +28498,21 @@
               }
             ],
             "title": "Valid Until"
+          },
+          "other_live": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "replace",
+                  "keep"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Live"
           }
         },
         "additionalProperties": false,
@@ -27720,7 +28629,8 @@
               "accepted",
               "declined",
               "withdrawn",
-              "expired"
+              "expired",
+              "superseded"
             ],
             "title": "Status"
           },
@@ -27840,6 +28750,18 @@
               }
             ],
             "title": "Withdrawal Note"
+          },
+          "superseded_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By Id"
           },
           "revision": {
             "type": "integer",
@@ -28579,6 +29501,57 @@
           "band"
         ],
         "title": "ReadinessSubmitted"
+      },
+      "ReasonOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "on",
+          "at",
+          "detail"
+        ],
+        "title": "ReasonOut"
       },
       "RegisterIn": {
         "properties": {
@@ -29662,6 +30635,75 @@
           "result"
         ],
         "title": "ScanIn"
+      },
+      "ScheduleOut": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "hours": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Hours"
+          },
+          "working_day": {
+            "type": "boolean",
+            "title": "Working Day"
+          },
+          "holiday": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HolidayOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_holidays": {
+            "items": {
+              "$ref": "#/components/schemas/HolidayOut"
+            },
+            "type": "array",
+            "title": "Next Holidays"
+          },
+          "holidays_known": {
+            "type": "boolean",
+            "title": "Holidays Known"
+          },
+          "quotation_expiring_days": {
+            "type": "integer",
+            "title": "Quotation Expiring Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timezone",
+          "hours",
+          "working_day",
+          "holiday",
+          "next_holidays",
+          "holidays_known",
+          "quotation_expiring_days"
+        ],
+        "title": "ScheduleOut",
+        "description": "The working schedule in use, so that nobody has to guess what \"working time\" means on the screen."
       },
       "ScopeAnswersOut": {
         "properties": {
@@ -32809,7 +33851,8 @@
               "proposal",
               "quotation",
               "project",
-              "task"
+              "task",
+              "work"
             ],
             "title": "Kind"
           },
@@ -32883,6 +33926,150 @@
           "description"
         ],
         "title": "TitledOut"
+      },
+      "TodayItem": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lead Id"
+          },
+          "lead_reference": {
+            "type": "string",
+            "title": "Lead Reference"
+          },
+          "lead_service": {
+            "type": "string",
+            "title": "Lead Service"
+          },
+          "lead_status": {
+            "type": "string",
+            "title": "Lead Status"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonOut"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "waiting_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "client",
+                  "team"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting On"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "first_reply": {
+            "$ref": "#/components/schemas/FirstReplyOut"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "lead_reference",
+          "lead_service",
+          "lead_status",
+          "received_at",
+          "owner",
+          "group",
+          "reasons",
+          "waiting_on",
+          "since",
+          "first_reply",
+          "version"
+        ],
+        "title": "TodayItem"
+      },
+      "TodayOut": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ScheduleOut"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TodayItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "first_reply": {
+            "$ref": "#/components/schemas/FirstReplyStatsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "generated_at",
+          "schedule",
+          "counts",
+          "total",
+          "items",
+          "truncated",
+          "first_reply"
+        ],
+        "title": "TodayOut"
       },
       "TokenIn": {
         "properties": {
@@ -33910,6 +35097,302 @@
         ],
         "title": "WithdrawalRef"
       },
+      "WorkEventIn": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply",
+              "client_reply",
+              "correction",
+              "undo",
+              "question"
+            ],
+            "title": "Kind"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "phone",
+                  "meeting",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "waiting_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "client",
+                  "team"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting On"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "undoes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undoes"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Text",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "kind"
+        ],
+        "title": "WorkEventIn"
+      },
+      "WorkEventOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply",
+              "client_reply",
+              "correction",
+              "undo",
+              "question"
+            ],
+            "title": "Kind"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "phone",
+                  "meeting",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "waiting_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "client",
+                  "team"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting On"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "undoes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undoes"
+          },
+          "undone": {
+            "type": "boolean",
+            "title": "Undone"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "kind",
+          "channel",
+          "occurred_at",
+          "waiting_on",
+          "until",
+          "undoes",
+          "undone",
+          "text",
+          "actor",
+          "created_at"
+        ],
+        "title": "WorkEventOut"
+      },
+      "WorkOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "waiting_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "client",
+                  "team"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting On"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CorrectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_reply": {
+            "$ref": "#/components/schemas/FirstReplyOut"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/WorkEventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "open",
+          "received_at",
+          "waiting_on",
+          "correction",
+          "first_reply",
+          "events"
+        ],
+        "title": "WorkOut"
+      },
       "WorkflowStep": {
         "properties": {
           "title": {
@@ -34219,6 +35702,139 @@
         ],
         "title": "Summary"
       },
+      "app__assessments__api_schemas__QuestionOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "single_choice",
+              "multi_choice",
+              "scale",
+              "boolean",
+              "number"
+            ],
+            "title": "Type"
+          },
+          "dimension": {
+            "type": "string",
+            "title": "Dimension"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/OptionOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "max_selections": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Selections"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "integer": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integer"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "metric",
+              "context"
+            ],
+            "title": "Evidence",
+            "default": "practice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "type",
+          "dimension",
+          "required",
+          "text",
+          "help",
+          "unit"
+        ],
+        "title": "QuestionOut"
+      },
       "app__catalogue__api_schemas__ItemOut": {
         "properties": {
           "bg": {
@@ -34370,6 +35986,34 @@
         "title": "OverviewOut",
         "description": "Counts of real records only. There is no revenue, no forecast and no conversion rate on purpose."
       },
+      "app__crm__schemas__QuestionOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "brief",
+              "unpriced",
+              "missing"
+            ],
+            "title": "Source"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "source",
+          "text"
+        ],
+        "title": "QuestionOut"
+      },
       "app__opportunities__schemas__Risk": {
         "properties": {
           "risk": {
@@ -34401,6 +36045,18 @@
           },
           "content": {
             "$ref": "#/components/schemas/ProposalContent-Input"
+          },
+          "internal_notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Internal Notes"
           },
           "change_note": {
             "type": "string",
@@ -34471,6 +36127,19 @@
             },
             "type": "array",
             "title": "Findings"
+          },
+          "missing_sections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Sections",
+            "default": []
+          },
+          "internal_notes": {
+            "type": "string",
+            "title": "Internal Notes",
+            "default": ""
           }
         },
         "type": "object",

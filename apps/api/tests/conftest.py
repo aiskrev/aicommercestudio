@@ -63,6 +63,7 @@ ADMIN_EMAIL = "admin.test@example.com"
 ADMIN_PASSWORD = "Test-Password-2026"
 TABLES = [
     "site_check_reports",
+    "lead_work_events",
     "lead_tasks",
     "document_comments",
     "document_approvals",

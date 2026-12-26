@@ -201,6 +201,9 @@ def apply_update(db: Session, lead: Lead, changes: LeadUpdate, actor: AdminUser,
     if changes.expected_status is not None and lead.status != changes.expected_status.value:
         db.rollback()
         raise LeadConflictError(lead.status)
+    if changes.expected_service is not None and lead.service != changes.expected_service:
+        db.rollback()
+        raise LeadConflictError(lead.status)
     now = utcnow()
     if changes.status is not None and lead.status != changes.status.value:
         audit.record(

@@ -30,6 +30,22 @@ configurator / basket ──▶ lead (one per submission) ──▶ opportunity 
 | Client | The holder of the link reads the approved version and answers "we want to proceed" or "we decline", once, with a name and an explicit confirmation | `components/quotation/QuotationView.tsx` |
 | Audit | `proposal.*`, `quotation.published`, `quotation.accepted` / `quotation.declined`, `quotation.withdrawn` in the audit log, with the lead as the entity | `app/audit.py` |
 
+## Newer versions and two open quotations
+
+With `PROPOSAL_DOCUMENTS_ENABLED` on:
+
+* Publishing a new version of an approved proposal closes the link of the earlier one in the same transaction. The old link
+  shows the state `superseded` without the content and takes no answer; it does not reveal the new link.
+* An accepted earlier version is never closed: publishing asks for a confirmation that both stay in force (409
+  `earlier_accepted`).
+* Another open quotation of the same enquiry needs a choice (409 `other_quotation_live`): `other_live: "replace"` or
+  `"keep"`. With `keep` an answer to one does not answer the other.
+* The holder of the link can download the approved text as a PDF (`POST /api/public/quotations/document`, own rate limit).
+  It carries no staff note and no contact detail; after the validity date it says so.
+
+A superseded row is stored as `withdrawn` with `superseded_by_id`, so code that knows only the older states keeps working.
+The meaning of the client's answer does not change (BLOCKER-COM-ACCEPT-01 stays open).
+
 ## Linking accepted work to a customer project
 
 Not in this phase. Customer projects do not exist yet: the commercial project object and the customer portal are
@@ -65,6 +81,9 @@ Migration `0027` adds one table, `quotations` (additive; single Alembic head):
 
 A partial unique index allows **one live link per proposal**. The API role may read, add and change rows; it cannot
 delete them (they go with their lead); the runtime role has no access. Rollback: `alembic downgrade 0026`.
+
+Migration `0035` adds `superseded_by_id` here, `supersedes_id` to proposals and `internal_notes` to their versions. Its
+downgrade refuses to run while notes or the added sections are in use, because an earlier release could not read them.
 
 ## Security
 

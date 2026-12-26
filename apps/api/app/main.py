@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.assessments.registry import registry as assessment_registry
 from app.compliance import events as _compliance_events  # noqa: F401
 from app.config import Settings, get_settings
+from app.crm import schedule as crm_schedule
 from app.errors import error_body
 from app.i18n import Locale, error_message, request_locale, validation_message
 from app.logging_config import configure_logging
@@ -34,6 +35,7 @@ from app.routers import (
     admin_project_documents,
     admin_projects,
     admin_staff,
+    admin_today,
     advisor,
     analytics,
     assessments,
@@ -141,6 +143,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Load and validate every assessment definition now: a broken definition stops the start-up
     # (and CI) instead of failing in a visitor's request.
     assessment_registry()
+    # The same for the working schedule: a wrong file must not surface as a failure in the middle of the day.
+    crm_schedule.load(settings.crm_schedule_file)
 
     app = FastAPI(
         title=settings.app_name,
@@ -205,6 +209,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(project_documents.router)
     app.include_router(admin_project_documents.router)
     app.include_router(admin_crm.router)
+    app.include_router(admin_today.router)
     app.include_router(demos.router)
     app.include_router(assessments.router)
     app.include_router(admin_auth.router)

@@ -8,12 +8,14 @@ import { ActivityList } from "@/components/admin/ActivityList";
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { AdminPageHeader } from "@/components/admin/AdminShell";
 import { LeadCrm } from "@/components/admin/LeadCrm";
+import { LeadWork } from "@/components/admin/LeadWork";
 import { OpportunityPanel, ProposalsPanel } from "@/components/admin/Opportunity";
 import { ProjectBriefPanel } from "@/components/admin/ProjectBriefPanel";
 import { EmptyState, ErrorState, LoadingState, Panel, Pill, StatusBadge } from "@/components/admin/ui";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClass, cx } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
+import { enquiryTexts } from "@/i18n/admin/enquiry";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import {
   type AiManagedDetails,
@@ -60,6 +62,8 @@ export function LeadDetail({ id }: { id: string }) {
 
   const data = lead.data;
   const date = (value: string) => formatDateTime(value, locale);
+  const sources: Record<string, string> = { ...enquiryTexts[locale].sources, synthetic_seed: t.sourceSynthetic, readiness_assessment: t.sourceReadiness, team_configurator: t.sourceTeam };
+  const sourceLabel = sources[data.source] ?? data.source;
   const refresh = (updated?: Lead) => {
     if (updated) lead.replace(updated);
     else lead.reload();
@@ -122,13 +126,7 @@ export function LeadDetail({ id }: { id: string }) {
               )}
               <Info label={t.received}>{date(data.created_at)}</Info>
               <Info label={t.source}>
-                {data.source === "synthetic_seed"
-                  ? t.sourceSynthetic
-                  : data.source === "readiness_assessment"
-                    ? t.sourceReadiness
-                    : data.source === "team_configurator"
-                      ? t.sourceTeam
-                      : t.sourceForm}
+                {sourceLabel}
               </Info>
               <Info label={t.statusChanged}>{data.status_changed_at ? date(data.status_changed_at) : "—"}</Info>
             </dl>
@@ -140,7 +138,7 @@ export function LeadDetail({ id }: { id: string }) {
             </div>
           </Panel>
 
-          {data.project_brief && <ProjectBriefPanel brief={data.project_brief} />}
+          {data.project_brief && <ProjectBriefPanel brief={data.project_brief} service={(labels.service as Record<string, string>)[data.submitted_service] ?? data.submitted_service} source={sourceLabel} />}
           {data.ai_managed && <AiManagedPanel details={data.ai_managed} />}
           {data.ai_managed_qualification && <QualificationPanel qualification={data.ai_managed_qualification} />}
           {data.solution && <SolutionPanel details={data.solution} />}
@@ -152,6 +150,7 @@ export function LeadDetail({ id }: { id: string }) {
 
           <OpportunityPanel leadId={data.id} onSaved={() => history.reload()} />
           <ProposalsPanel leadId={data.id} onChanged={() => history.reload()} />
+          <LeadWork leadId={data.id} onChanged={() => history.reload()} />
           <LeadCrm leadId={data.id} ownerId={data.owner_id ?? null} onOwnerChanged={() => refresh()} />
 
           <Notes lead={data} onAdded={(note) => refresh({ ...data, notes: [note, ...data.notes] })} />
@@ -160,7 +159,7 @@ export function LeadDetail({ id }: { id: string }) {
 
         <div className="grid content-start gap-6">
           <StatusEditor lead={data} onSaved={(updated) => refresh(updated)} onConflict={() => refresh()} />
-          <ServiceEditor lead={data} onSaved={(updated) => refresh(updated)} />
+          <ServiceEditor lead={data} onSaved={(updated) => refresh(updated)} onConflict={() => refresh()} />
 
           <Panel title={t.consents}>
             <dl className="grid gap-3 text-sm">
@@ -344,7 +343,9 @@ function ConfiguratorPanel({ details }: { details: ConfiguratorDetails }) {
   const answers = details.answers as Record<string, string | boolean | string[] | undefined>;
   const choice = (field: string, options: Record<string, string | { label: string }>) => {
     const option = options[String(answers[field])];
-    return typeof option === "string" ? option : (option?.label ?? "—");
+    // An option that no longer exists is shown as it was stored, never as if it had not been answered.
+    const stored = answers[field];
+    return typeof option === "string" ? option : (option?.label ?? (stored === undefined || stored === null || stored === "" ? "—" : String(stored)));
   };
   const list = (values: unknown, name: (key: string) => string) => (Array.isArray(values) && values.length ? values.map((value) => name(String(value))).join(", ") : "—");
   const flags = [
@@ -628,16 +629,18 @@ function StatusEditor({
   );
 }
 
-function ServiceEditor({ lead, onSaved }: { lead: Lead; onSaved: (lead: Lead) => void }) {
+function ServiceEditor({ lead, onSaved, onConflict }: { lead: Lead; onSaved: (lead: Lead) => void; onConflict: () => void }) {
   const { t: dict, labels } = useAdminI18n();
   const t = dict.lead;
   const [service, setService] = useState(lead.service);
+  const [conflict, setConflict] = useState(false);
   const [synced, setSynced] = useState(lead.service);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   if (lead.service !== synced) {
     setSynced(lead.service);
     setService(lead.service);
+    setConflict(false);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -647,11 +650,12 @@ function ServiceEditor({ lead, onSaved }: { lead: Lead; onSaved: (lead: Lead) =>
     try {
       const updated = await adminFetch<Lead>(`/api/admin/leads/${lead.id}`, {
         method: "PATCH",
-        body: JSON.stringify({ service }),
+        body: JSON.stringify({ service, expected_service: lead.service }),
       });
       onSaved(updated);
       setMessage({ ok: true, text: t.categorySaved });
     } catch (err) {
+      setConflict(err instanceof ApiError && err.code === "status_conflict");
       setMessage({ ok: false, text: err instanceof ApiError ? err.message : dict.common.saveError });
     } finally {
       setSaving(false);
@@ -677,6 +681,11 @@ function ServiceEditor({ lead, onSaved }: { lead: Lead; onSaved: (lead: Lead) =>
         <p aria-live="polite" className={cx("text-sm", message?.ok ? "text-emerald-300" : "text-rose-300")}>
           {message?.text}
         </p>
+        {conflict && (
+          <button type="button" onClick={onConflict} className={buttonClass("secondary", "sm")}>
+            {t.reload}
+          </button>
+        )}
       </form>
     </Panel>
   );
@@ -775,7 +784,7 @@ function AiTriage({
     setError(null);
     try {
       onApplied(
-        await adminFetch<Lead>(`/api/admin/leads/${leadId}`, { method: "PATCH", body: JSON.stringify({ service }) }),
+        await adminFetch<Lead>(`/api/admin/leads/${leadId}`, { method: "PATCH", body: JSON.stringify({ service, expected_service: lead.service }) }),
       );
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t.applyFailed);

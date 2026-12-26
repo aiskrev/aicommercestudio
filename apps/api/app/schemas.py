@@ -570,13 +570,15 @@ class LeadPage(BaseModel):
 class LeadUpdate(StrictModel):
     """Change pipeline status and/or service categorisation.
 
-    `expected_status` enables optimistic concurrency: if another administrator changed the
-    status in the meantime, the update is rejected with 409 instead of silently overwriting it.
+    `expected_status` and `expected_service` enable optimistic concurrency: if another administrator changed the
+    value in the meantime, the update is rejected with 409 instead of silently overwriting it.
     """
 
     status: LeadStatus | None = None
     service: ServiceKey | None = None
     expected_status: LeadStatus | None = None
+    # Compared as stored, so an enquiry with a service that no longer exists can still be recategorised.
+    expected_service: str | None = Field(default=None, max_length=60)
 
     @model_validator(mode="after")
     def _something_to_change(self) -> LeadUpdate:

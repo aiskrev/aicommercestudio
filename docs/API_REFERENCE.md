@@ -333,10 +333,11 @@ never in a URL. The system sends nothing: staff send the link themselves.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| POST | `/api/public/quotations/view` | `{token}` → `{reference, status, kind, title, company, locale, published_at, valid_until, version, content, decision, open}`. `content` is the approved version, or null once withdrawn. Counts as a view. 404 `quotation_not_found` for an unknown link; own rate limit. |
+| POST | `/api/public/quotations/view` | `{token}` → `{reference, status, kind, title, company, locale, published_at, valid_until, version, content, decision, open}`. `content` is the approved version, or null once withdrawn or `superseded` by a newer version; `document` says whether a PDF is offered. Counts as a view. 404 `quotation_not_found` for an unknown link; own rate limit. |
 | POST | `/api/public/quotations/decision` | `{token, decision: accept\|decline, name, note?, confirmed: true}` → the same view. Records the answer once; the same answer again changes nothing; 409 `quotation_closed` for a different answer, a withdrawn or an expired quotation; 404, 422 and the stricter rate limit as above. |
+| POST | `/api/public/quotations/document` | `{token}` → the approved text as a PDF. Needs `PROPOSAL_DOCUMENTS_ENABLED` too (404 otherwise); own rate limit; 409 `quotation_closed` once withdrawn or superseded. |
 | GET | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation` | Administrator. The latest quotation of the proposal (status, version, validity, views, answer) or null. The link is never returned. |
-| POST | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation` → 201 | Administrator. `{expected_revision, valid_until?}` → `{token, quotation}`; the link token is shown once. 409 `proposal_not_approved`, `quotation_exists`, `quotation_accepted`, `opportunity_stale`; 422 `validity_in_the_past`. |
+| POST | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation` → 201 | Administrator. `{expected_revision, valid_until?, other_live?: replace\|keep}` → `{token, quotation}`; the link token is shown once. 409 `other_quotation_live`, `earlier_accepted`, `proposal_not_approved`, `quotation_exists`, `quotation_accepted`, `opportunity_stale`; 422 `validity_in_the_past`. |
 | POST | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation/withdraw` | Administrator. `{expected_revision, note}` → the quotation. 409 `quotation_closed`, `opportunity_stale`; 404 `quotation_not_found`. |
 
 Pipeline, rules, gate and tests: [QUOTATIONS.md](QUOTATIONS.md).
@@ -414,7 +415,7 @@ audited with ids only. Rules, limits and tests: [ADMIN_CRM.md](ADMIN_CRM.md).
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/admin/crm/admins` | Active administrators `[{id, name}]`, for choosing an owner or an assignee. |
-| PUT | `/api/admin/leads/{lead_id}/owner` | `{owner_id: uuid\|null}` sets or clears the owner of an enquiry; a repeat changes nothing. 422 `assignee_invalid` for anyone who is not an active administrator. |
+| PUT | `/api/admin/leads/{lead_id}/owner` | `{owner_id: uuid\|null, expected_owner_id?}` sets or clears the owner of an enquiry; a repeat changes nothing. 409 `owner_stale`. 422 `assignee_invalid` for anyone who is not an active administrator. |
 | GET | `/api/admin/leads/{lead_id}/tasks` | The follow-up tasks of an enquiry. |
 | POST | `/api/admin/leads/{lead_id}/tasks` → 201 | `{title, due_on?, assignee_id?}`; the assignee defaults to the owner, else the caller. 422 `due_in_past`, `assignee_invalid`; 409 `task_limit` (50 open per enquiry). |
 | PATCH | `/api/admin/tasks/{task_id}` | `{expected_revision, title?, due_on?, clear_due?, assignee_id?, clear_assignee?, state?: open\|done\|cancelled}`. 409 `task_stale`; a repeat changes nothing. |
@@ -423,6 +424,11 @@ audited with ids only. Rules, limits and tests: [ADMIN_CRM.md](ADMIN_CRM.md).
 | GET | `/api/admin/leads/{lead_id}/timeline` | Audit, notes, proposals, quotations, projects and tasks of one enquiry, newest first (300 at most). |
 | GET | `/api/admin/leads/{lead_id}/customer` | Whether a customer account exists behind the enquiry and is verified, and its projects and quotations. |
 | GET | `/api/admin/crm/leads.csv` | The pipeline export (CSV attachment): the lead filters plus `owner` and `qualification`; a whitelist of columns without personal data; formula-safe; at most 5000 rows; audited. |
+| GET | `/api/admin/crm/features` | Which optional CRM parts are on: `{today, proposal_documents}`. |
+| GET | `/api/admin/crm/today` | Open enquiries in six groups with the reasons: `?owner=me\|none\|<id>&group=`; counts, the working schedule and the first-reply figures. 404 while `CRM_TODAY_ENABLED` is off, like the next three. |
+| GET | `/api/admin/leads/{lead_id}/work` | Recorded replies and corrections of one enquiry, whose turn it is and the first reply. |
+| POST | `/api/admin/leads/{lead_id}/work` | `{expected_version, kind: reply\|client_reply\|correction\|undo\|question, …}` adds an entry; nothing is sent. 409 `work_stale`, `undo_not_possible`, `work_limit`; 422 `occurred_in_future`, `occurred_before_enquiry`, `due_in_past`. |
+| GET | `/api/admin/leads/{lead_id}/next-question` | A suggested wording of the next question, by fixed rules, in the language of the enquiry. |
 
 `GET /api/admin/leads` also takes `owner` (`me`, `none` or an administrator id) and `qualification`
 (`unassessed`, `qualified`, `not_qualified`, `on_hold`), and every lead has `owner_id` and `owner_name`.
@@ -555,6 +561,9 @@ names and statuses only. Nothing here sends e-mail, syncs a CRM or changes the l
 | GET | `/api/admin/leads/{id}/proposals/{proposal_id}/versions/{number}` | One immutable version with its findings |
 | POST | `/api/admin/leads/{id}/proposals/{proposal_id}/versions` | `{"expected_revision", "content", "change_note"}`; only in `draft` or `rejected` (a rejected proposal returns to `draft`), otherwise 409 `proposal_closed` |
 | POST | `/api/admin/leads/{id}/proposals/{proposal_id}/transition` | `{"action": "submit"\|"approve"\|"reject"\|"reopen"\|"withdraw", "expected_revision", "note"?, "acknowledge_warnings"?}`. Approval refuses blocking findings (422 `proposal_incomplete`) and unacknowledged warnings (422 `warnings_unacknowledged`); reject and withdraw need a note. Approval is not a signature |
+| GET | `/api/admin/leads/{id}/proposals/{proposal_id}/diff` | `?from=&to=`: the differences between two versions, grouped as price, date, scope and internal |
+| POST | `/api/admin/leads/{id}/proposals/{proposal_id}/revise` | `{"expected_revision"}` → 201, a draft that will replace an approved proposal. 409 `proposal_not_approved`, `revision_exists`, `revision_newer`. 404 while `PROPOSAL_DOCUMENTS_ENABLED` is off, like the next one |
+| GET | `/api/admin/leads/{id}/proposals/{proposal_id}/document` | `?version=&audience=client\|internal&locale=`: the version as a PDF; the client's file has no staff notes. 422 `document_too_large` |
 
 ## Admin: service catalogue
 

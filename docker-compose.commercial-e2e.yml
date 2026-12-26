@@ -16,6 +16,9 @@ services:
       QUOTATIONS_ENABLED: "true"
       QUOTATION_VIEW_RATE_LIMIT: "2000"
       QUOTATION_DECISION_RATE_LIMIT: "500"
+      QUOTATION_DOCUMENT_RATE_LIMIT: "500"
+      PROPOSAL_DOCUMENTS_ENABLED: "true"
+      CRM_TODAY_ENABLED: "true"
       QUOTE_BASKET_CREATE_RATE_LIMIT: "500"
       QUOTE_BASKET_RATE_LIMIT: "5000"
       # The specs submit several forms in a row from one address.

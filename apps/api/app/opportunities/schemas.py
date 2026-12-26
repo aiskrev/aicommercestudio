@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import AfterValidator, BaseModel, Field, model_validator
+from pydantic import AfterValidator, BaseModel, Field, model_serializer, model_validator
 from pydantic_core import PydanticCustomError
 
 from app.models import WorkshopKey
@@ -165,9 +165,18 @@ class Commercial(BaseModel):
 ItemList = Annotated[list[Item], Field(max_length=40)]
 
 
+# Sections added after the first versions were stored, with their empty values. An empty one is left out of what is
+# stored and sent, so a proposal that does not use them stays as an earlier release wrote it and can read it.
+ADDED_SECTIONS: dict[str, Any] = {"need": "", "facts": [], "support": [], "questions": []}
+
+
 class ProposalContent(BaseModel):
+    """What the client reads once the version is approved. Staff notes never belong here (see `internal_notes`)."""
+
     model_config = {"extra": "forbid", "str_strip_whitespace": True}
 
+    need: LongText = ""
+    facts: ItemList = Field(default_factory=list)
     scope: LongText = ""
     deliverables: ItemList = Field(default_factory=list)
     assumptions: ItemList = Field(default_factory=list)
@@ -177,7 +186,17 @@ class ProposalContent(BaseModel):
     acceptance_criteria: ItemList = Field(default_factory=list)
     milestones: Annotated[list[Milestone], Field(max_length=20)] = Field(default_factory=list)
     risks: Annotated[list[Risk], Field(max_length=30)] = Field(default_factory=list)
+    support: ItemList = Field(default_factory=list)
+    questions: ItemList = Field(default_factory=list)
     commercial: Commercial = Field(default_factory=Commercial)
+
+    @model_serializer(mode="wrap")
+    def _without_unused_sections(self, handler):
+        return {name: value for name, value in handler(self).items() if value or name not in ADDED_SECTIONS}
+
+    def sections(self) -> dict[str, Any]:
+        """Every section, also the empty ones."""
+        return {**{name: value for name, value in ADDED_SECTIONS.items()}, **self.model_dump(mode="json")}
 
 
 SECTIONS = tuple(ProposalContent.model_fields)
@@ -191,6 +210,7 @@ class ProposalCreate(BaseModel):
     # `generate` assembles a first draft from the opportunity record; otherwise `content` (or empty).
     generate: bool = False
     content: ProposalContent | None = None
+    internal_notes: LongText | None = None
 
     @model_validator(mode="after")
     def _one_source(self) -> ProposalCreate:
@@ -204,7 +224,15 @@ class VersionCreate(BaseModel):
 
     expected_revision: int = Field(ge=1)
     content: ProposalContent
+    # Staff only. Left out, the notes of the previous version are kept.
+    internal_notes: LongText | None = None
     change_note: Annotated[str, Field(min_length=3, max_length=500), AfterValidator(sanitize)]
+
+
+class ProposalRevise(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    expected_revision: int = Field(ge=1)
 
 
 class ProposalTransition(BaseModel):
@@ -229,6 +257,7 @@ class Finding(BaseModel):
         "price_outside_commercial",
         "staffing_claim",
         "empty_section",
+        "open_questions",
     ]
     section: str
     blocking: bool
@@ -246,6 +275,9 @@ class VersionMeta(BaseModel):
 class VersionOut(VersionMeta):
     content: ProposalContent
     findings: list[Finding]
+    # Sections nobody has filled in yet; the client's document leaves them out.
+    missing_sections: list[str] = []
+    internal_notes: str = ""
 
 
 class ProposalOut(BaseModel):
@@ -261,7 +293,35 @@ class ProposalOut(BaseModel):
     decision_note: str | None
     approved_version: int | None
     approved_at: datetime | None
+    # The approved proposal this one is a new version of.
+    supersedes_id: uuid.UUID | None = None
     created_at: datetime
     updated_at: datetime
     versions: list[VersionMeta]
     latest: VersionOut
+
+
+class DiffItem(BaseModel):
+    # What the text belongs to when that is not obvious: a milestone's title or who is responsible.
+    label: str | None = None
+    text: str
+
+
+class DiffChange(BaseModel):
+    # What kind of change it is for the client: the work, the money, the dates, or a note only staff see.
+    group: Literal["scope", "price", "date", "internal"]
+    section: str
+    field: str | None = None
+    # Set for a single text; lists carry what was added and removed.
+    before: str | None = None
+    after: str | None = None
+    added: list[DiffItem] = []
+    removed: list[DiffItem] = []
+    # The same entries in another order.
+    reordered: bool = False
+
+
+class ProposalDiff(BaseModel):
+    from_version: int
+    to_version: int
+    changes: list[DiffChange]

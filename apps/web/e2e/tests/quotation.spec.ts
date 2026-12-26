@@ -255,6 +255,38 @@ test.describe("switched on (commercial test stack)", () => {
     });
   }
 
+  test("a new version replaces the earlier link, and the client downloads the approved text", async ({ page, request }) => {
+    const { lead, proposal, headers } = await approvedProposal(request, `E2E Версия ${Date.now()}`);
+    const { token: earlier } = await publish(request, lead, proposal, headers);
+    const base = `/api/admin/leads/${lead}/proposals`;
+    const started = await request.post(`${base}/${proposal.id}/revise`, { headers, data: { expected_revision: proposal.revision } });
+    expect(started.status()).toBe(201);
+    let next = await started.json();
+    const saved = await request.post(`${base}/${next.id}/versions`, {
+      headers,
+      data: { expected_revision: next.revision, content: { ...COMPLETE, scope: "Обхватът на новата версия." }, internal_notes: "САМО ЗА ЕКИПА", change_note: "Нов обхват" },
+    });
+    expect(saved.status()).toBe(200);
+    next = await saved.json();
+    for (const [action, extra] of [["submit", {}], ["approve", { note: "Прегледана", acknowledge_warnings: true }]] as const) {
+      const moved = await request.post(`${base}/${next.id}/transition`, { headers, data: { action, expected_revision: next.revision, ...extra } });
+      expect(moved.status(), action).toBe(200);
+      next = await moved.json();
+    }
+    const { token } = await publish(request, lead, next, headers);
+
+    await open(page, earlier);
+    await expect(page.getByTestId("quotation-status")).toHaveText("Заменена с нова версия");
+    await expect(page.getByTestId("quotation-content")).toHaveCount(0);
+    await expect(page.getByTestId("quotation-answer")).toHaveCount(0);
+    await open(page, token);
+    await expect(page.getByTestId("quotation-content")).toContainText("Обхватът на новата версия.");
+    expect(await page.content()).not.toContain("САМО ЗА ЕКИПА");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Изтеглете като PDF" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^oferta-[A-Z0-9]+\.pdf$/);
+  });
+
   test("the API: only an approved proposal can be published, the link is the only credential, nothing is sent", async ({ request }) => {
     const { lead, proposal, headers } = await approvedProposal(request, `E2E API ${Date.now()}`);
     const draft = await request.post(`/api/admin/leads/${lead}/proposals`, { headers, data: { kind: "proposal", title: "Чернова", generate: true } });

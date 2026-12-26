@@ -21,6 +21,7 @@ from app.main import app
 from app.models import AuditLog, Lead
 from app.routers import public
 from tests.conftest import TEST_DATABASE_URL, alembic_config, lead_payload, recreate_database, valid_token
+from tests.test_catalogue_api import staff_client
 
 VECTORS = json.loads((Path(__file__).parent / "fixtures" / "roi.vectors.json").read_text(encoding="utf-8"))
 SNAKE = {
@@ -272,6 +273,79 @@ def test_the_list_and_the_search_do_not_carry_the_brief(admin_client, on):
     admin_client.post("/api/public/leads", json=lead_payload(project_brief=brief()))
     assert "project_brief" not in admin_client.get("/api/admin/leads").json()["items"][0]
     assert admin_client.get("/api/admin/leads", params={"q": "stop_manual_entry"}).json()["total"] == 0
+
+
+def test_only_administrators_can_open_the_brief(admin_client, on, db):
+    admin_client.post("/api/public/leads", json=lead_payload(project_brief=brief()))
+    lead = db.scalar(select(Lead))
+    for role in ("editor", "viewer"):
+        staff = staff_client(db, f"{role}.brief@example.com", role)
+        for path in (f"/api/admin/leads/{lead.id}", "/api/admin/leads", "/api/admin/crm/leads.csv"):
+            response = staff.get(path)
+            assert response.status_code == 403 and "stop_manual_entry" not in response.text, (role, path)
+    assert TestClient(app).get(f"/api/admin/leads/{lead.id}").status_code == 401
+
+
+def test_no_list_search_export_or_log_carries_the_brief(admin_client, on, db, monkeypatch, caplog):
+    monkeypatch.setattr(get_settings(), "crm_today_enabled", True)
+    with caplog.at_level("DEBUG"):
+        assert admin_client.post("/api/public/leads", json=lead_payload(project_brief=brief())).status_code == 201
+        lead = db.scalar(select(Lead))
+        paths = (
+            "/api/admin/leads",
+            "/api/admin/leads?q=roi",
+            "/api/admin/crm/overview",
+            "/api/admin/crm/tasks",
+            "/api/admin/crm/today",
+            "/api/admin/crm/leads.csv",
+            "/api/admin/dashboard/stats",
+            "/api/admin/audit",
+            f"/api/admin/leads/{lead.id}/audit",
+            f"/api/admin/leads/{lead.id}/timeline",
+            f"/api/admin/leads/{lead.id}/work",
+        )
+        texts = {path: admin_client.get(path) for path in paths}
+    for path, response in texts.items():
+        assert response.status_code == 200, (path, response.text)
+        for word in ("stop_manual_entry", "net_monthly", "85.2", "project_brief"):
+            assert word not in response.text, (path, word)
+    logged = " ".join(
+        f"{record.getMessage()} {vars(record)}" for record in caplog.records if record.name.startswith("app")
+    )
+    assert "stop_manual_entry" not in logged and "net_monthly" not in logged
+
+
+def test_entered_and_calculated_values_and_staff_notes_stay_apart(admin_client, on, db):
+    admin_client.post("/api/public/leads", json=lead_payload(project_brief=brief()))
+    lead = db.scalar(select(Lead))
+    before = json.dumps(lead.project_brief, sort_keys=True)
+    note = admin_client.post(f"/api/admin/leads/{lead.id}/notes", json={"body": "Бележка на екипа"})
+    assert note.status_code == 201
+    detail = admin_client.get(f"/api/admin/leads/{lead.id}").json()
+    assert {fact["origin"] for fact in detail["project_brief"]["items"][0]["facts"]} == {"entered", "calculated"}
+    assert "Бележка на екипа" not in json.dumps(detail["project_brief"], ensure_ascii=False)
+    assert [entry["body"] for entry in detail["notes"]] == ["Бележка на екипа"]
+    db.expire_all()
+    assert json.dumps(db.scalar(select(Lead)).project_brief, sort_keys=True) == before
+
+
+def test_a_newer_formula_changes_nothing_in_a_stored_enquiry(admin_client, on, db, monkeypatch):
+    admin_client.post("/api/public/leads", json=lead_payload(project_brief=brief()))
+    lead = db.scalar(select(Lead))
+    before = admin_client.get(f"/api/admin/leads/{lead.id}").json()["project_brief"]
+    monkeypatch.setitem(spec()["tools"]["roi"], "version", "2099-01.1")
+    monkeypatch.setitem(spec()["tools"]["roi"], "facts", {})
+    assert admin_client.get(f"/api/admin/leads/{lead.id}").json()["project_brief"] == before
+
+
+def test_a_second_editor_does_not_overwrite_the_service(admin_client, db):
+    admin_client.post("/api/public/leads", json=lead_payload(service="seo"))
+    lead = db.scalar(select(Lead))
+    url = f"/api/admin/leads/{lead.id}"
+    assert admin_client.patch(url, json={"service": "other", "expected_service": "seo"}).status_code == 200
+    late = admin_client.patch(url, json={"service": "seo", "expected_service": "seo"})
+    assert (late.status_code, late.json()["code"]) == (409, "status_conflict")
+    assert admin_client.get(url).json()["service"] == "other"
 
 
 # ------------------------------------------------------------------------------------------- repeats

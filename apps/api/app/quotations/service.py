@@ -13,10 +13,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import audit
+from app.config import get_settings
+from app.crm.schedule import today as local_today
 from app.models import AdminUser, Lead, utcnow
-from app.opportunities.models import LeadProposal, ProposalStatus
+from app.opportunities.models import LeadProposal, LeadProposalVersion, ProposalStatus
 from app.opportunities.schemas import ProposalContent
-from app.opportunities.service import WorkflowError
+from app.opportunities.service import WorkflowError, predecessors
 from app.quotations.models import Quotation, QuotationStatus
 from app.quotations.schemas import (
     DecisionOut,
@@ -36,11 +38,16 @@ def _who(user: AdminUser | None) -> str | None:
 
 
 def effective_status(quotation: Quotation, today: date | None = None) -> str:
-    """`expired` is derived: a published quotation past the validity date staff set."""
-    past_validity = quotation.valid_until is not None and (today or utcnow().date()) > quotation.valid_until
+    """`expired` is derived: a published quotation past the validity date staff set. The date counts in local time."""
+    past_validity = quotation.valid_until is not None and (today or local_today()) > quotation.valid_until
     if quotation.status == QuotationStatus.PUBLISHED.value and past_validity:
         return "expired"
     return quotation.status
+
+
+def detailed_status(quotation: Quotation, today: date | None = None) -> str:
+    """The same, and `superseded` for a quotation closed because a newer one replaced it."""
+    return "superseded" if quotation.superseded_by_id is not None else effective_status(quotation, today)
 
 
 def staff_out(quotation: Quotation) -> QuotationStaffOut:
@@ -48,7 +55,7 @@ def staff_out(quotation: Quotation) -> QuotationStaffOut:
         id=quotation.id,
         proposal_id=quotation.proposal_id,
         version_number=quotation.version_number,
-        status=effective_status(quotation),  # type: ignore[arg-type]
+        status=detailed_status(quotation),  # type: ignore[arg-type]
         locale=quotation.locale,
         valid_until=quotation.valid_until,
         published_by=_who(quotation.published_by),
@@ -61,6 +68,7 @@ def staff_out(quotation: Quotation) -> QuotationStaffOut:
         decision_note=quotation.decision_note,
         withdrawn_at=quotation.withdrawn_at,
         withdrawal_note=quotation.withdrawal_note,
+        superseded_by_id=quotation.superseded_by_id,
         revision=quotation.revision,
     )
 
@@ -73,6 +81,41 @@ def latest(db: Session, proposal: LeadProposal, *, for_update: bool = False) -> 
     if for_update:
         query = query.with_for_update(of=Quotation)
     return db.scalars(query).unique().one_or_none()
+
+
+def _replaced(db: Session, lead: Lead, proposal: LeadProposal, payload: QuotationPublish) -> list[Quotation]:
+    """The live quotations this one closes. Locked, so a client answering at the same moment is seen or waits.
+
+    A new version closes the quotation of the version it replaces. Another live quotation of the same enquiry is a
+    choice only a person can make: replace it, or let the client choose between the two.
+    """
+    earlier = {row.id for row in predecessors(db, proposal)}
+    if not earlier and not get_settings().proposal_documents_enabled:
+        return []
+    rows = (
+        db.scalars(
+            select(Quotation)
+            .where(Quotation.lead_id == lead.id, Quotation.proposal_id != proposal.id)
+            .order_by(Quotation.id)
+            .with_for_update(of=Quotation)
+            .execution_options(populate_existing=True)
+        )
+        .unique()
+        .all()
+    )
+    if payload.other_live is None and any(
+        row.status == QuotationStatus.ACCEPTED.value and row.proposal_id in earlier for row in rows
+    ):
+        raise WorkflowError(
+            409, "earlier_accepted", "The client has accepted the earlier version. Confirm that both stay in force."
+        )
+    live = [row for row in rows if row.status == QuotationStatus.PUBLISHED.value]
+    others = [row for row in live if row.proposal_id not in earlier and effective_status(row) == "published"]
+    if others and payload.other_live is None:
+        raise WorkflowError(
+            409, "other_quotation_live", "Another quotation of this enquiry is open. Replace it or keep both."
+        )
+    return [row for row in live if row.proposal_id in earlier or (payload.other_live == "replace" and row in others)]
 
 
 def publish(
@@ -88,13 +131,14 @@ def publish(
         raise WorkflowError(409, "opportunity_stale", "The record was changed by someone else. Reload and try again.")
     if proposal.status != ProposalStatus.APPROVED.value or proposal.approved_version is None:
         raise WorkflowError(409, "proposal_not_approved", "Only an approved proposal can be shown to the client.")
-    if payload.valid_until is not None and payload.valid_until <= utcnow().date():
+    if payload.valid_until is not None and payload.valid_until <= local_today():
         raise WorkflowError(422, "validity_in_the_past", "The validity date must be in the future.")
     current = latest(db, proposal)
     if current is not None and current.status == QuotationStatus.PUBLISHED.value:
         raise WorkflowError(409, "quotation_exists", "This proposal already has a live quotation. Withdraw it first.")
     if current is not None and current.status == QuotationStatus.ACCEPTED.value:
         raise WorkflowError(409, "quotation_accepted", "The client has already accepted this quotation.")
+    replaced = _replaced(db, lead, proposal, payload)
     token = generate_token()
     quotation = Quotation(
         lead_id=lead.id,
@@ -108,6 +152,21 @@ def publish(
     )
     db.add(quotation)
     db.flush()
+    for old in replaced:
+        old.status = QuotationStatus.WITHDRAWN.value
+        old.withdrawn_at = quotation.published_at
+        old.withdrawn_by = actor
+        old.superseded_by_id = quotation.id
+        old.revision += 1
+        audit.record(
+            db,
+            "quotation.superseded",
+            actor=actor,
+            entity_type="lead",
+            entity_id=str(lead.id),
+            details={"quotation": str(old.id), "proposal": str(old.proposal_id), "by": str(quotation.id)},
+            ip_hash=ip_hash,
+        )
     audit.record(
         db,
         "quotation.published",
@@ -161,24 +220,24 @@ def by_token(db: Session, token: str, *, for_update: bool = False) -> Quotation 
     return db.scalars(query).unique().one_or_none()
 
 
-def _version_content(db: Session, quotation: Quotation) -> tuple[LeadProposal, ProposalContent] | None:
+def published_version(db: Session, quotation: Quotation) -> tuple[LeadProposal, LeadProposalVersion] | None:
     proposal = db.get(LeadProposal, quotation.proposal_id)
     if proposal is None:
         return None
     version = next((v for v in proposal.versions if v.number == quotation.version_number), None)
-    if version is None:
-        return None
-    return proposal, ProposalContent.model_validate(version.content)
+    return (proposal, version) if version is not None else None
 
 
 def public_out(db: Session, quotation: Quotation) -> QuotationPublicOut | None:
-    """The link holder's view. The content is withheld once staff withdrew the quotation."""
-    found = _version_content(db, quotation)
+    """The link holder's view. The content is withheld once staff withdrew the quotation or a newer one replaced it."""
+    found = published_version(db, quotation)
     lead = db.get(Lead, quotation.lead_id)
     if found is None or lead is None:
         return None
-    proposal, content = found
-    status = effective_status(quotation)
+    proposal, version = found
+    content = ProposalContent.model_validate(version.content)
+    status = detailed_status(quotation)
+    closed = quotation.status == QuotationStatus.WITHDRAWN.value
     decided = quotation.decided_at is not None and quotation.decision_name is not None
     return QuotationPublicOut(
         reference=quotation.id.hex[:8].upper(),
@@ -190,7 +249,8 @@ def public_out(db: Session, quotation: Quotation) -> QuotationPublicOut | None:
         published_at=quotation.published_at,
         valid_until=quotation.valid_until,
         version=quotation.version_number,
-        content=None if status == QuotationStatus.WITHDRAWN.value else content,
+        content=None if closed else content,
+        document=get_settings().proposal_documents_enabled and not closed,
         decision=DecisionOut(decided_at=quotation.decided_at, name=quotation.decision_name) if decided else None,  # type: ignore[arg-type]
         open=status == QuotationStatus.PUBLISHED.value,
     )

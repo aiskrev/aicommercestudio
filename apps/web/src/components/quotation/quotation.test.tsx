@@ -183,13 +183,55 @@ describe("QuotationView", () => {
     expect(screen.getByText(t.expired)).toBeInTheDocument();
     expect(screen.queryByTestId("quotation-answer")).not.toBeInTheDocument();
   });
+
+  it("says that a newer version exists, without its content, an answer form or a file", async () => {
+    handler = () => jsonResponse(200, { ...VIEW, status: "superseded", content: null, open: false, document: false });
+    mount();
+    expect(await screen.findByTestId("quotation")).toHaveAttribute("data-status", "superseded");
+    expect(screen.getByText(t.superseded)).toBeInTheDocument();
+    expect(screen.queryByTestId("quotation-content")).toBeNull();
+    expect(screen.queryByTestId("quotation-answer")).toBeNull();
+    expect(screen.queryByTestId("quotation-document")).toBeNull();
+  });
+
+  it("shows the added sections when the quotation has them and nothing empty when it does not", async () => {
+    handler = () => jsonResponse(200, { ...VIEW, content: { ...VIEW.content, need: "По-малко ръчна работа", facts: ["Платформа: Shopify"], questions: [] } });
+    mount();
+    const content = await screen.findByTestId("quotation-content");
+    expect(within(content).getByRole("heading", { name: t.sections.need })).toBeInTheDocument();
+    expect(content).toHaveTextContent("Платформа: Shopify");
+    expect(within(content).queryByRole("heading", { name: t.sections.questions })).toBeNull();
+    expect(within(content).queryByRole("heading", { name: t.sections.support })).toBeNull();
+    expect(screen.queryByTestId("quotation-document")).toBeNull();
+  });
+
+  it("downloads the PDF with the secret in the body, and says so when it fails", async () => {
+    const createObjectURL = vi.fn(() => "blob:offer");
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }); // jsdom has no object URLs
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    let ready = false;
+    handler = (path) =>
+      path === "view" ? jsonResponse(200, { ...VIEW, document: true }) : ready ? new Response("%PDF-1.4", { status: 200, headers: { "Content-Type": "application/pdf" } }) : jsonResponse(409, { code: "quotation_closed" });
+    mount();
+    await userEvent.click(await screen.findByRole("button", { name: t.document.download }));
+    expect(await screen.findByText(t.document.failed)).toBeInTheDocument();
+    expect(createObjectURL).not.toHaveBeenCalled();
+    ready = true;
+    await userEvent.click(screen.getByRole("button", { name: t.document.download }));
+    await waitFor(() => expect(clicked).toHaveBeenCalledOnce());
+    expect(screen.queryByText(t.document.failed)).toBeNull();
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    expect(url).toBe("/api/public/quotations/document");
+    expect(JSON.parse(init.body)).toEqual({ token: TOKEN });
+    clicked.mockRestore();
+  });
 });
 
 describe("quotation texts", () => {
   it("are complete in both languages, write no amount, and say the answer does not replace a written agreement", () => {
     for (const locale of locales) {
       const texts = getContent(locale).quotation;
-      expect(Object.keys(texts.status)).toEqual(["published", "accepted", "declined", "withdrawn", "expired"]);
+      expect(Object.keys(texts.status)).toEqual(["published", "accepted", "declined", "withdrawn", "expired", "superseded"]);
       expect(JSON.stringify(texts)).not.toMatch(/€|\bEUR\b|\bлв\b/); // a limit of characters is not an amount
       expect(texts.answer.statement).toMatch(locale === "bg" ? /не замества писмен договор/ : /does not replace a written agreement/);
       expect(texts.answer.nothingSent.length).toBeGreaterThan(10);

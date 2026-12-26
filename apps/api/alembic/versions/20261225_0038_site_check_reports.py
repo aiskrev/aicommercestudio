@@ -4,7 +4,7 @@ Additive: one table without personal data. The API role reads it and removes exp
 command line and writes one row.
 
 Revision ID: 0038
-Revises: 0033
+Revises: 0035
 Create Date: 2026-12-25
 """
 
@@ -17,7 +17,7 @@ from alembic import op
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision: str = "0038"
-down_revision: str | None = "0033"
+down_revision: str | None = "0035"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

@@ -20,10 +20,10 @@ const refuse = (page: Page, on = true) => page.evaluate((value) => Object.define
 
 const ANSWERS: [string, string][] = [
   ["Tasks per month", "2173"],
-  ["Average minutes per task", "13"],
-  ["Full labour cost per hour", "27"],
+  ["Average time per task", "13"],
+  ["Fully loaded hourly labour cost", "27"],
   ["Share of tasks automated", "61"],
-  ["Time saved per automated task", "71"],
+  ["Time reduction per automated task", "71"],
 ];
 
 async function sendEnquiry(page: Page) {
@@ -76,7 +76,7 @@ test("a refusal on an open page stops the measuring there and then", async ({ pa
 test("a lost answer counts once, only after the enquiry is saved, and no typed value is ever sent", async ({ page }) => {
   const { events, labels } = await endpoint(page, "on");
   await page.goto("/en/tools/roi-calculator?utm_source=letter&email=me@example.com");
-  for (const [label, value] of ANSWERS) await page.getByLabel(label).first().fill(value);
+  for (const [label, value] of ANSWERS) await page.getByLabel(label).fill(value);
   await page.goto("/en/contact");
   let attempts = 0;
   await page.route("**/api/public/leads*", (route) => (++attempts === 1 ? route.abort("connectionfailed") : route.continue()));

@@ -7,6 +7,8 @@ import { useAdminI18n } from "@/components/admin/AdminI18n";
 import type { Person, TaskRow } from "@/components/admin/Crm";
 import { Panel } from "@/components/admin/ui";
 import { Alert, Button, buttonClass } from "@/components/ui/primitives";
+import { proposalTexts } from "@/i18n/admin/proposals";
+import { todayTexts } from "@/i18n/admin/today";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -31,10 +33,16 @@ interface Customer {
  * tasks and everything that was recorded about it. It extends the existing lead page; it is not a second screen.
  */
 export function LeadCrm({ leadId, ownerId, onOwnerChanged }: { leadId: string; ownerId: string | null; onOwnerChanged?: () => void }) {
-  const { t: dict } = useAdminI18n();
+  const { t: dict, locale } = useAdminI18n();
   const t = dict.crm;
   const [admins, setAdmins] = useState<Person[]>([]);
   const [owner, setOwner] = useState(ownerId ?? "");
+  // The owner this form was filled in for: the server refuses the change when someone else has set another one since.
+  const [known, setKnown] = useState(ownerId);
+  if (known !== ownerId) {
+    setKnown(ownerId);
+    setOwner(ownerId ?? "");
+  }
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -68,12 +76,14 @@ export function LeadCrm({ leadId, ownerId, onOwnerChanged }: { leadId: string; o
     event.preventDefault();
     setMessage(null);
     try {
-      await adminFetch(`/api/admin/leads/${leadId}/owner`, { method: "PUT", body: JSON.stringify({ owner_id: owner || null }) });
+      await adminFetch(`/api/admin/leads/${leadId}/owner`, { method: "PUT", body: JSON.stringify({ owner_id: owner || null, expected_owner_id: ownerId }) });
       setMessage({ ok: true, text: t.owner.saved });
       onOwnerChanged?.();
       reload();
     } catch (error) {
-      setMessage({ ok: false, text: error instanceof ApiError && error.code === "assignee_invalid" ? t.owner.invalid : t.tasks.failed });
+      const code = error instanceof ApiError ? error.code : "";
+      setMessage({ ok: false, text: code === "owner_stale" ? todayTexts[locale].ownerStale : code === "assignee_invalid" ? t.owner.invalid : t.tasks.failed });
+      if (code === "owner_stale") onOwnerChanged?.();
     }
   }
 
@@ -110,7 +120,7 @@ export function LeadCrm({ leadId, ownerId, onOwnerChanged }: { leadId: string; o
 }
 
 function CustomerBlock({ customer }: { customer: Customer | null }) {
-  const { t: dict } = useAdminI18n();
+  const { t: dict, locale } = useAdminI18n();
   const t = dict.crm.customer;
   if (!customer) return null;
   return (
@@ -134,7 +144,7 @@ function CustomerBlock({ customer }: { customer: Customer | null }) {
             ))}
       </p>
       <p>
-        {t.quotations}: {customer.quotations.length === 0 ? t.none : customer.quotations.map((q) => `v${q.version} ${dict.quotation.statuses[q.status as keyof typeof dict.quotation.statuses] ?? q.status}`).join(", ")}
+        {t.quotations}: {customer.quotations.length === 0 ? t.none : customer.quotations.map((q) => `v${q.version} ${q.status === "superseded" ? proposalTexts[locale].replaced : (dict.quotation.statuses[q.status as keyof typeof dict.quotation.statuses] ?? q.status)}`).join(", ")}
       </p>
     </section>
   );
@@ -265,7 +275,7 @@ function Timeline({ items }: { items: TimelineItem[] }) {
       const status = item.action.slice("project.status.".length) as keyof typeof dict.projects.statuses;
       return `${dict.projects.title}: ${dict.projects.statuses[status] ?? status}`;
     }
-    return t.actions[item.action] ?? item.action;
+    return t.actions[item.action] ?? todayTexts[locale].timeline[item.action] ?? item.action;
   };
   return (
     <section aria-label={t.title} className="grid gap-2" data-testid="lead-timeline">

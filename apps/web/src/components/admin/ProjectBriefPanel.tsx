@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { Panel, Pill } from "@/components/admin/ui";
+import { enquiryTexts } from "@/i18n/admin/enquiry";
 import type { LeadProjectBrief } from "@/lib/admin-types";
 import { factText } from "@/lib/project-brief";
 import type { BriefSpec, Origin } from "@/lib/project-brief-spec";
@@ -20,20 +21,25 @@ const CHECK_TONE: Record<LeadProjectBrief["items"][number]["check"], string> = {
  * What the visitor attached to the enquiry, with the origin of every value and the server's own check. Names come from
  * the current lists; a key that no longer exists is shown as stored, so old enquiries stay readable.
  */
-export function ProjectBriefPanel({ brief }: { brief: LeadProjectBrief }) {
+export function ProjectBriefPanel({ brief, service, source }: { brief: LeadProjectBrief; service?: string; source?: string }) {
   const { t: dict, locale } = useAdminI18n();
   const t = dict.projectBrief;
-  const [spec, setSpec] = useState<BriefSpec | null>(null);
+  const extra = enquiryTexts[locale];
+  const [spec, setSpec] = useState<BriefSpec | null | "failed">(null);
   useEffect(() => {
     let active = true;
-    void loadBriefSpec().then((loaded) => active && setSpec(loaded));
+    loadBriefSpec().then(
+      (loaded) => active && setSpec(loaded),
+      () => active && setSpec("failed"),
+    );
     return () => {
       active = false;
     };
   }, []);
   if (!spec) return null;
+  const known = spec === "failed" ? null : spec;
 
-  const names = (keys: string[], from: Record<string, { bg: string; en: string }>) => (keys.length ? keys.map((key) => from[key]?.[locale] ?? key).join(", ") : t.notStated);
+  const names = (keys: string[], from: Record<string, { bg: string; en: string }> | undefined) => (keys.length ? keys.map((key) => from?.[key]?.[locale] ?? key).join(", ") : t.notStated);
   const GROUPS: { key: "entered" | "system"; origins: Origin[] }[] = [
     { key: "entered", origins: ["entered"] },
     { key: "system", origins: ["calculated", "estimate", "catalogue", "demo"] },
@@ -43,14 +49,17 @@ export function ProjectBriefPanel({ brief }: { brief: LeadProjectBrief }) {
     <Panel title={t.title}>
       <div className="grid gap-6 text-sm" data-testid="lead-project-brief">
         <p className="text-xs text-slate-400">{t.note}</p>
+        {!known && <p className="text-xs text-amber-200">{extra.namesMissing}</p>}
         <dl className="grid gap-4 sm:grid-cols-2">
           {(
             [
-              [t.goal, names(brief.goal ? [brief.goal] : [], spec.goals)],
-              [t.nextStep, names(brief.next_step ? [brief.next_step] : [], spec.nextSteps)],
-              [t.constraints, names(brief.constraints, spec.constraints)],
-              [t.questions, names(brief.open_questions, spec.questions)],
-            ] as const
+              ...(service ? [[extra.service, service] as const] : []),
+              ...(source ? [[extra.source, source] as const] : []),
+              [t.goal, names(brief.goal ? [brief.goal] : [], known?.goals)],
+              [t.nextStep, names(brief.next_step ? [brief.next_step] : [], known?.nextSteps)],
+              [t.constraints, names(brief.constraints, known?.constraints)],
+              [t.questions, names(brief.open_questions, known?.questions)],
+            ]
           ).map(([label, value]) => (
             <div key={label}>
               <dt className="text-xs text-slate-400">{label}</dt>
@@ -59,7 +68,7 @@ export function ProjectBriefPanel({ brief }: { brief: LeadProjectBrief }) {
           ))}
         </dl>
         {brief.items.map((item) => {
-          const rules = spec.tools[item.tool];
+          const rules = known?.tools[item.tool];
           return (
             <section key={item.tool} className="rounded-xl border border-white/[0.06] p-4" data-testid={`lead-brief-${item.tool}`}>
               <div className="flex flex-wrap items-center gap-2">
@@ -89,6 +98,9 @@ export function ProjectBriefPanel({ brief }: { brief: LeadProjectBrief }) {
             </section>
           );
         })}
+        <p className="text-xs text-slate-400">
+          {extra.staffNotes} {extra.formatVersion}: {brief.schema_version}.
+        </p>
       </div>
     </Panel>
   );

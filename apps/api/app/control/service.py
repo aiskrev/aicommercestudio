@@ -28,6 +28,8 @@ def modules(settings: Settings) -> list[ModuleOut]:
             "project_brief_enabled",
             "quote_basket_enabled",
             "quotations_enabled",
+            "proposal_documents_enabled",
+            "crm_today_enabled",
             "demo_flows_enabled",
             "customer_accounts_enabled",
             "commercial_projects_enabled",
