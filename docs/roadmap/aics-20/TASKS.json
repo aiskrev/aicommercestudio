@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_utc": "2026-12-26 14:17",
+ "updated_utc": "2026-12-26 17:58",
  "branch": "feature/aics-20",
  "base_commit": "179d847",
  "tasks": [
@@ -14,7 +14,7 @@
     "A07"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "VERIFIED_LIVE",
    "platforms": [
     "web"
    ],
@@ -84,7 +84,7 @@
    "priority": 2,
    "depends_on": [],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "VERIFIED_LIVE",
    "platforms": [
     "web"
    ],
@@ -150,7 +150,7 @@
    "priority": 1,
    "depends_on": [],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -237,7 +237,7 @@
     "A03"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "VERIFIED_LIVE",
    "platforms": [
     "web",
     "mobile"
@@ -312,7 +312,7 @@
    "priority": 2,
    "depends_on": [],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -377,7 +377,7 @@
     "A03"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -447,7 +447,7 @@
     "A03"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -520,7 +520,7 @@
     "A03"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -611,7 +611,7 @@
    "priority": 2,
    "depends_on": [],
    "status": "PARTIAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web"
    ],
@@ -674,7 +674,7 @@
     "A08"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -746,7 +746,7 @@
     "A10"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -824,7 +824,7 @@
     "A10"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -893,7 +893,7 @@
     "A12"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -966,7 +966,7 @@
     "A13"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -1038,7 +1038,7 @@
     "A03"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web"
    ],
@@ -1096,7 +1096,7 @@
    "priority": 3,
    "depends_on": [],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -1166,7 +1166,7 @@
     "A03"
    ],
    "status": "PARTIAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "mobile",
@@ -1240,7 +1240,7 @@
     "A09"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web"
    ],
@@ -1310,7 +1310,7 @@
     "A08"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"
@@ -1391,7 +1391,7 @@
     "A16"
    ],
    "status": "VERIFIED_LOCAL",
-   "publish_status": "NOT_DEPLOYED",
+   "publish_status": "DEPLOYED_UNVERIFIED",
    "platforms": [
     "web",
     "api"

@@ -2,7 +2,7 @@
 
 Файлът се генерира от `TASKS.json` с `python scripts/roadmap/aics20.py render`. Не го редактирайте на ръка.
 
-Последна промяна (UTC): 2026-12-26 14:17 · клон `feature/aics-20` · база `179d847`
+Последна промяна (UTC): 2026-12-26 17:58 · клон `feature/aics-20` · база `179d847`
 
 „Проверено локално“ значи в изолирана тестова среда. Нищо от новото не е публикувано, освен ако колоната „Публично“ не казва друго.
 
@@ -17,26 +17,26 @@
 
 | ID | Модул | Статус | Публично | Критерии с доказателство | Блокер |
 | --- | --- | --- | --- | --- | --- |
-| A01 | Бърз избор според бизнес проблем | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A02 | Препоръка на подходящ инструмент | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A03 | Едно резюме от всички инструменти | VERIFIED_LOCAL | NOT_DEPLOYED | 7 от 7 | – |
-| A04 | ROI: праг на рентабилност и сравнение | VERIFIED_LOCAL | NOT_DEPLOYED | 6 от 6 | – |
-| A05 | Конфигуратор с ясно обяснение за обхвата | VERIFIED_LOCAL | NOT_DEPLOYED | 4 от 4 | – |
-| A06 | Обща стойност на проекта и поддръжката | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A07 | Интерактивни демонстрации с разклонения | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A08 | Кратка консултация и подробно запитване | VERIFIED_LOCAL | NOT_DEPLOYED | 7 от 7 | – |
-| A09 | Портфолио с проверими собствени проекти | PARTIAL | NOT_DEPLOYED | 4 от 4 | Историята за „Модерна кухня“ е чернова: липсват потвърдени от собственика факти. |
-| A10 | CRM с пълен произход на запитването | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A11 | Приоритети и следващо действие за търговеца | VERIFIED_LOCAL | NOT_DEPLOYED | 6 от 6 | – |
-| A12 | От запитване до оферта и обхват | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A13 | Клиентски проект с ясна следваща стъпка | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A14 | Документи, промени на обхвата и предаване | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A15 | Избор на поддръжка и AI Managed Services | VERIFIED_LOCAL | NOT_DEPLOYED | 4 от 4 | – |
-| A16 | Месечен отчет за стойността на поддръжката | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A17 | Непрекъснат път между сайта и телефона | PARTIAL | NOT_DEPLOYED | 5 от 5 | Няма проба на истински Android телефон и iPhone; резюмето в приложението е изключено до нова подписана версия. |
-| A18 | Намираемост, скорост и достъпност | VERIFIED_LOCAL | NOT_DEPLOYED | 5 от 5 | – |
-| A19 | Измерване без излишно проследяване | VERIFIED_LOCAL | NOT_DEPLOYED | 6 от 6 | – |
-| A20 | Контролен панел и проверка на готовността | VERIFIED_LOCAL | NOT_DEPLOYED | 6 от 6 | – |
+| A01 | Бърз избор според бизнес проблем | VERIFIED_LOCAL | VERIFIED_LIVE | 5 от 5 | – |
+| A02 | Препоръка на подходящ инструмент | VERIFIED_LOCAL | VERIFIED_LIVE | 5 от 5 | – |
+| A03 | Едно резюме от всички инструменти | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 7 от 7 | – |
+| A04 | ROI: праг на рентабилност и сравнение | VERIFIED_LOCAL | VERIFIED_LIVE | 6 от 6 | – |
+| A05 | Конфигуратор с ясно обяснение за обхвата | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 4 от 4 | – |
+| A06 | Обща стойност на проекта и поддръжката | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A07 | Интерактивни демонстрации с разклонения | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A08 | Кратка консултация и подробно запитване | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 7 от 7 | – |
+| A09 | Портфолио с проверими собствени проекти | PARTIAL | DEPLOYED_UNVERIFIED | 4 от 4 | Историята за „Модерна кухня“ е чернова: липсват потвърдени от собственика факти. |
+| A10 | CRM с пълен произход на запитването | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A11 | Приоритети и следващо действие за търговеца | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 6 от 6 | – |
+| A12 | От запитване до оферта и обхват | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A13 | Клиентски проект с ясна следваща стъпка | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A14 | Документи, промени на обхвата и предаване | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A15 | Избор на поддръжка и AI Managed Services | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 4 от 4 | – |
+| A16 | Месечен отчет за стойността на поддръжката | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A17 | Непрекъснат път между сайта и телефона | PARTIAL | DEPLOYED_UNVERIFIED | 5 от 5 | Няма проба на истински Android телефон и iPhone; резюмето в приложението е изключено до нова подписана версия. |
+| A18 | Намираемост, скорост и достъпност | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 5 от 5 | – |
+| A19 | Измерване без излишно проследяване | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 6 от 6 | – |
+| A20 | Контролен панел и проверка на готовността | VERIFIED_LOCAL | DEPLOYED_UNVERIFIED | 6 от 6 | – |
 
 | Сценарий | Какво доказва | Резултат | Бележка |
 | --- | --- | --- | --- |
