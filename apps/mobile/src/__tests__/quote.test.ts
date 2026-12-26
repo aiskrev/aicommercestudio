@@ -64,6 +64,31 @@ describe("sending a request", () => {
   });
 });
 
+describe("what the server accepts", () => {
+  const now = () => 10_000;
+  const base = { locale: "bg" as const, token: null, now, wait: () => Promise.resolve() };
+  it("reads the optional fields from the token; an older server names none", async () => {
+    const seen: (readonly string[] | undefined)[] = [];
+    for (const accepts of [undefined, "submission_key", ["submission_key", 5, "project_brief"]]) {
+      const s = server({ status: 200, body: { token: "t", company_required: true, accepts } }, accepted);
+      await sendOnce({ ...base, http: s.http, payload: (token, fields) => ({ ...payload(token), fields }), onToken: (token) => seen.push(token.accepts) });
+      expect(s.posts()[0].body).toMatchObject({ fields: seen.at(-1) });
+    }
+    expect(seen).toEqual([[], [], ["submission_key", "project_brief"]]);
+  });
+  it("can stop before anything leaves the phone", async () => {
+    const s = server({ status: 200, body: { token: "t" } }, accepted);
+    const onPosting = jest.fn();
+    await expect(sendOnce({ ...base, http: s.http, payload, onPosting, check: (fields) => (fields.includes("project_brief") ? null : { kind: "no_brief" }) })).resolves.toEqual({ kind: "no_brief" });
+    expect(s.posts()).toHaveLength(0);
+    expect(onPosting).not.toHaveBeenCalled();
+  });
+  it("tells a repeat with other content from any other refusal", async () => {
+    await expect(submitRequest(server({ status: 409, body: { code: "submission_conflict" } }).http, payload("t"), "bg")).resolves.toEqual({ kind: "received" });
+    await expect(submitRequest(server({ status: 409, body: { code: "other" } }).http, payload("t"), "bg")).resolves.toEqual({ kind: "rejected" });
+  });
+});
+
 describe("message limits", () => {
   it("counts like the server and never cuts", () => {
     expect(messageLength("  😀a ")).toBe(2);

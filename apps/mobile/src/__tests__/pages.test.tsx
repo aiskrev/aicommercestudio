@@ -30,6 +30,13 @@ test.each(["bg", "en"])("every page opens in %s without a missing text", async (
     expect({ page, bad: text.match(/undefined|\{(?:n|name|total|version|date)\}|NaN/)?.[0] }).toEqual({ page, bad: undefined });
     await screen.unmount();
   }
+  const id = app.store.create("automation", "Project");
+  for (const page of ["", "/roi", "/enquiry", "/quote"]) {
+    await start(`/project/${id}${page}`);
+    const text = visible(screen.toJSON()).join("\n");
+    expect({ page, bad: text.match(/undefined|\{(?:n|name|total|version|date|max|months|volume|title)\}|NaN/)?.[0] }).toEqual({ page, bad: undefined });
+    await screen.unmount();
+  }
   expect(error.mock.calls.map((c) => String(c[0]).slice(0, 200))).toEqual([]);
   error.mockRestore();
 });

@@ -1,11 +1,13 @@
 import { toApiTeamSummary, TEAM_MODEL_VERSION, type TeamConfig, complexity, selectedAgents } from "@/core/generated/ai-team";
 import { READINESS_MODEL_VERSION, scoreReadiness } from "@/core/generated/readiness";
 import { ROI_BOUNDS, ROI_MODEL_VERSION, type RoiInputs, calculateScenarios, validateRoi } from "@/core/generated/roi";
+import { type VariantInputs, breakEvenVolume, compareVariants } from "@/core/generated/roi-compare";
 import { SOLUTION_MODEL_VERSION, compositionIssues, encodeSolution, isComplete, parseSolutionCode, proposedAgents } from "@/core/generated/solution";
 import { toSolutionForm } from "@/features/solution/model";
 import { toTeamForm } from "@/features/team/model";
 
 import readiness from "../../../web/src/lib/readiness.vectors.json";
+import compare from "../../../web/src/lib/roi-compare.vectors.json";
 import roi from "../../../web/src/lib/roi.vectors.json";
 import solution from "../../../web/src/lib/solution.vectors.json";
 import team from "../../../web/src/lib/team.vectors.json";
@@ -22,6 +24,29 @@ test("ROI", () => {
         else expect(actual).toBeCloseTo(value as number, 6);
       }
     }
+  }
+});
+/** Every number of `expected`, to six places; null and words exactly. */
+function same(actual: unknown, expected: unknown, path: string) {
+  if (typeof expected === "number") expect({ path, close: Math.abs((actual as number) - expected) < 1e-6 }).toEqual({ path, close: true });
+  else if (expected && typeof expected === "object") for (const [key, value] of Object.entries(expected)) same((actual as Record<string, unknown>)[key], value, `${path}.${key}`);
+  else expect({ path, actual }).toEqual({ path, actual: expected });
+}
+test("ROI: break-even volume and comparison of two options", () => {
+  expect(compare.model_version).toBe(ROI_MODEL_VERSION);
+  expect(compare.break_even.length + compare.comparisons.length).toBeGreaterThan(5);
+  for (const { name, inputs, expected } of compare.break_even) same(breakEvenVolume(inputs as RoiInputs), expected, name);
+  for (const { name, shared, a, b, expected } of compare.comparisons) {
+    const result = compareVariants(shared as never, a as VariantInputs, b as VariantInputs);
+    const side = (key: "a" | "b") => {
+      const { breakEvenVolume: volume, ...numbers } = expected[key];
+      same(result[key].result, numbers, `${name}.${key}`);
+      expect(result[key].breakEven.volume).toBe(volume);
+    };
+    side("a");
+    side("b");
+    same(result.difference, expected.difference, `${name}.difference`);
+    expect(result.outcome).toBe(expected.outcome);
   }
 });
 test("ROI input: Bulgarian numbers and limits", () => {
