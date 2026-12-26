@@ -3,9 +3,11 @@
 Bilingual (Bulgarian / English) marketing website and administration panel for an AI-powered
 e-commerce engineering studio. It includes:
 
-* the AI Business Automation Advisor;
-* fifteen interactive tools (AI readiness assessment, Build your AI team, ROI calculator, Automation
-  Opportunity Finder, AI Solution Builder, AI Agent Library, plus the advisor);
+* fifteen interactive tools: the AI Business Automation Advisor, AI readiness assessment, Build your
+  AI team, ROI calculator, Automation Opportunity Finder, AI Solution Builder, AI Agent Library and
+  eight assessments (cloud and platform, DevOps delivery, observability and reliability, e-commerce
+  architecture, data and integrations, AI governance, AI operations readiness, FinOps and AI costs);
+* a short guide on the tools page that recommends which tool to start with;
 * the AI Managed Services offering;
 * a staff-only scaffold for the future AI Operations Portal (organisations, roles, agent registry).
 
