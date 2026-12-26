@@ -275,7 +275,7 @@ def test_switched_off_modules_answer_404(tenants, monkeypatch):
     assert client.get(f"{base(org)}/incidents").status_code == 404
     assert client.get(f"{base(org)}/agents/{tenants['tenant-a']['agent']}/versions").status_code == 200
     assert client.get(base(org)).json()["modules"] == ["registry"]
-    assert set(MODULES) == {"registry", "evaluations", "observability", "incidents", "changes"}
+    assert set(MODULES) == {"registry", "evaluations", "observability", "incidents", "changes", "reports"}
 
 
 # --------------------------------------------------------------------------- enumeration and suspension

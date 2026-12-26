@@ -23,7 +23,7 @@ import uuid
 from collections.abc import Iterable, Iterator
 from datetime import timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -367,7 +367,13 @@ def _latest_published(db: Session, document: ProjectDocument) -> ProjectDocument
 
 
 def _remember_review(db: Session, document: ProjectDocument, number: int, account_id: uuid.UUID) -> bool:
-    """Sets the member's mark to `number`, once per member and document. Returns False when it is already there."""
+    """Sets the member's mark to `number`, once per member and document. Returns False when it is already there and
+    the team has written nothing about the document since."""
+    team_wrote = (
+        select(func.max(DocumentComment.created_at))
+        .where(DocumentComment.document_id == document.id, DocumentComment.author_kind == "staff")
+        .scalar_subquery()
+    )
     statement = insert(DocumentReview).values(
         id=uuid.uuid4(), document_id=document.id, account_id=account_id, version=number, reviewed_at=utcnow()
     )
@@ -375,7 +381,7 @@ def _remember_review(db: Session, document: ProjectDocument, number: int, accoun
         statement.on_conflict_do_update(
             constraint="uq_document_reviews_member",
             set_={"version": statement.excluded.version, "reviewed_at": statement.excluded.reviewed_at},
-            where=DocumentReview.version != statement.excluded.version,
+            where=or_(DocumentReview.version != statement.excluded.version, DocumentReview.reviewed_at < team_wrote),
         ).returning(DocumentReview.id)
     ).first()
     return moved is not None

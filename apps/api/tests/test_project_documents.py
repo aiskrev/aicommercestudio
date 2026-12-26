@@ -1200,6 +1200,17 @@ def test_what_changed_since_the_last_review_in_words_a_person_can_check(
     assert view["file_size"] == {"before": len(pdf("a")), "after": len(pdf("cccc"))}
     assert view["new_team_comments"] == 1
 
+    # A comment on a version that is already marked can be marked as read too.
+    assert review(customer, project["id"], document["id"], 3).status_code == 200
+    admin_client.post(
+        f"{ADMIN}/projects/{project['id']}/documents/{document['id']}/comments",
+        json={"version": 3, "body": "И още нещо за страница три."},
+    )
+    view = since(customer, project["id"])
+    assert view["up_to_date"] is True and view["new_team_comments"] == 1
+    assert review(customer, project["id"], document["id"], 3).status_code == 200
+    assert since(customer, project["id"])["new_team_comments"] == 0
+
 
 def test_an_old_version_cannot_be_marked_and_a_withdrawn_one_says_so(customer, admin_client, configured_lead, docs):
     project = active_project(admin_client, configured_lead)

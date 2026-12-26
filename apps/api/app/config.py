@@ -135,6 +135,7 @@ class Settings(BaseSettings):
 
     # AI operations platform modules that are switched on (comma-separated). A module that is off has no
     # routes (404) and is not shown in the staff UI. Telemetry ingestion and report uploads do not exist.
+    # "reports" (monthly value reports, docs/VALUE_REPORT.md) is left out until the owner switches it on.
     ops_modules: str = "registry,evaluations,observability,incidents,changes"
     # Read-only client portal (separate client identities with MFA). Off unless explicitly approved for
     # release; its routes answer 404 while off.

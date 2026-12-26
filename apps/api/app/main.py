@@ -46,6 +46,7 @@ from app.routers import (
     marketing,
     ops,
     ops_platform,
+    ops_reports,
     portal,
     project_delivery,
     project_documents,
@@ -217,6 +218,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_staff.router)
     app.include_router(ops.router)
     app.include_router(ops_platform.router)
+    app.include_router(ops_reports.router)
     app.include_router(portal.staff)
     app.include_router(portal.client)
     app.include_router(accounts.router)

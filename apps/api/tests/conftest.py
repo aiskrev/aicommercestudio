@@ -114,6 +114,7 @@ TABLES = [
     "portal_sessions",
     "portal_tokens",
     "portal_users",
+    "ops_value_reports",
     "ops_change_events",
     "ops_changes",
     "ops_incident_events",

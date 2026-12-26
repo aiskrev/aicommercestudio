@@ -140,6 +140,14 @@ DATA_MAP: dict[str, Entry] = {
         "none",
         "as the project",
     ),
+    "ops_value_reports": Entry(
+        "none",
+        "an organisation of the AI operations platform (counts, shares and short staff-written lines)",
+        "its staff members by role; its client accounts for approved versions only",
+        "contractual",
+        "none",
+        "with the organisation; an approved version is a record of what the client was told and is never edited",
+    ),
     "lead_tasks": Entry(
         "indirect",
         "an enquiry (a short staff-written title, a date and an assignee)",
