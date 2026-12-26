@@ -1,0 +1,105 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { CareGuide } from "@/components/care/CareGuide";
+import { getContent } from "@/content";
+import { careGuideTexts } from "@/i18n/care-guide";
+import { careScopes } from "@/lib/care-scopes";
+import { EMPTY_SELECTION } from "@/lib/total-cost";
+import { readCostSelection, setCostSelection } from "@/lib/total-cost-store";
+import { resetSiteFlags } from "@/lib/use-site-flags";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/bg/paketi" }));
+
+const content = getContent("bg");
+const t = careGuideTexts.bg;
+const mount = () => render(<CareGuide locale="bg" scopes={careScopes(content)} />);
+const choose = (user: ReturnType<typeof userEvent.setup>, question: string, option: string) => user.click(within(screen.getByRole("group", { name: question })).getByRole("radio", { name: option }));
+const see = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: t.submit }));
+
+beforeEach(() => {
+  setCostSelection(EMPTY_SELECTION);
+  resetSiteFlags({ careGuide: true });
+});
+
+describe("care guide", () => {
+  it("draws nothing while it is switched off", () => {
+    resetSiteFlags({});
+    expect(mount().container).toBeEmptyDOMElement();
+  });
+
+  it("asks only for the first two answers and leads the keyboard to the missing one", async () => {
+    const user = userEvent.setup();
+    mount();
+    await choose(user, t.questions.need.label, t.questions.need.options.ongoing);
+    await see(user);
+    expect(screen.getByRole("group", { name: t.questions.system.label })).toHaveAccessibleDescription(t.missing);
+    expect(screen.getByRole("radio", { name: t.questions.system.options.website })).toHaveFocus();
+    expect(screen.queryByTestId("care-result")).not.toBeInTheDocument();
+  });
+
+  it("a store with an ERP: the plan, why, what is in it, what is open, and the way to the total", async () => {
+    resetSiteFlags({ careGuide: true, totalCost: true });
+    const user = userEvent.setup();
+    mount();
+    await choose(user, t.questions.need.label, t.questions.need.options.ongoing);
+    await choose(user, t.questions.system.label, t.questions.system.options.store);
+    await choose(user, t.questions.platform.label, t.questions.platform.options.supported);
+    await choose(user, t.questions.integrations.label, t.questions.integrations.options.some);
+    await see(user);
+    const result = screen.getByTestId("care-result");
+    expect(result).toHaveAttribute("data-outcome", "care");
+    expect(screen.getByTestId("care-result-title")).toHaveFocus();
+    expect(screen.getByTestId("care-result-title")).toHaveTextContent("Commerce Care");
+    expect(screen.getByTestId("care-reasons")).toHaveTextContent(t.reasons.integrations_plan);
+    expect(screen.getByTestId("care-open-points")).toHaveTextContent(t.openPoints.response_time);
+    expect(screen.getByTestId("care-alternative")).toHaveTextContent("Automation Care");
+    for (const item of content.carePlans.plans.commerce.covers) expect(screen.getByTestId("care-included")).toHaveTextContent(item);
+    expect(screen.getByTestId("care-excluded")).toHaveTextContent(content.carePlans.plans.commerce.excludes);
+    expect(screen.getByTestId("care-separate")).toHaveTextContent("Абонамент на платформата");
+    expect(screen.getByTestId("care-clarify")).toHaveTextContent(content.carePlans.responseValue);
+    expect(screen.getByRole("link", { name: t.contact })).toHaveAttribute("href", "/bg/kontakti?usluga=maintenance");
+
+    const total = screen.getByRole("link", { name: t.totalCost });
+    expect(total).toHaveAttribute("href", "/bg/tseni#total-cost");
+    total.addEventListener("click", (event) => event.preventDefault());
+    await user.click(total);
+    expect(readCostSelection().carePlans).toEqual(["commerce"]);
+
+    // Another answer removes the old result at once.
+    await choose(user, t.questions.need.label, t.questions.need.options.repair);
+    expect(screen.queryByTestId("care-result")).not.toBeInTheDocument();
+  });
+
+  it("says that no public plan fits, with the closest one and without a price", async () => {
+    const user = userEvent.setup();
+    mount();
+    await choose(user, t.questions.need.label, t.questions.need.options.ongoing);
+    await choose(user, t.questions.system.label, t.questions.system.options.website);
+    await user.click(screen.getByRole("checkbox", { name: t.beyond.options.round_the_clock }));
+    await see(user);
+    expect(screen.getByTestId("care-result")).toHaveAttribute("data-outcome", "none");
+    expect(screen.getByTestId("care-reasons")).toHaveTextContent(t.reasons.beyond_round_the_clock);
+    expect(screen.getByTestId("care-alternative")).toHaveTextContent("Website Care");
+    expect(screen.queryByTestId("care-result-price")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("care-scope")).not.toBeInTheDocument();
+  });
+
+  it("an AI process gets its own service, a new feature gets a project", async () => {
+    const user = userEvent.setup();
+    mount();
+    await choose(user, t.questions.need.label, t.questions.need.options.ongoing);
+    await choose(user, t.questions.system.label, t.questions.system.options.ai);
+    await see(user);
+    expect(screen.getByTestId("care-result")).toHaveAttribute("data-outcome", "ai_managed");
+    expect(screen.getByTestId("care-excluded")).toHaveTextContent(content.aiManaged.scope.excluded[3]);
+    expect(screen.getByRole("link", { name: t.contact })).toHaveAttribute("href", "/bg/kontakti?usluga=ai_managed");
+    expect(screen.queryByRole("link", { name: t.totalCost })).not.toBeInTheDocument(); // the calculator is off
+
+    await choose(user, t.questions.need.label, t.questions.need.options.new_work);
+    await see(user);
+    expect(screen.getByTestId("care-result")).toHaveAttribute("data-outcome", "development");
+    expect(screen.getByRole("link", { name: t.projects })).toHaveAttribute("href", "/bg/proektni-paketi");
+  });
+});
