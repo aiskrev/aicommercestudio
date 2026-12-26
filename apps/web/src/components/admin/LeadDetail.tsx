@@ -597,7 +597,7 @@ function StatusEditor({
 
   return (
     <Panel title={t.status}>
-      <form onSubmit={save} className="grid gap-3">
+      <form method="post" onSubmit={save} className="grid gap-3">
         <label htmlFor="lead-status" className="sr-only">
           {t.statusLabel}
         </label>
@@ -664,7 +664,7 @@ function ServiceEditor({ lead, onSaved, onConflict }: { lead: Lead; onSaved: (le
 
   return (
     <Panel title={t.category}>
-      <form onSubmit={save} className="grid gap-3">
+      <form method="post" onSubmit={save} className="grid gap-3">
         <label htmlFor="lead-service" className="sr-only">
           {t.service}
         </label>
@@ -722,7 +722,7 @@ function Notes({ lead, onAdded }: { lead: Lead; onAdded: (note: LeadNote) => voi
 
   return (
     <Panel title={t.notes}>
-      <form onSubmit={add} className="grid gap-3">
+      <form method="post" onSubmit={add} className="grid gap-3">
         <label htmlFor="note-body" className="sr-only">
           {t.newNote}
         </label>

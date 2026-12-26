@@ -75,7 +75,7 @@ function Business() {
   return (
     <>
       <Panel title={t.period}>
-        <form
+        <form method="post"
           className="flex flex-wrap items-end gap-3"
           noValidate
           onSubmit={(event) => {

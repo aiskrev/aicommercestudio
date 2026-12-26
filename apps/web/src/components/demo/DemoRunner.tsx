@@ -83,7 +83,7 @@ export function DemoRunner({
 
   return (
     <div className="grid gap-10" data-testid="demo-runner" data-scenario={scenario}>
-      <form onSubmit={run} className="card grid gap-6 p-6" aria-describedby={`${id}-badge`}>
+      <form method="post" onSubmit={run} className="card grid gap-6 p-6" aria-describedby={`${id}-badge`}>
         <p id={`${id}-badge`} className="flex flex-wrap items-center gap-2 text-body-sm">
           <span className="badge badge-warning" data-testid="demo-badge">
             {t.badge}

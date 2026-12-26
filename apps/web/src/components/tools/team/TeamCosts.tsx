@@ -250,7 +250,7 @@ function Assumptions({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="card grid gap-5 p-5 sm:p-6" aria-labelledby="team-assumptions-title" data-testid="team-assumptions">
+    <form method="post" onSubmit={submit} noValidate className="card grid gap-5 p-5 sm:p-6" aria-labelledby="team-assumptions-title" data-testid="team-assumptions">
       <div className="flex flex-wrap items-center gap-2">
         <h3 id="team-assumptions-title" className="t-h3">
           {c.assumptionsTitle}

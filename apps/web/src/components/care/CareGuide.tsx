@@ -83,7 +83,7 @@ export function CareGuide({ locale, scopes }: { locale: Locale; scopes: CareScop
     <Section labelledBy={`${CARE_GUIDE_ANCHOR}-title`} tone="raised" size="wide">
       <div id={CARE_GUIDE_ANCHOR} className="scroll-mt-24" data-testid="care-guide">
         <SectionHeading id={`${CARE_GUIDE_ANCHOR}-title`} title={t.title} lead={t.lead} />
-        <form ref={form} onSubmit={submit} noValidate className="mt-stack grid gap-8">
+        <form method="post" ref={form} onSubmit={submit} noValidate className="mt-stack grid gap-8">
           <p className="text-body-sm text-fg-muted">{t.hint}</p>
           {questionsFor(draft).map((key) => {
             const question = t.questions[key];

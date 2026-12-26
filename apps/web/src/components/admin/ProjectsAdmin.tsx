@@ -368,7 +368,7 @@ function Details({ project, onDone }: { project: StaffProject; onDone: (project:
 
   return (
     <Panel title={p.details}>
-      <form onSubmit={save} className="grid max-w-2xl gap-3" data-testid="project-details-form">
+      <form method="post" onSubmit={save} className="grid max-w-2xl gap-3" data-testid="project-details-form">
         <label className="grid gap-1.5 text-sm">
           <span>{p.fields.title}</span>
           <input className="field" required maxLength={200} value={form.title} onChange={(event) => set({ title: event.target.value })} />
@@ -557,7 +557,7 @@ function PostForm({ project, onDone }: { project: StaffProject; onDone: (project
 
   return (
     <Panel title={p.post}>
-      <form onSubmit={send} className="grid max-w-2xl gap-3" data-testid="project-post-form">
+      <form method="post" onSubmit={send} className="grid max-w-2xl gap-3" data-testid="project-post-form">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span>{p.postKindLabel}</span>
@@ -653,7 +653,7 @@ function ReplyForm({ project, request, onDone }: { project: StaffProject; reques
   }
 
   return (
-    <form onSubmit={send} className="mt-1 grid max-w-xl gap-2" data-testid="project-reply-form">
+    <form method="post" onSubmit={send} className="mt-1 grid max-w-xl gap-2" data-testid="project-reply-form">
       <label className="grid gap-1 text-sm">
         <span>{p.reply}</span>
         <textarea className="field" rows={2} required minLength={3} maxLength={2000} value={body} onChange={(event) => setBody(event.target.value)} />

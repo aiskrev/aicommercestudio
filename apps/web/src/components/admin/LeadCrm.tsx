@@ -90,7 +90,7 @@ export function LeadCrm({ leadId, ownerId, onOwnerChanged }: { leadId: string; o
   return (
     <Panel title={t.title}>
       <div className="grid gap-6" data-testid="lead-crm">
-        <form onSubmit={saveOwner} className="flex flex-wrap items-end gap-3" data-testid="lead-owner-form">
+        <form method="post" onSubmit={saveOwner} className="flex flex-wrap items-end gap-3" data-testid="lead-owner-form">
           <label className="grid gap-1.5 text-sm">
             <span>{t.owner.label}</span>
             <select className="field" value={owner} onChange={(event) => setOwner(event.target.value)}>
@@ -229,7 +229,7 @@ function Tasks({ leadId, tasks, admins, onChanged }: { leadId: string; tasks: Ta
           ))}
         </ul>
       )}
-      <form onSubmit={add} className="grid max-w-xl gap-3" data-testid="task-form">
+      <form method="post" onSubmit={add} className="grid max-w-xl gap-3" data-testid="task-form">
         <div className="grid gap-1.5 text-sm">
           <label htmlFor={`${hintId}-title`}>{t.text}</label>
           <input id={`${hintId}-title`} className="field" required maxLength={200} value={title} aria-describedby={`${hintId}-hint`} onChange={(event) => setTitle(event.target.value)} />

@@ -170,7 +170,7 @@ export function QuoteContactForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4" data-testid={testId}>
+    <form method="post" onSubmit={submit} noValidate className="grid gap-4" data-testid={testId}>
       <p className="max-w-2xl text-fg-muted">{texts.lead}</p>
       {status && (
         <Alert tone="error" role="alert">

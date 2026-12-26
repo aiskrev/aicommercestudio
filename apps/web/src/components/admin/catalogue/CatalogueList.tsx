@@ -74,7 +74,7 @@ export function CatalogueList() {
       {header}
       <p className="-mt-4 mb-6 text-sm text-slate-400">{fmt(t.roleNote, { role: t.roles[role] })}</p>
       <Panel className="mb-6">
-        <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[repeat(2,minmax(0,12rem))_minmax(0,1fr)_auto] sm:items-end">
+        <form method="post" onSubmit={submit} className="grid gap-3 sm:grid-cols-[repeat(2,minmax(0,12rem))_minmax(0,1fr)_auto] sm:items-end">
           <label className="grid gap-1.5 text-sm">
             <span className="text-slate-300">{t.type}</span>
             <select className="field" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>

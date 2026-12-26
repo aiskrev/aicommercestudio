@@ -405,7 +405,7 @@ export function AiTeamBuilder({
   return (
     // The architecture step uses the full width; the summary moves below it.
     <div className={cx("grid gap-8", step !== "architecture" && "lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start")}>
-      <form
+      <form method="post"
         ref={formRef}
         onSubmit={onSubmit}
         noValidate

@@ -70,7 +70,7 @@ function ActivityLog() {
       />
 
       <Panel className="mb-6">
-        <form onSubmit={onSubmit} className="grid gap-3 md:grid-cols-2 xl:grid-cols-[auto_1fr_1fr_1fr_auto]">
+        <form method="post" onSubmit={onSubmit} className="grid gap-3 md:grid-cols-2 xl:grid-cols-[auto_1fr_1fr_1fr_auto]">
           <select
             aria-label={t.group}
             className="field xl:w-48"

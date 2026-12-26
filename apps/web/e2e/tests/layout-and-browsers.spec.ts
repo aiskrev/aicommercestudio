@@ -58,3 +58,34 @@ test.describe("privacy notice open", () => {
     await send.click({ trial: true });
   });
 });
+
+test.describe("slow scripts", () => {
+  // The scripts of the page come three seconds late, as on a weak connection.
+  const late = (page: Page) => page.route(/_next\/static\/.*\.js/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue().catch(() => undefined); // the page may be gone by then
+  });
+
+  test("the contact form keeps what was typed before it came to life", async ({ page }) => {
+    await late(page);
+    await page.goto("/bg/kontakti?usluga=automation", { waitUntil: "commit" });
+    await page.locator("#contact-name").fill("Тест Бавен");
+    await page.locator("#contact-message").fill("Написано преди страницата да оживее.");
+    await expect(page.locator("form[data-waiting]")).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator("#contact-service")).toHaveValue("automation");
+    await expect(page.locator("#contact-name")).toHaveValue("Тест Бавен");
+    await expect(page.locator("#contact-message")).toHaveValue("Написано преди страницата да оживее.");
+  });
+
+  test("Enter before that puts nothing in the address", async ({ page }) => {
+    await late(page);
+    const opened: string[] = [];
+    page.on("request", (request) => request.isNavigationRequest() && opened.push(request.url()));
+    await page.goto("/bg/kontakti", { waitUntil: "commit" });
+    await page.locator("#contact-email").fill("slow@example.com");
+    await page.locator("#contact-email").press("Enter");
+    await expect.poll(() => opened.length).toBe(2);
+    expect(opened.join(" ")).not.toContain("slow");
+    expect(page.url()).not.toContain("?");
+  });
+});

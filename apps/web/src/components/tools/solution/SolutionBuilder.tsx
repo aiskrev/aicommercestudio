@@ -564,7 +564,7 @@ export function SolutionBuilder({
       <Alert tone="info" role="note">
         {content.designNotice}
       </Alert>
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="tool-frame grid min-w-0 gap-8 p-5 sm:p-8" data-testid="solution-form" aria-labelledby="solution-step-title">
+      <form method="post" ref={formRef} onSubmit={onSubmit} noValidate className="tool-frame grid min-w-0 gap-8 p-5 sm:p-8" data-testid="solution-form" aria-labelledby="solution-step-title">
         <StepProgress
           steps={[...SOLUTION_STEPS.map((s) => content.steps[s].title), content.reviewStep, content.roadmapStep]}
           current={flow.step}

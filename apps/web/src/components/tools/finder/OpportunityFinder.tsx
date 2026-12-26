@@ -186,7 +186,7 @@ export function OpportunityFinder({
   const current = flow.step - 1;
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="tool-frame grid gap-8 p-5 sm:p-8" data-testid="finder-form" aria-labelledby="finder-step-title">
+    <form method="post" ref={formRef} onSubmit={onSubmit} noValidate className="tool-frame grid gap-8 p-5 sm:p-8" data-testid="finder-form" aria-labelledby="finder-step-title">
       <StepProgress steps={[...stepTitles, content.steps.results]} current={flow.step} label={ui.progress} stepOf={ui.stepOf} />
       <div key={flow.step} className="step-enter grid gap-8">
         <div>

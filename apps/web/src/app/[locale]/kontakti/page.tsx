@@ -83,7 +83,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/konta
           </div>
 
           <div>
-            <Suspense fallback={<ContactForm {...formProps} />}>
+            <Suspense fallback={<ContactForm {...formProps} waiting />}>
               <ContactFormWithParams {...formProps} workshopTitles={workshopTitles(locale)} />
             </Suspense>
           </div>

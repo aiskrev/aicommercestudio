@@ -61,7 +61,7 @@ export function ToolGuide({ locale, tools, id = "koi-instrument", catalogueHref 
         </div>
       ) : (
         <div className="mt-8 grid gap-8" data-testid="tool-guide">
-          <form onSubmit={onSubmit} className="tool-frame grid gap-8 p-6 sm:p-8 [&>*]:min-w-0">
+          <form method="post" onSubmit={onSubmit} className="tool-frame grid gap-8 p-6 sm:p-8 [&>*]:min-w-0">
             {question("goal", GUIDE_GOALS)}
             {question("known", GUIDE_KNOWN)}
             {question("result", GUIDE_RESULTS)}

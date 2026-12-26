@@ -198,14 +198,14 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
       <Shell t={t} onLanguage={language}>
         <Card title={view === "login" ? t.signIn : t.verify}>
           {view === "login" ? (
-            <form onSubmit={signIn} className="grid max-w-sm gap-3" data-testid="portal-login">
+            <form method="post" onSubmit={signIn} className="grid max-w-sm gap-3" data-testid="portal-login">
               <label className="grid gap-1.5 text-sm text-fg-secondary">{t.email}<input className="field" type="email" autoComplete="username" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
               <label className="grid gap-1.5 text-sm text-fg-secondary">{t.password}<input className="field" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
               {errorBox}
               <button type="submit" className="btn btn-md btn-primary">{t.signIn}</button>
             </form>
           ) : (
-            <form onSubmit={verify} className="grid max-w-sm gap-3" data-testid="portal-mfa">
+            <form method="post" onSubmit={verify} className="grid max-w-sm gap-3" data-testid="portal-mfa">
               <label className="grid gap-1.5 text-sm text-fg-secondary">{t.code}<input className="field font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></label>
               {errorBox}
               <button type="submit" className="btn btn-md btn-primary">{t.verify}</button>
@@ -317,13 +317,13 @@ export function Enrolment({ t, locale, purpose }: { t: PortalDictionary; locale:
             <Link className="text-brand hover:underline" href="/portal">{t.goSignIn}</Link>
           </div>
         ) : !secret ? (
-          <form onSubmit={start} className="grid max-w-sm gap-3">
+          <form method="post" onSubmit={start} className="grid max-w-sm gap-3">
             <label className="grid gap-1.5 text-sm text-fg-secondary">{t.password}<input className="field" type="password" autoComplete="new-password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} /><span className="text-xs text-fg-subtle">{t.passwordHint}</span></label>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <button type="submit" className="btn btn-md btn-primary">{t.setPassword}</button>
           </form>
         ) : (
-          <form onSubmit={confirm} className="grid max-w-md gap-3">
+          <form method="post" onSubmit={confirm} className="grid max-w-md gap-3">
             <p className="text-sm text-fg-secondary">{t.enrolText}</p>
             <p className="text-sm text-fg-muted">{t.secret}: <code className="break-all font-mono text-fg" data-testid="portal-secret">{secret}</code></p>
             <label className="grid gap-1.5 text-sm text-fg-secondary">{t.code}<input className="field font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} /></label>

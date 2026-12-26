@@ -66,7 +66,7 @@ export function ReportsTab({ base, permissions }: { base: string; permissions: s
       <Panel title={t.title}>
         <p className="mb-4 text-sm text-slate-400">{t.lead}</p>
         {write && (
-          <form
+          <form method="post"
             className="mb-4 flex flex-wrap items-end gap-3"
             onSubmit={(event) => {
               event.preventDefault();
@@ -187,7 +187,7 @@ function Correction({ busy, onSend }: { busy: boolean; onSend: (reason: string) 
   const t = adminReportTexts[locale];
   const [reason, setReason] = useState("");
   return (
-    <form
+    <form method="post"
       className="grid max-w-xl gap-3"
       onSubmit={(event) => {
         event.preventDefault();
@@ -245,7 +245,7 @@ function InputsForm({ form, setForm, dirty, busy, onSave, onDiscard }: InputsFor
 
   return (
     <Panel title={t.inputs}>
-      <form onSubmit={save} className="grid gap-4" data-testid="report-inputs">
+      <form method="post" onSubmit={save} className="grid gap-4" data-testid="report-inputs">
         {(["incidents", "runs"] as const).map((key) => (
           <fieldset key={key} className={group} data-field={key}>
             <legend className={legend}>{t.fields[key]}</legend>

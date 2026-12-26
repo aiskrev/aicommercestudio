@@ -75,7 +75,7 @@ export function AgentLibraryBrowser({
 
   return (
     <div className="grid gap-8">
-      <form role="search" aria-label={t.label} className="panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
+      <form method="post" role="search" aria-label={t.label} className="panel grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
         <div className="sm:col-span-2 lg:col-span-1">
           <label htmlFor="library-search" className="field-label">
             {t.search}

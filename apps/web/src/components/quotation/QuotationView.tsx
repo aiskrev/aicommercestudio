@@ -310,7 +310,7 @@ export function QuotationView({ locale, texts: t, contactHref }: { locale: Local
               {message}
             </Alert>
           )}
-          <form noValidate onSubmit={(event) => void send("accept", event)} className="grid gap-4">
+          <form method="post" noValidate onSubmit={(event) => void send("accept", event)} className="grid gap-4">
             <div className="grid gap-1.5 sm:max-w-md">
               <label htmlFor="quotation-name" className="field-label">
                 {t.answer.name}{" "}

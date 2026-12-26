@@ -158,7 +158,7 @@ function OpportunityForm({
 
   return (
     <Panel title={title}>
-      <form onSubmit={save} className="grid gap-5" data-testid="opportunity-form">
+      <form method="post" onSubmit={save} className="grid gap-5" data-testid="opportunity-form">
         <p className="text-sm text-slate-400">{t.lead}</p>
         <p className="text-sm text-slate-300">
           {initial.exists ? fmt(t.saved, { revision: initial.revision, who: initial.updated_by ?? "—" }) : t.notSaved}
@@ -502,7 +502,7 @@ function ProposalEditor({ proposal, onChanged, onReload, onRevised }: { proposal
         </p>
       )}
 
-      <form
+      <form method="post"
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();

@@ -275,7 +275,7 @@ export function ReadinessAssessment({
   }
 
   return (
-    <form
+    <form method="post"
       ref={formRef}
       onSubmit={onSubmit}
       noValidate

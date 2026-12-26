@@ -243,7 +243,7 @@ function Changes<P extends DeliveryProject>({ project, canWrite, onDone, changes
           </ul>
         )}
         {canWrite && (
-          <form onSubmit={save} className="grid max-w-2xl gap-3 sm:grid-cols-2" data-testid="change-form">
+          <form method="post" onSubmit={save} className="grid max-w-2xl gap-3 sm:grid-cols-2" data-testid="change-form">
             <h3 className="font-semibold sm:col-span-2">{editing ? fmt(t.edit, { number: editing.number }) : t.create}</h3>
             <label className="grid gap-1.5 sm:col-span-2">
               <span>{t.fields.title}</span>
@@ -339,7 +339,7 @@ function HandoverEditor<P extends DeliveryProject>({ project, canWrite, onDone }
 
   return (
     <Panel title={t.title}>
-      <form onSubmit={save} className="grid gap-4 text-sm" data-testid="handover-editor" data-published={published !== null}>
+      <form method="post" onSubmit={save} className="grid gap-4 text-sm" data-testid="handover-editor" data-published={published !== null}>
         <p className="text-slate-400">{t.lead}</p>
         <p>{published ? fmt(t.visible, { date: formatDateTime(published, locale) }) : t.hidden}</p>
         {items.map((row) => (

@@ -116,7 +116,7 @@ export function AccountHome({ locale }: { locale: Locale }) {
           {t.home.profile}
         </h2>
         <p className="text-sm">{profile.email}</p>
-        <form onSubmit={saveProfile} className="space-y-4">
+        <form method="post" onSubmit={saveProfile} className="space-y-4">
           <div>
             <label htmlFor="account-display-name" className="field-label">
               {t.displayName}
@@ -169,7 +169,7 @@ export function AccountHome({ locale }: { locale: Locale }) {
         <h2 id="account-password" className="text-xl font-semibold">
           {t.home.passwordTitle}
         </h2>
-        <form onSubmit={changePassword} className="space-y-4">
+        <form method="post" onSubmit={changePassword} className="space-y-4">
           <div>
             <label htmlFor="account-current" className="field-label">
               {t.currentPassword}

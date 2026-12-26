@@ -373,7 +373,7 @@ function ChangeDecision<T>({
   }
 
   return (
-    <form className="grid max-w-2xl gap-3 rounded-lg border border-line p-3" aria-label={t.states.proposed} data-testid="change-decision">
+    <form method="post" className="grid max-w-2xl gap-3 rounded-lg border border-line p-3" aria-label={t.states.proposed} data-testid="change-decision">
       <label className="flex items-start gap-2 text-body-sm">
         <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1" />
         <span>{t.statement}</span>

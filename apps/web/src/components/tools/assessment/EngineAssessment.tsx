@@ -198,7 +198,7 @@ export function EngineAssessment({
 
   const dimension = steps[step];
   return (
-    <form onSubmit={onSubmit} noValidate className="tool-frame grid gap-8 p-6 sm:p-8" data-testid="engine-form" aria-busy={submitting || undefined}>
+    <form method="post" onSubmit={onSubmit} noValidate className="tool-frame grid gap-8 p-6 sm:p-8" data-testid="engine-form" aria-busy={submitting || undefined}>
       <StepProgress
         steps={steps.map((d) => d.title)}
         current={step}

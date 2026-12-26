@@ -585,7 +585,7 @@ export function ProjectConfigurator({
       </h2>
 
       {current !== "review" ? (
-        <form onSubmit={next} noValidate className="grid gap-8" data-testid={`step-${current}`}>
+        <form method="post" onSubmit={next} noValidate className="grid gap-8" data-testid={`step-${current}`}>
           {Object.keys(errors).length > 0 && (
             <Alert tone="error" role="alert">
               {t.errors.summary}

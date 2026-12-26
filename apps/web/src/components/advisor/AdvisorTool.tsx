@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { AdvisorResult } from "@/components/advisor/AdvisorResult";
 import { AddToBrief } from "@/components/brief/AddToBrief";
@@ -34,6 +34,7 @@ import {
   validateAdvisor,
 } from "@/lib/advisor";
 import { trackToolEvent } from "@/lib/analytics";
+import { pickEarly, readEarlyInput } from "@/lib/early-input";
 import type { DomainKey } from "@/lib/domains";
 import { advisorFacts } from "@/lib/project-brief-adapters";
 import { fetchFormToken } from "@/lib/public-api";
@@ -72,6 +73,14 @@ export function AdvisorTool({ content, contact, retentionDays, locale, domainLin
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const consultRef = useRef<HTMLDivElement>(null);
   const days = status?.retention_days ?? retentionDays;
+
+  // What was typed before the scripts loaded is still in the page: taken over before the first update clears it.
+  const formRef = useRef<HTMLFormElement>(null);
+  useLayoutEffect(() => {
+    const early = pickEarly<AdvisorValues>(readEarlyInput(formRef.current), ["business_type", "process_description", "monthly_volume", "team_size", "tools", "other_tools"]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the page is the only place that knows it
+    if (Object.keys(early).length) setValues((current) => ({ ...current, ...early }));
+  }, []);
 
   useEffect(() => {
     trackToolEvent({ name: "tool_opened", tool: "advisor", locale });
@@ -212,6 +221,8 @@ export function AdvisorTool({ content, contact, retentionDays, locale, domainLin
 
   return (
     <form
+      ref={formRef}
+      method="post"
       onSubmit={onSubmit}
       noValidate
       className="tool-frame grid gap-7 p-6 sm:p-8"

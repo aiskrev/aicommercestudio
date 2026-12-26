@@ -133,7 +133,7 @@ export function ConsultationForm({
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="grid gap-4" data-testid={`${id}-consultation-form`}>
+        <form method="post" onSubmit={submit} noValidate className="grid gap-4" data-testid={`${id}-consultation-form`}>
           {status && (
             <Alert tone="error" role="alert">
               {status.text}

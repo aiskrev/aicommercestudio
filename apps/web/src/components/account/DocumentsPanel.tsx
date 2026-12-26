@@ -300,7 +300,7 @@ function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged, o
         </p>
       )}
       {canDecide ? (
-        <form className="grid max-w-2xl gap-3">
+        <form method="post" className="grid max-w-2xl gap-3">
           <label className="flex items-start gap-2 text-body-sm">
             <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmedFor(event.target.checked ? approval.id : null)} className="mt-1" />
             <span>{t.statement}</span>
@@ -376,7 +376,7 @@ function Comments({ locale, projectId, doc, onChanged, onFailed }: { locale: Loc
           ))}
         </ul>
       )}
-      <form onSubmit={send} className="grid max-w-2xl gap-2">
+      <form method="post" onSubmit={send} className="grid max-w-2xl gap-2">
         <label className="grid gap-1 text-body-sm">
           <span>{t.add}</span>
           <textarea
@@ -442,7 +442,7 @@ function UploadForm({ locale, projectId, limits, document, onChanged, onFailed }
   const types = limits.extensions.map((item) => item.extension).join(", ");
   const accept = limits.extensions.map((item) => item.extension).join(",");
   return (
-    <form onSubmit={send} className="grid min-w-0 max-w-2xl gap-3 rounded-lg border border-line p-3 [&_label]:min-w-0" data-testid={document ? "document-version-form" : "document-upload-form"}>
+    <form method="post" onSubmit={send} className="grid min-w-0 max-w-2xl gap-3 rounded-lg border border-line p-3 [&_label]:min-w-0" data-testid={document ? "document-version-form" : "document-upload-form"}>
       <h4 className="font-semibold">{document ? t.upload.newVersion : t.upload.title}</h4>
       {!document && <p className="text-body-sm text-fg-muted">{t.upload.lead}</p>}
       <label className="grid grid-cols-1 gap-1 text-body-sm">

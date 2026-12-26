@@ -94,7 +94,7 @@ export function ProjectPanel({ leadId, acceptedQuotationId }: { leadId: string; 
       </div>
       {canWrite && !acceptedQuotationId && <p className="text-sm text-slate-400" data-testid="project-needs-quotation">{d.needsQuotation}</p>}
       {canWrite && acceptedQuotationId && (
-        <form onSubmit={create} className="grid max-w-xl gap-3" data-testid="project-create-form">
+        <form method="post" onSubmit={create} className="grid max-w-xl gap-3" data-testid="project-create-form">
           <label className="grid gap-1.5 text-sm">
             <span>{p.create.email}</span>
             <input className="field" type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} aria-describedby={`pc-hint-${leadId}`} />

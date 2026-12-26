@@ -58,6 +58,10 @@ interface Props {
   workshopLabels?: { about: string; remove: string };
   /** The visitor pressed "attach to an enquiry" on the project summary page. */
   attachBrief?: boolean;
+  /** What the visitor filled in before the scripts of the page loaded (ContactFormWithParams). */
+  typedEarly?: Partial<ContactValues>;
+  /** The form of the prerendered page: shown until the one that knows the address takes its place. */
+  waiting?: boolean;
 }
 
 type Status = "idle" | "submitting" | "success";
@@ -104,6 +108,8 @@ export function ContactForm({
   initialWorkshop,
   workshopLabels,
   attachBrief = false,
+  typedEarly,
+  waiting = false,
 }: Props) {
   const [workshop, setWorkshop] = useState(initialWorkshop);
   const allowed = services.map((s) => s.value);
@@ -111,6 +117,7 @@ export function ContactForm({
     ...emptyContactValues(allowed.includes(initialService) ? initialService : "", initialInquiry),
     message: initialMessage,
     ai_communication_language: locale,
+    ...typedEarly,
   }));
   const aiManaged = values.service === AI_MANAGED_SERVICE;
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -332,6 +339,8 @@ export function ContactForm({
 
   return (
     <form
+      method="post" // sent before the scripts load, nothing typed may land in the address
+      data-waiting={waiting || undefined}
       onSubmit={onSubmit}
       noValidate
       className="panel relative grid gap-6 p-6 sm:p-8"

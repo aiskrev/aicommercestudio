@@ -270,7 +270,7 @@ export function RoiCalculator({
         </Alert>
       )}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
-        <form className="tool-frame grid gap-8 p-5 sm:p-8" noValidate onSubmit={(event) => event.preventDefault()} data-roi-form aria-label={content.title}>
+        <form method="post" className="tool-frame grid gap-8 p-5 sm:p-8" noValidate onSubmit={(event) => event.preventDefault()} data-roi-form aria-label={content.title}>
           <div>
             <label htmlFor="roi-description" className="field-label">
               {content.description.label}

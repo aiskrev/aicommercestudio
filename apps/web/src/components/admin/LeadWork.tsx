@@ -148,7 +148,7 @@ function EntryForm({ busy, onRecord }: { busy: boolean; onRecord: (body: object)
   }
 
   return (
-    <form onSubmit={submit} data-testid="work-form">
+    <form method="post" onSubmit={submit} data-testid="work-form">
       <fieldset className="grid gap-3 rounded-lg border border-white/[0.08] p-4">
         <legend className="px-1 font-semibold">{t.form.legend}</legend>
         <label className="grid gap-1.5">
@@ -329,7 +329,7 @@ function History({ work, busy, onUndo }: { work: LeadWorkState; busy: boolean; o
                   </div>
                 )}
                 {undoing === event.number && (
-                  <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+                  <form method="post" onSubmit={submit} className="flex flex-wrap items-end gap-2">
                     <div className="grid min-w-0 flex-1 gap-1.5">
                       <label htmlFor={`${id}-undo`}>{t.undoReason}</label>
                       <input id={`${id}-undo`} className="field" required minLength={3} maxLength={500} value={reason} onChange={(change) => setReason(change.target.value)} />

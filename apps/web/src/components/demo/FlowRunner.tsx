@@ -163,7 +163,7 @@ export function FlowRunner({ locale, links }: { locale: Locale; links: Record<De
 
   return (
     <div className="grid gap-10" data-testid="flow-runner" data-flow={flow} data-case={variant}>
-      <form onSubmit={start} className="card grid gap-6 p-5 sm:p-6" aria-describedby={`${id}-badge`}>
+      <form method="post" onSubmit={start} className="card grid gap-6 p-5 sm:p-6" aria-describedby={`${id}-badge`}>
         <p id={`${id}-badge`} className="flex flex-wrap items-center gap-2 text-body-sm">
           <span className="badge badge-warning" data-testid="flow-badge">
             {t.badge}

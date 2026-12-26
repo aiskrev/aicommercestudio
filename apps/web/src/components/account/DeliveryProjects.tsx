@@ -387,7 +387,7 @@ function Decisions({ locale, project, onDone, onLost }: { locale: Locale; projec
     <Block id="actions" title={t.sections.actions}>
       {waitingForOwner && <p className="text-fg-muted" data-testid="project-owners-only">{t.onlyOwners}</p>}
       {available.map((action) => (
-        <form key={action} onSubmit={(event) => send(action, event)} className="grid max-w-2xl gap-3" data-action={action}>
+        <form method="post" key={action} onSubmit={(event) => send(action, event)} className="grid max-w-2xl gap-3" data-action={action}>
           {action !== "request_changes" ? (
             <label className="flex items-start gap-2 text-body-sm">
               <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1" />
@@ -439,7 +439,7 @@ function RequestForm({ locale, project, onDone, onLost }: { locale: Locale; proj
 
   return (
     <Block id="requests" title={t.sections.requests}>
-      <form onSubmit={submit} className="grid max-w-2xl gap-3" data-testid="project-request-form">
+      <form method="post" onSubmit={submit} className="grid max-w-2xl gap-3" data-testid="project-request-form">
         <label className="grid gap-1 text-body-sm">
           <span>{t.requestKind}</span>
           <select value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
