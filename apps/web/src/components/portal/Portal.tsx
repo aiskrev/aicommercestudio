@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
+import { PortalReports } from "@/components/portal/PortalReports";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { type PortalDictionary } from "@/i18n/portal";
+import { valueReportTexts } from "@/i18n/value-report";
+import { useFreshData } from "@/lib/use-fresh-data";
 
 /**
  * Read-only client portal. The organisation always comes from the authenticated session on the
@@ -63,7 +66,7 @@ function Card({ title, children, testId }: { title: string; children: ReactNode;
   );
 }
 
-interface Dashboard { organization: string; agents_by_status: Record<string, number>; open_incidents: number; evaluations: number; telemetry: { connected: boolean } }
+interface Dashboard { organization: string; agents_by_status: Record<string, number>; open_incidents: number; evaluations: number; telemetry: { connected: boolean }; reports?: boolean }
 interface Agent { name: string; status: string; environment: string; approved_version: number | null }
 interface Evaluation { agent: string; dataset: string; dataset_version: number; agent_version: number; passed: number; total: number; simulated: boolean; finished_at: string }
 interface Incident { number: number; title: string; severity: string; impact: string; status: string; client_summary: string | null; detected_at: string; resolved_at: string | null }
@@ -93,10 +96,18 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
   const date = (v: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bg-BG", { dateStyle: "medium" }).format(new Date(v));
 
   const apply = useCallback((result: Loaded) => {
-    if (result.data) setData(result.data);
+    setData(result.data ?? null);
     setView(result.view);
   }, []);
   const load = useCallback(() => fetchAll().then(apply), [apply]);
+  // A lost connection keeps the page as it is; a refusal from the server empties it.
+  const refresh = useCallback(() => void load().catch(() => undefined), [load]);
+  const clear = useCallback(() => apply({ view: "loading" }), [apply]);
+  useFreshData(refresh, clear);
+  const ended = useCallback(() => {
+    apply({ view: "login" });
+    setError(t.sessionExpired);
+  }, [apply, t.sessionExpired]);
 
   useEffect(() => {
     fetchAll().then(apply);
@@ -176,6 +187,11 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
         <Card title={t.openIncidents}><p className="text-3xl font-bold text-fg">{d.dashboard.open_incidents}</p></Card>
         <Card title={t.evaluationCount}><p className="text-3xl font-bold text-fg">{d.dashboard.evaluations}</p></Card>
       </div>
+      {d.dashboard.reports && (
+        <Card title={valueReportTexts[locale].list.title}>
+          <PortalReports locale={locale} request={call} onEnded={ended} />
+        </Card>
+      )}
       <Card title={t.agents} testId="portal-agents">
         {d.agents.length === 0 ? <p className="text-sm text-fg-muted">{t.noAgents}</p> : (
           <ul className="grid gap-2 text-sm">
