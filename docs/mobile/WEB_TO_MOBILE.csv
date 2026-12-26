@@ -6,7 +6,7 @@ source,state,mobile_screen,reuse,offline,test,reason_if_excluded
 "За студиото","активно","Студио > За студиото","генерирано","да","pages.test.tsx",
 "Контакти (company.ts)","активно","Студио > Контакти","генерирано; домейн от config/variants.json","да, показване","pages.test.tsx",
 "Политика за поверителност","активно","Поверителност и копие на политиката","генерирано","да","pages.test.tsx",
-"ROI Calculator","активно","ROI калкулатор","lib/roi.ts без промяна","да","parity.test.ts; flow.test.tsx",
+"ROI Calculator","активно","ROI калкулатор","lib/roi.ts и lib/roi-compare.ts без промяна","да","parity.test.ts; flow.test.tsx",
 "Automation Opportunity Finder","активно","Откриване на автоматизации","lib/finder.ts без промяна","да","tools.test.tsx",
 "Build your AI team","активно","AI екип","lib/ai-team.ts без промяна; разходите идват от API","да, без разходите","parity.test.ts; tools.test.tsx",
 "AI Readiness","активно","AI готовност","lib/readiness.ts без промяна","да","parity.test.ts; tools.test.tsx",
@@ -24,3 +24,5 @@ source,state,mobile_screen,reuse,offline,test,reason_if_excluded
 "Фактуриране и абонаменти","скрито с флаг","няма","няма","не","няма","Не е активно"
 "Operations Portal и администрация","само за екипа","няма","няма","не","няма","Забранено за публично приложение"
 "Конфигуратор и кошница за оферти","скрито с флаг","няма","няма","не","няма","Не е активно на сайта"
+"Проектно резюме","скрито с флаг","Проектно резюме (скрито с флаг projectBrief)","project-brief.ts, договорът и roiFacts без промяна","да, изпращане не","enquiry.test.tsx; quote-screen.test.tsx; api.integration.test.ts",
+"Сравнение на два варианта в ROI","в разработка","няма; прагът на рентабилност се показва","lib/roi-compare.ts","да","parity.test.ts","Приложението вече сравнява два проекта"
