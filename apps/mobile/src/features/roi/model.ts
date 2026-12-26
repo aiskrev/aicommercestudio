@@ -1,7 +1,9 @@
 import type { Locale, SiteContent } from "@/core/content";
 import { fill } from "@/core/content";
-import { ROI_FIELDS, ROI_MODEL_VERSION, type RoiDraft, type RoiField, type RoiInputs, type RoiResult, type RoiScenario, SCENARIO_KEYS, calculateScenarios, validateRoi, workedSteps } from "@/core/generated/roi";
+import { breakEvenVolume } from "@/core/generated/roi-compare";
+import { ROI_BOUNDS, ROI_FIELDS, ROI_MODEL_VERSION, type RoiDraft, type RoiField, type RoiInputs, type RoiResult, type RoiScenario, SCENARIO_KEYS, calculateScenarios, validateRoi, workedSteps } from "@/core/generated/roi";
 import type { ToolRecord } from "@/data/projects";
+import type { UiText } from "@/i18n";
 import { formatEur, formatNumber } from "@/lib/format";
 
 export type RoiOrigin = "team" | "finder";
@@ -60,6 +62,14 @@ export function paybackText(t: RoiText, result: RoiResult, locale: Locale): stri
 }
 export const roiText = (t: RoiText, result: RoiResult, locale: Locale) =>
   result.roiPercent === null ? t.result.roiUndefined : `${formatNumber(result.roiPercent, locale, 0)}%`;
+
+/** The smallest volume that pays back within the period, or why there is none. */
+export function breakEvenText(t: UiText["roi"], inputs: RoiInputs, locale: Locale): { value: string | null; text: string } {
+  const { volume, reason } = breakEvenVolume(inputs);
+  const number = (value: number) => formatNumber(value, locale, 0);
+  if (volume === null) return { value: null, text: fill(t.breakEvenReasons[reason!], { max: number(ROI_BOUNDS.volume.max) }) };
+  return { value: fill(t.breakEvenValue, { n: number(volume) }), text: fill(t.breakEvenText, { months: inputs.horizon, volume: number(inputs.volume) }) };
+}
 
 const MONEY = new Set(["R", "C0", "S", "K", "N", "I"]);
 /** The base calculation with the user's numbers in each formula. */

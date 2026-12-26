@@ -70,7 +70,7 @@ export function ClientsTab({ base, permissions }: { base: string; permissions: s
         )}
         <ActionError message={action.error} />
         {write && !disabled && (
-          <form onSubmit={invite} className="grid gap-3 border-t border-white/[0.06] pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <form method="post" onSubmit={invite} className="grid gap-3 border-t border-white/[0.06] pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <Field label={t.email}><input required type="email" className="field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
             <Field label={t.name}><input required minLength={2} className="field" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
             <Button type="submit" variant="primary" busy={action.busy}>{t.send}</Button>

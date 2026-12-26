@@ -2,24 +2,36 @@ import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
+import { OptionalJumpLink } from "@/components/pricing/OptionalJumpLink";
+import { TotalCostWhenOn } from "@/components/pricing/TotalCostWhenOn";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Alert, ButtonLink, PageHero, Section, SectionHeading } from "@/components/ui/primitives";
 import { UiPreview } from "@/components/v5/UiPreview";
 import { getContent, serviceByKey } from "@/content";
+import type { ServiceKey } from "@/content/types";
 import { getDictionary } from "@/i18n";
 import { localizePath } from "@/i18n/config";
+import { totalCostTexts } from "@/i18n/total-cost";
+import { CARE_GUIDE_ANCHOR } from "@/lib/care-guide";
 import { CARE_PLANS } from "@/lib/care-plans";
 import { resolveLocale } from "@/lib/params";
 import { AI_MANAGED_PRICES, CARE_PLAN_PRICES, type PriceItem, priceText, SERVICE_PRICES, WORKSHOP_PRICES } from "@/lib/prices";
 import { routes } from "@/lib/routes";
 import { buildMetadata, collectionPageJsonLd } from "@/lib/seo";
+import { type AiLevel, TOTAL_COST_ANCHOR } from "@/lib/total-cost";
+import { costContents } from "@/lib/total-cost-contents";
 import { WORKSHOP_KEYS, WORKSHOP_SLUGS } from "@/lib/workshop-slugs";
+
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/tseni">) {
   const locale = await resolveLocale(params);
   const t = getContent(locale).pricingPage;
   return buildMetadata({ locale, title: t.metaTitle, description: t.metaDescription, path: routes.pricing });
 }
+
+const namesOf = <K extends string>(items: Record<K, { name: string }>) => Object.fromEntries(Object.entries<{ name: string }>(items).map(([key, item]) => [key, item.name])) as Record<K, string>;
 
 interface Row {
   key: string;
@@ -98,6 +110,9 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tseni
                 </a>
               </li>
             ))}
+            <OptionalJumpLink flag="totalCost" anchor={TOTAL_COST_ANCHOR}>
+              {totalCostTexts[locale].jump}
+            </OptionalJumpLink>
           </ul>
         </nav>
       </PageHero>
@@ -145,6 +160,20 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tseni
           </div>
         </Section>
       ))}
+
+      <TotalCostWhenOn
+        locale={locale}
+        names={{
+          packages: namesOf(content.projectPackages.packages),
+          services: Object.fromEntries(content.services.map((service) => [service.key, service.shortTitle])) as Record<ServiceKey, string>,
+          carePlans: namesOf(content.carePlans.plans),
+          aiLevels: Object.fromEntries(content.aiManaged.packages.items.map((item) => [item.key, item.name])) as Record<AiLevel, string>,
+        }}
+        contents={costContents(locale)}
+        priceNote={dict.prices.note}
+        quoteHref={href(`${routes.contact}?tip=oferta`)}
+        careGuideHref={href(`${routes.carePlans}#${CARE_GUIDE_ANCHOR}`)}
+      />
 
       <Section labelledBy="excluded-title" tone="raised">
         <div className="grid gap-10 lg:grid-cols-2">

@@ -23,6 +23,11 @@ cascading foreign key to leads, one that "expires" has an expiry column, the ret
 | `project_documents`, `project_document_versions` | indirect (titles, file names, checksums; the bytes are outside the database) | members (published), administrators | go with the project | account export (own uploads) | `retain_until` (730 days); bytes deleted by the job, records stay |
 | `document_approvals` | indirect (who decided, which version, when) | members, administrators | go with the project; the decision note becomes `[erased]` | account export | with the project |
 | `document_comments` | **direct** | members, administrators | the customer's text becomes `[erased]` | account export | with the document |
+| `document_reviews` | indirect (which version a member marked as read, and when) | that member only | removed with the account | account export | one row per member and document |
+| `project_result_links` | none | members, administrators | goes with the project | – | as the project |
+| `project_changes` | indirect (who answered, when, a note) | members (once proposed), administrators | goes with the project; the note becomes `[erased]` | account export | with the project: a record of a decision |
+| `project_handover_items` | none (credentials are refused) | members (once published, without internal notes), administrators | goes with the project | – | as the project |
+| `ops_value_reports` | none (counts, shares, short staff-written lines) | the organisation's staff; its client accounts (approved versions) | goes with the organisation | – | with the organisation |
 | `lead_tasks` | indirect (a short staff-written title) | administrators only | goes with its lead | lead data request | with the enquiry |
 | `outbox_messages` (project columns) | none (ids; the address is read at send time) | – | go with the account | – | old rows purged by `maintenance` |
 | `billing_offers.category` | none | – | – | – | – |

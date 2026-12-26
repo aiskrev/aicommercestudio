@@ -35,6 +35,11 @@ class CommentIn(StrictModel):
     body: Body
 
 
+class ReviewIn(StrictModel):
+    # The version the person had in front of them: marking an older one as reviewed is refused.
+    version: int = Field(ge=1)
+
+
 class ScanIn(StrictModel):
     # What an external scanner (or a person who checked the file) found. The system itself runs no scanner.
     result: Literal["clean", "infected", "failed"]
@@ -77,6 +82,43 @@ class VersionOut(BaseModel):
     approval: ApprovalOut | None
 
 
+class NewVersionOut(BaseModel):
+    number: int
+    published_at: datetime | None
+    # What the team (or the customer who uploaded it) wrote about the version; None means nothing was written.
+    note: str | None
+
+
+class TextChange(BaseModel):
+    before: str
+    after: str
+
+
+class SizeChange(BaseModel):
+    before: int
+    after: int
+
+
+class SinceReviewOut(BaseModel):
+    """What changed since this member marked the document as reviewed (app/projects/review.py)."""
+
+    reviewed_version: int | None
+    reviewed_at: datetime | None
+    current_version: int
+    up_to_date: bool
+    # False when the version that was reviewed has been withdrawn since.
+    reviewed_version_available: bool
+    compared_with: int | None
+    new_versions: list[NewVersionOut]
+    same_content: bool
+    file_name: TextChange | None
+    file_type: TextChange | None
+    file_size: SizeChange | None
+    new_team_comments: int
+    # The latest approved version, when it is older than the current one: the approval does not cover the new file.
+    approved_version: int | None
+
+
 class DocumentOut(BaseModel):
     id: uuid.UUID
     title: str
@@ -89,6 +131,8 @@ class DocumentOut(BaseModel):
     comments: list[CommentOut]
     # Whether this viewer may add a new version right now.
     can_add_version: bool
+    # For the customer's view only.
+    since_review: SinceReviewOut | None = None
 
 
 class LimitsOut(BaseModel):

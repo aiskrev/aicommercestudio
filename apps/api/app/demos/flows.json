@@ -1,0 +1,151 @@
+{
+  "flows": {
+    "quote_request": {
+      "service": "automation"
+    },
+    "order_stock": {
+      "service": "integrations"
+    },
+    "document_intake": {
+      "service": "automation"
+    }
+  },
+  "cases": [
+    "normal",
+    "missing",
+    "person"
+  ],
+  "decisions": [
+    "provide",
+    "take_over",
+    "approve",
+    "refuse",
+    "retry"
+  ],
+  "stages": [
+    {
+      "key": "received",
+      "actor": "system"
+    },
+    {
+      "key": "rules",
+      "actor": "rule"
+    },
+    {
+      "key": "clarify",
+      "actor": "person"
+    },
+    {
+      "key": "model",
+      "actor": "model"
+    },
+    {
+      "key": "result_rules",
+      "actor": "rule"
+    },
+    {
+      "key": "approval",
+      "actor": "person"
+    },
+    {
+      "key": "action",
+      "actor": "system"
+    }
+  ],
+  "codes": [
+    "action_stopped",
+    "amounts_add_up",
+    "approved_here",
+    "contact_present",
+    "customer_agrees_to_wait",
+    "document_intake_approve",
+    "document_intake_ask",
+    "document_intake_decided",
+    "document_intake_detail_decided",
+    "document_intake_detail_missing",
+    "document_intake_detail_ok",
+    "document_intake_detail_provided",
+    "document_intake_detail_special",
+    "document_intake_draft_1",
+    "document_intake_draft_2",
+    "document_intake_missing",
+    "document_intake_needs_person",
+    "document_intake_person",
+    "document_intake_provided",
+    "document_intake_received",
+    "document_intake_request",
+    "document_intake_result_1",
+    "document_intake_result_2",
+    "document_intake_rules",
+    "document_intake_would_run",
+    "draft_none",
+    "fields_from_document",
+    "message_text",
+    "no_guessed_values",
+    "no_price_in_draft",
+    "no_promised_deadline",
+    "not_a_duplicate",
+    "not_reached",
+    "nothing_to_clarify",
+    "number_and_date",
+    "only_real_stock",
+    "open_questions",
+    "options_for_customer",
+    "order_stock_approve",
+    "order_stock_ask",
+    "order_stock_decided",
+    "order_stock_detail_decided",
+    "order_stock_detail_missing",
+    "order_stock_detail_ok",
+    "order_stock_detail_provided",
+    "order_stock_detail_special",
+    "order_stock_draft_1",
+    "order_stock_draft_2",
+    "order_stock_missing",
+    "order_stock_needs_person",
+    "order_stock_person",
+    "order_stock_provided",
+    "order_stock_received",
+    "order_stock_request",
+    "order_stock_result_1",
+    "order_stock_result_2",
+    "order_stock_rules",
+    "order_stock_would_run",
+    "order_unchanged",
+    "payment_confirmed",
+    "quote_request_approve",
+    "quote_request_ask",
+    "quote_request_decided",
+    "quote_request_detail_decided",
+    "quote_request_detail_missing",
+    "quote_request_detail_ok",
+    "quote_request_detail_provided",
+    "quote_request_detail_special",
+    "quote_request_draft_1",
+    "quote_request_draft_2",
+    "quote_request_missing",
+    "quote_request_needs_person",
+    "quote_request_person",
+    "quote_request_provided",
+    "quote_request_received",
+    "quote_request_request",
+    "quote_request_result_1",
+    "quote_request_result_2",
+    "quote_request_rules",
+    "quote_request_would_run",
+    "refused_here",
+    "result_checked",
+    "scope_from_request",
+    "scope_present",
+    "status_approved",
+    "status_new",
+    "status_refused",
+    "status_waiting_approval",
+    "status_waiting_info",
+    "status_waiting_person",
+    "stock_compared",
+    "suggested_category",
+    "supplier_known",
+    "usual_terms"
+  ]
+}

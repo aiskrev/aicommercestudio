@@ -305,6 +305,7 @@ export const en: Dictionary = {
     networkError: "No connection to the server. Please check your internet connection and try again.",
     rateLimited: "You have sent too many inquiries. Please try again later.",
     successTitle: "Inquiry sent",
+    successAccepted: { contact: "We received a consultation request. Service: {service}.", quote: "We received a request for a written quote. Service: {service}." },
     successReference: "Reference number",
     successAnother: "Send another inquiry",
     honeypot: "Do not fill in this field",

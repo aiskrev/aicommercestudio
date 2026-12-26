@@ -16,6 +16,9 @@ services:
       CUSTOMER_ACCOUNTS_ENABLED: "true"
       ADVISOR_WORKSPACE_ENABLED: "true"
       COMMERCIAL_PROJECTS_ENABLED: "true"
+      # A project starts from an accepted quotation; the specs publish and accept one through the API.
+      QUOTATIONS_ENABLED: "true"
+      PROJECT_CHANGES_ENABLED: "true"
       PROJECT_NOTIFICATIONS_ENABLED: "true"
       PROJECT_DOCUMENTS_ENABLED: "true"
       PROJECT_UPLOADS_ENABLED: "true"

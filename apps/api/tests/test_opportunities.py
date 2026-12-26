@@ -3,18 +3,26 @@
 from __future__ import annotations
 
 import json
+import uuid
 from datetime import timedelta
 
 import pytest
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 
+from app.config import get_settings
 from app.models import AuditLog, Lead, WorkshopKey, utcnow
-from app.opportunities import drafts
-from app.opportunities.models import LeadOpportunity, LeadProposal, LeadProposalVersion
-from app.opportunities.schemas import ProposalContent
+from app.opportunities import documents, drafts
+from app.opportunities.models import LeadOpportunity, LeadProposal, LeadProposalVersion, ProposalKind
+from app.opportunities.schemas import SECTIONS, ProposalContent
+from app.reports.document import ReportDocument, ReportTooLarge
+from app.reports.pdf import render_pdf
 from app.services import leads
 from app.workshops import workshop_titles
+from tests import pdf_text
 from tests.test_catalogue_api import staff_client
 
 COMPLETE = {
@@ -380,3 +388,382 @@ def test_runtime_role_cannot_read_lead_tables(db):
         db.rollback()
         db.execute(text("SET LOCAL ROLE acs_app_runtime"))
     db.rollback()
+
+
+# --------------------------------------------------------------------------- the full draft, notes, differences
+
+
+@pytest.fixture
+def documents_on(monkeypatch):
+    monkeypatch.setattr(get_settings(), "proposal_documents_enabled", True)
+
+
+def _briefed(**fields) -> Lead:
+    """An enquiry with a project brief: entered numbers, calculated results and an estimate."""
+    from tests.test_project_brief import roi_item
+
+    stored = {
+        "schema_version": "1",
+        "locale": "bg",
+        "goal": "stop_manual_entry",
+        "constraints": ["no_api"],
+        "open_questions": ["volume", "approval"],
+        "items": [{**roi_item(), "check": "confirmed"}],
+    }
+    base = {
+        "locale": "bg",
+        "service": "automation",
+        "inquiry_type": "quote",
+        "platform": "shopify",
+        "timeline": "within_3_months",
+        "budget_range": "2500_10000",
+        "website_url": "https://example.com",
+        "project_brief": stored,
+    }
+    return Lead(**{**base, **fields})
+
+
+def test_a_draft_uses_only_what_the_client_sent_and_shows_what_is_missing():
+    lead = _briefed()
+    content = drafts.generate(lead, None, ProposalKind.SOW, client_sections=True)
+    data = content.sections()
+    assert set(data) == set(SECTIONS) and all(data[name] for name in SECTIONS), "an empty section in a first draft"
+    assert "Край на ръчното прехвърляне" in data["need"]
+    facts = "\n".join(data["facts"])
+    for words in ("Платформа: Shopify", "https://example.com", "до 3 месеца", "няма API", "Задачи на месец"):
+        assert words in facts, words
+    assert "Не е потвърден график" in facts  # a wish is not an agreed date
+    assert any("обем" in question for question in data["questions"])
+    # No amount and no result of a calculation reaches the client's text: they are staff notes, marked as such.
+    blob = json.dumps(data, ensure_ascii=False)
+    assert "€" not in blob and "спестявания" not in blob and "2 500" not in blob
+    notes = drafts.staff_notes(lead)
+    assert "2 500 – 10 000 €" in notes and "изчислено" in notes and "не са обещание" in notes
+    # What nobody knows yet is a bracketed hint that blocks approval; the money and the dates always are.
+    findings = {(f.code, f.section, f.blocking) for f in drafts.review(content)}
+    assert ("commercial_placeholder", "commercial", True) in findings
+    assert ("open_questions", "questions", False) in findings
+    assert {"support", "deliverables", "milestones", "commercial"} <= set(drafts.missing_sections(content))
+    assert all("[" in row["indicative_timing"] for row in data["milestones"])
+
+
+def test_an_empty_enquiry_gives_hints_and_not_inventions():
+    lead = Lead(locale="en", service="other", inquiry_type="contact")
+    data = drafts.generate(lead, None, ProposalKind.PROPOSAL, client_sections=True).sections()
+    for section in ("need", "facts", "support"):
+        assert "[" in json.dumps(data[section]), section
+    assert drafts.staff_notes(lead) == ""
+    assert not drafts._PRICE_RE.search(json.dumps(data)) and not drafts._GUARANTEE_RE.search(json.dumps(data))
+
+
+@pytest.mark.parametrize("client_sections", [True, False])
+@pytest.mark.parametrize("locale", ["bg", "en"])
+def test_the_longest_texts_of_the_record_still_fit_in_a_draft(client_sections, locale):
+    words = ("поръчка " * 500).strip()
+    long = {name: f"{words} "[:3999] + "." for name in ("problem_summary", "scope_summary", "technical_constraints")}
+    assert {len(value) for value in long.values()} == {4000}  # what the form accepts
+    lead, record = _briefed(locale=locale), LeadOpportunity(**long)
+    data = drafts.generate(lead, record, ProposalKind.SOW, client_sections=client_sections).sections()
+    label = {"bg": "Проблем, описан от клиента: ", "en": "Problem as described by the client: "}[locale]
+    parts = data["scope"].split("\n\n") + data["need"].split("\n\n") * client_sections
+    assert sum(part.startswith(label) for part in parts) == 1
+    assert len(data["scope"]) <= 4000 and len(data["need"]) <= 4000
+    # Cut between words and marked; the short goal beside a long problem is left whole.
+    cut = [part for part in parts if part.endswith("…")]
+    assert len(cut) == 3 and all(part.endswith("поръчка…") for part in cut)
+    if client_sections:
+        assert len(data["need"]) > 3900 and data["need"].endswith(".")
+
+
+def test_a_text_that_fits_is_not_touched_and_one_long_word_is_cut_at_the_limit():
+    assert drafts._shorten("два думи", 8) == "два думи"
+    assert drafts._shorten("една две три", 8) == "една…"
+    assert drafts._shorten("една две, три", 10) == "една две…"
+    assert drafts._shorten("https://example.com/" + "a" * 300, 200) == "https://example.com/" + "a" * 179 + "…"
+    assert drafts._paragraphs(["къс", "б " * 40], 30) == "къс\n\n" + "б " * 11 + "б…"
+
+
+def test_the_notes_are_never_cut_in_silence():
+    from tests.test_project_brief import roi_item
+
+    lead = _briefed()
+    lead.project_brief = {"items": [{**roi_item(), "check": "confirmed"}] * 12}
+    notes = drafts.staff_notes(lead)
+    assert len(notes) <= drafts.NOTES_LIMIT and "има в запитването" in notes.splitlines()[-1]
+
+
+def test_a_removed_tool_or_fact_stays_with_the_staff():
+    old = {
+        "items": [
+            {"tool": "old_tool", "version": "0", "facts": [{"key": "old_price", "origin": "entered", "value": 900}]}
+        ]
+    }
+    lead = _briefed(project_brief=old)
+    assert "old_price" not in json.dumps(drafts.generate(lead, None, ProposalKind.SOW, client_sections=True).sections())
+    assert "old_price = 900" in drafts.staff_notes(lead)
+
+
+def test_the_newer_sections_are_off_by_default_and_leave_no_trace(admin_client, lead, db):
+    p = _create(admin_client, lead, generate=True)
+    stored = db.scalar(select(LeadProposalVersion))
+    assert set(stored.content) == set(COMPLETE) and stored.internal_notes is None  # an earlier release can read it
+    for body in ({**COMPLETE, "need": "x"}, {**COMPLETE, "questions": ["x"]}):
+        refused = _version(admin_client, lead, p, body)
+        assert refused.status_code == 409 and refused.json()["code"] == "sections_disabled"
+    refused = admin_client.post(
+        f"/api/admin/leads/{lead}/proposals",
+        json={"kind": "sow", "title": "T", "content": COMPLETE, "internal_notes": "x"},
+    )
+    assert refused.json()["code"] == "sections_disabled"
+    base = f"/api/admin/leads/{lead}/proposals/{p['id']}"
+    assert admin_client.post(f"{base}/revise", json={"expected_revision": 1}).status_code == 404
+    assert admin_client.get(f"{base}/document").status_code == 404
+
+
+def test_versions_stored_before_the_newer_sections_open_and_compare(admin_client, lead, db):
+    """A version written by an earlier release has none of the newer keys: it opens, and nothing counts as changed."""
+    p = _create(admin_client, lead, content=COMPLETE)
+    p = _version(admin_client, lead, p, {**COMPLETE, "scope": "Другo"}).json()
+    assert p["versions"][1]["changed_sections"] == ["scope"]
+    assert "need" not in p["versions"][0]["changed_sections"]
+    assert p["latest"]["missing_sections"] == ["need", "facts", "support"]
+    diff = admin_client.get(f"/api/admin/leads/{lead}/proposals/{p['id']}/diff", params={"from": 1, "to": 2}).json()
+    assert [(c["group"], c["section"]) for c in diff["changes"]] == [("scope", "scope")]
+
+
+def test_the_difference_tells_scope_price_and_dates_apart():
+    after = {
+        **COMPLETE,
+        "deliverables": ["Permission matrix", "Test plan"],
+        "acceptance_criteria": COMPLETE["acceptance_criteria"],
+        "responsibilities": [{"party": "provider", "item": "Names the participants."}],
+        "milestones": [{**COMPLETE["milestones"][0], "indicative_timing": "March"}],
+        "commercial": {**COMPLETE["commercial"], "pricing_basis": "Another price.", "validity": "10 days"},
+        "need": "Fewer errors",
+    }
+    changes = drafts.differences(
+        ProposalContent.model_validate(COMPLETE), ProposalContent.model_validate(after), "", "Discount agreed by phone"
+    )
+    found = {(c.group, c.section, c.field) for c in changes}
+    assert found == {
+        ("price", "commercial", "pricing_basis"),
+        ("date", "commercial", "validity"),
+        ("date", "milestones", "indicative_timing"),
+        ("scope", "need", None),
+        ("scope", "deliverables", None),
+        ("scope", "responsibilities", None),
+        ("internal", "internal_notes", None),
+    }
+    assert [c.group for c in changes][0] == "price"
+    deliverables = next(c for c in changes if c.section == "deliverables")
+    assert [i.text for i in deliverables.added] == ["Test plan"]
+    assert [i.text for i in deliverables.removed] == ["Agent and tool diagram"]
+    timing = next(c for c in changes if c.section == "milestones")
+    assert (timing.added[0].label, timing.added[0].text) == ("Session 1", "March")
+    moved = drafts.differences(
+        ProposalContent.model_validate(COMPLETE),
+        ProposalContent.model_validate({**COMPLETE, "deliverables": COMPLETE["deliverables"][::-1]}),
+    )
+    assert [(c.section, c.reordered, c.added, c.removed) for c in moved] == [("deliverables", True, [], [])]
+    same = ProposalContent.model_validate(COMPLETE)
+    assert drafts.differences(same, same) == []
+
+
+def _approved(admin_client, lead, **body) -> dict:
+    p = _create(admin_client, lead, content=COMPLETE, **body)
+    p = _move(admin_client, lead, p, "submit").json()
+    p = _move(admin_client, lead, p, "approve", note="Checked").json()
+    assert p["status"] == "approved", p
+    return p
+
+
+def test_a_new_version_leaves_the_approved_one_untouched(admin_client, lead, db, documents_on):
+    p = _approved(admin_client, lead, internal_notes="Отстъпка по телефона")
+    base = f"/api/admin/leads/{lead}/proposals"
+    stale = admin_client.post(f"{base}/{p['id']}/revise", json={"expected_revision": 1})
+    assert stale.status_code == 409 and stale.json()["code"] == "opportunity_stale"
+    before = db.execute(text("SELECT * FROM lead_proposal_versions")).mappings().one()
+    created = admin_client.post(f"{base}/{p['id']}/revise", json={"expected_revision": p["revision"]})
+    assert created.status_code == 201, created.text
+    new = created.json()
+    # A draft that starts from the approved text and continues its numbers, so the client never sees "version 1" twice.
+    assert new["status"] == "draft" and new["supersedes_id"] == p["id"] and new["current_version"] == 2
+    assert new["latest"]["content"] == p["latest"]["content"]
+    assert new["latest"]["internal_notes"] == "Отстъпка по телефона"
+    again = admin_client.post(f"{base}/{p['id']}/revise", json={"expected_revision": p["revision"]})
+    assert again.status_code == 409 and again.json()["code"] == "revision_exists"
+    draft_only = admin_client.post(f"{base}/{new['id']}/revise", json={"expected_revision": 1})
+    assert draft_only.json()["code"] == "proposal_not_approved"
+
+    changed = {**COMPLETE, "commercial": {**COMPLETE["commercial"], "pricing_basis": "New price"}}
+    new = _version(admin_client, lead, new, changed).json()
+    assert new["latest"]["internal_notes"] == "Отстъпка по телефона"  # not sent, so kept
+    # The comparison reaches back to the approved version of the earlier proposal.
+    diff = admin_client.get(f"{base}/{new['id']}/diff", params={"from": 1, "to": 3}).json()
+    assert [(c["group"], c["field"], c["after"]) for c in diff["changes"]] == [("price", "pricing_basis", "New price")]
+    assert admin_client.get(f"{base}/{new['id']}/diff", params={"from": 1, "to": 9}).status_code == 404
+
+    db.expire_all()
+    after = (
+        db.execute(text("SELECT * FROM lead_proposal_versions WHERE proposal_id = :p"), {"p": p["id"]}).mappings().one()
+    )
+    assert dict(before) == dict(after)
+    assert _version(admin_client, lead, p, COMPLETE).json()["code"] == "proposal_closed"
+    # Approving the new one needs the same human steps; then the earlier one is no longer the place to continue from.
+    new = _move(admin_client, lead, new, "submit").json()
+    new = _move(admin_client, lead, new, "approve", note="Checked").json()
+    assert new["status"] == "approved" and new["approved_version"] == 3
+    late = admin_client.post(f"{base}/{p['id']}/revise", json={"expected_revision": p["revision"]})
+    assert late.status_code == 409 and late.json()["code"] == "revision_newer"
+
+
+def test_staff_notes_are_append_only_too(admin_client, lead, db, documents_on):
+    _create(admin_client, lead, content=COMPLETE, internal_notes="Само за екипа")
+    with pytest.raises(DBAPIError, match="append-only"):
+        db.execute(text("UPDATE lead_proposal_versions SET internal_notes = 'x'"))
+    db.rollback()
+
+
+# --------------------------------------------------------------------------- documents
+
+SECRETS = {
+    "internal_notes": "ВЪТРЕШНО-бележка",
+    "change_note": "ВЪТРЕШНО-промяна",
+    "decision_note": "ВЪТРЕШНО-решение",
+    "opportunity": "ВЪТРЕШНО-възможност",
+    "lead_note": "ВЪТРЕШНО-коментар",
+}
+
+
+def test_the_clients_document_has_no_internal_text(admin_client, lead, db, admin_user, documents_on):
+    saved = admin_client.put(f"/api/admin/leads/{lead}/opportunity", json=_opportunity(notes=SECRETS["opportunity"]))
+    assert saved.status_code == 200, saved.text
+    admin_client.post(f"/api/admin/leads/{lead}/notes", json={"body": SECRETS["lead_note"]})
+    p = _create(admin_client, lead, generate=True)
+    done = admin_client.post(
+        f"/api/admin/leads/{lead}/proposals/{p['id']}/versions",
+        json={
+            "expected_revision": p["revision"],
+            "content": COMPLETE,
+            "change_note": SECRETS["change_note"],
+            "internal_notes": SECRETS["internal_notes"],
+        },
+    ).json()
+    done = _move(admin_client, lead, done, "submit").json()
+    done = _move(admin_client, lead, done, "approve", note=SECRETS["decision_note"]).json()
+    base = f"/api/admin/leads/{lead}/proposals/{p['id']}/document"
+    for locale, heading in (("bg", "Обхват"), ("en", "Scope")):
+        response = admin_client.get(base, params={"locale": locale})
+        assert response.status_code == 200, response.text
+        assert response.headers["content-type"] == "application/pdf"
+        assert (
+            response.headers["cache-control"] == "no-store" and "attachment" in response.headers["content-disposition"]
+        )
+        words = pdf_text.text(response.content)
+        assert heading in words and COMPLETE["scope"] in words
+        for secret in (*SECRETS.values(), "ВЪТРЕШНО", admin_user.full_name, "admin.test@example.com"):
+            assert secret not in words, secret
+    internal = pdf_text.text(admin_client.get(base, params={"audience": "internal"}).content)
+    assert SECRETS["internal_notes"] in internal and "Само за екипа" in internal
+    # The project copies `content`: staff notes are not in it either.
+    assert SECRETS["internal_notes"] not in json.dumps(done["latest"]["content"], ensure_ascii=False)
+    entries = db.scalars(select(AuditLog).where(AuditLog.action == "proposal.document_downloaded")).all()
+    assert len(entries) == 3 and "ВЪТРЕШНО" not in json.dumps([e.details for e in entries], ensure_ascii=False)
+
+
+def test_a_draft_document_says_that_it_is_one(admin_client, lead, documents_on):
+    p = _create(admin_client, lead, generate=True)
+    url = f"/api/admin/leads/{lead}/proposals/{p['id']}/document"
+    words = pdf_text.text(admin_client.get(url).content)
+    assert "Работен вариант: не е одобрен" in words
+    assert admin_client.get(url, params={"version": 9}).status_code == 404
+    assert admin_client.get(url, params={"audience": "public"}).status_code == 422
+
+
+def _document(content: dict, locale: str = "bg", title: str = "Оферта") -> ReportDocument:
+    lead = Lead(name="Мария Иванова", company="Примерна фирма ООД", locale=locale)
+    now = utcnow()
+    version = LeadProposalVersion(number=1, content=content, created_at=now)
+    proposal = LeadProposal(
+        id=uuid.uuid4(), kind="sow", title=title, status="approved", approved_version=1, approved_at=now
+    )
+    return documents.build(proposal, version, lead, locale=locale, audience="client")
+
+
+@pytest.mark.parametrize("locale", ["bg", "en"])
+def test_long_tables_continue_on_the_next_page_with_their_header(locale):
+    rows = 40
+    item = "Проверява и потвърждава съдържанието, снимките и цените на продуктите. " * 5
+    content = {
+        **COMPLETE,
+        "scope": "\n\n".join(f"Абзац {n}: ъгъл, щъркел, ѝ, „кавички“ – тире, №, €." for n in range(1, 41)),
+        "responsibilities": [{"party": "client", "item": f"Р{n}. {item}"} for n in range(1, rows + 1)],
+    }
+    title = "Много дълго заглавие на предложението за свързване на системите " * 3
+    document = _document(content, locale, title)
+    found = pdf_text.pages(render_pdf(document))
+    everything = " ".join(found)
+    # Every row and paragraph is there, once and whole.
+    for n in range(1, rows + 1):
+        assert everything.count(f"Р{n}. {item.strip()}") == 1, n
+    for n in range(1, 41):
+        assert f"Абзац {n}: ъгъл, щъркел, ѝ, „кавички“ – тире, №, €." in everything, n
+    assert " ".join(title.split()) in everything
+    header = documents.TEXTS[locale]["responsibilities"][0] + " " + documents.TEXTS[locale]["responsibilities"][1]
+    with_rows = [page for page in found if "Проверява и потвърждава" in page]
+    assert len(with_rows) >= 3 and all(header in page for page in with_rows)
+    assert ("Страница 1 от" if locale == "bg" else "Page 1 of") in found[0]
+
+
+@pytest.mark.parametrize("locale", ["bg", "en"])
+def test_the_file_states_its_language_and_its_title(locale):
+    pdf = render_pdf(_document(COMPLETE, locale, "Оферта за магазин"))
+    assert f"/Lang ({locale})".encode() in pdf
+    (info,) = [body for body in pdf_text._objects(pdf).values() if b"/Title" in body]
+    assert "Оферта за магазин".encode("utf-16-be") in pdf_text._literal(info)
+    assert b"/DisplayDocTitle true" in pdf
+
+
+def test_a_long_title_does_not_run_into_the_brand_and_a_heading_is_never_alone():
+    from app.reports.pdf import _header_title, _register_fonts
+
+    regular, bold = _register_fonts()
+    title = "Много дълго заглавие на предложението за свързване на магазина, склада и счетоводството"
+    fitted = _header_title(title, documents.BRAND, regular, bold)
+    assert fitted.endswith("…") and title.startswith(fitted[:-1])
+    brand = stringWidth(documents.BRAND, bold, 10.5)
+    assert 29 * mm + brand < A4[0] - 18 * mm - stringWidth(fitted, regular, 8.5)
+    assert _header_title("Кратко", documents.BRAND, regular, bold) == "Кратко"
+    assert _header_title("Щ" * 200, documents.BRAND, regular, bold).endswith("Щ…")
+    # Whatever stands above the table, its heading is on the page where the table starts.
+    rows = [{"party": "client", "item": "Първи ред на таблицата"}]
+    starts = set()
+    for lines in range(14, 40):
+        content = {**COMPLETE, "deliverables": ["Ред"] * lines, "responsibilities": rows}
+        for number, page in enumerate(pdf_text.pages(render_pdf(_document(content)))):
+            assert ("Отговорности" in page) == ("Първи ред на таблицата" in page), lines
+            if "Отговорности" in page:
+                starts.add(number)
+    assert starts == {0, 1}, "the section never reached the end of the first page"
+
+
+def test_a_document_that_is_too_long_is_refused_and_not_cut(admin_client, lead, documents_on, monkeypatch):
+    long = ["Много подробно описание на резултата. " * 13] * 40
+    names = ("deliverables", "assumptions", "exclusions", "dependencies", "facts")
+    with pytest.raises(ReportTooLarge):
+        render_pdf(_document({**COMPLETE, **{name: long for name in names}}))
+    # The same through the route, with a lower limit: a request this long would already be too large to send.
+    monkeypatch.setattr("app.reports.document.MAX_CHARACTERS", 200)
+    p = _create(admin_client, lead, content=COMPLETE)
+    response = admin_client.get(f"/api/admin/leads/{lead}/proposals/{p['id']}/document")
+    assert response.status_code == 422 and response.json()["code"] == "document_too_large"
+
+
+def test_only_administrators_get_documents_and_new_versions(admin_client, lead, db, documents_on):
+    p = _create(admin_client, lead, content=COMPLETE)
+    base = f"/api/admin/leads/{lead}/proposals/{p['id']}"
+    for role in ("editor", "viewer"):
+        other = staff_client(db, f"doc.{role}@example.com", role)
+        assert other.get(f"{base}/document").status_code == 403
+        assert other.get(f"{base}/diff", params={"from": 1, "to": 1}).status_code == 403
+        assert other.post(f"{base}/revise", json={"expected_revision": 1}).status_code == 403

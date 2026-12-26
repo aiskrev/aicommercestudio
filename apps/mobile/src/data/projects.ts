@@ -5,7 +5,8 @@ export const PROJECT_KINDS = ["website", "store", "automation", "support"] as co
 export type ProjectKind = (typeof PROJECT_KINDS)[number];
 export const isProjectKind = (value: unknown): value is ProjectKind => (PROJECT_KINDS as readonly unknown[]).includes(value);
 
-export const TOOL_KEYS = ["roi", "finder", "team", "readiness", "solution", "quote"] as const;
+/** Keys of the saved records; "enquiry" holds the results chosen for a request. */
+export const TOOL_KEYS = ["roi", "finder", "team", "readiness", "solution", "enquiry", "quote"] as const;
 export type ToolKey = (typeof TOOL_KEYS)[number];
 
 export interface Project {

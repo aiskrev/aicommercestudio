@@ -1,11 +1,12 @@
 import type { AdminDictionary } from "@/i18n/admin/bg";
+import { controlEn } from "@/i18n/admin/control";
 
 export const adminEn: AdminDictionary = {
-  meta: { title: "Administration", login: "Log in", dashboard: "Dashboard", leads: "Inquiries", lead: "Inquiry", ai: "AI approvals", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", operations: "AI operations", catalogue: "Service catalogue", staff: "Staff and roles", projects: "Projects", crm: "CRM" },
+  meta: { title: "Administration", login: "Log in", dashboard: "Dashboard", leads: "Inquiries", lead: "Inquiry", ai: "AI approvals", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", operations: "AI operations", catalogue: "Service catalogue", staff: "Staff and roles", projects: "Projects", crm: "CRM", control: "Control panel" },
   shell: {
     brand: "Administration",
     navLabel: "Administration",
-    nav: { dashboard: "Dashboard", leads: "Inquiries", ai: "AI approvals", operations: "AI operations", catalogue: "Catalogue", staff: "Staff and roles", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", projects: "Projects", crm: "CRM" },
+    nav: { dashboard: "Dashboard", leads: "Inquiries", ai: "AI approvals", operations: "AI operations", catalogue: "Catalogue", staff: "Staff and roles", activity: "Activity", analytics: "Statistics", compliance: "Legal requests", account: "Account and sessions", projects: "Projects", crm: "CRM", control: "Control panel" },
     logout: "Log out",
     loggingOut: "Logging out…",
     toSite: "← Back to the website",
@@ -124,6 +125,7 @@ export const adminEn: AdminDictionary = {
     syntheticTag: "synthetic",
   },
   lead: {
+    noCompany: "No company stated",
     back: "← All inquiries",
     backToList: "← Back to inquiries",
     panel: "Inquiry",
@@ -605,7 +607,6 @@ export const adminEn: AdminDictionary = {
       emailHint: "It must be a verified customer account. The system does not create accounts.",
       projectTitle: "Project title",
       summary: "Summary",
-      linkQuotation: "Start from the accepted quotation of this inquiry",
       submit: "Create the draft",
       created: "The draft is created.",
       existing: "Projects of this inquiry",
@@ -645,6 +646,24 @@ export const adminEn: AdminDictionary = {
     sendYourself: "Send it to the client yourself. Anyone who has the link can see the quotation.",
     withdrawNote: "Reason for withdrawing",
     withdraw: "Withdraw the quotation",
+  },
+  projectBrief: {
+    title: "Project summary from the client",
+    note: "Only the lines the client approved for sending. The numbers inform the conversation; they are not an approved price.",
+    goal: "Goal",
+    nextStep: "Preferred next step",
+    constraints: "Constraints",
+    questions: "The client doesn't know yet",
+    notStated: "not stated",
+    version: "version {version}",
+    groups: { entered: "Entered by the client", system: "Calculated or from a catalogue" },
+    origins: { estimate: "indicative", catalogue: "from the catalogue", demo: "example" },
+    checks: {
+      confirmed: "Recalculated, matches",
+      differs: "Does not match the recalculation",
+      not_checked: "Not recalculated",
+      other_version: "Older version of the tool",
+    },
   },
   quoteBasket: {
     title: "Quote request (basket)",
@@ -694,6 +713,7 @@ export const adminEn: AdminDictionary = {
     decidedBy: " by {name}",
     decidedAt: " on {date}",
   },
+  control: controlEn,
   analytics: {
     title: "Site statistics",
     description: "Anonymous visits and clicks, with no cookies and no IP address.",

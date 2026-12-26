@@ -9,6 +9,8 @@ import { ProcessStepper } from "@/components/future/ProcessStepper";
 import { ProductShowcase } from "@/components/future/ProductShowcase";
 import { ServiceComparison } from "@/components/future/ServiceComparison";
 import { CredibilityStrip } from "@/components/home/CredibilityStrip";
+import { FlaggedLink } from "@/components/home/FlaggedLink";
+import { GoalPicker } from "@/components/home/GoalPicker";
 import { ToolsPreview } from "@/components/home/ToolsPreview";
 import { revealGroup } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/CtaBand";
@@ -26,13 +28,19 @@ import { getContent, serviceByKey } from "@/content";
 import { veloraHomeCopy } from "@/content/velora-home";
 import type { FutureCardKey, ShowcaseKey } from "@/content/v5-types";
 import { localizePath } from "@/i18n/config";
+import { goalTexts } from "@/i18n/goals";
+import { ownProjectTexts } from "@/i18n/own-projects";
 import { getDictionary } from "@/i18n";
 import { resolveLocale } from "@/lib/params";
+import { goalLinks, TOOL_HELP_ANCHOR } from "@/lib/goal-links";
 import { SERVICE_PRICES } from "@/lib/prices";
 import { PROJECT_PACKAGES, packagePrice } from "@/lib/project-packages";
 import { quoteWithService, routes } from "@/lib/routes";
 import { buildMetadata, faqJsonLd } from "@/lib/seo";
 import { toolHrefs, toolMinutes } from "@/lib/tools";
+
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
@@ -60,7 +68,7 @@ const CARD_FROM: Record<FutureCardKey, string> = { website: "left", store: "righ
 
 /**
  * Homepage, Future Commerce (docs/FUTURE_COMMERCE_REDESIGN_REPORT.md), on the V5 tokens and components.
- * 1 interactive hero · 2 four service cards (details on hover and keyboard focus) · 3 tabbed product showcase ·
+ * 1 interactive hero with the quick choice by goal · 2 four service cards (details on hover and keyboard focus) · 3 tabbed product showcase ·
  * 4 service comparison (static ↔ CMS ↔ interactive ↔ store ↔ application) · 5 interactive process timeline ·
  * 6 integration flow · 7 package comparison · 8 AI workflow demo and the free tools · 9 engineering practices ·
  * 10 the founder (protected portrait, unchanged) · 11 FAQ · 12 final call to action. Light (paper) and dark
@@ -137,6 +145,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         primary={{ href: href(routes.services), label: fc.hero.primaryCta }}
         secondary={{ href: quoteHref, label: fc.hero.secondaryCta }}
         extra={<ConfiguratorEntry href={href(routes.configurator)} label={fc.hero.configureCta} variant="secondary" className="btn-lg" />}
+        goals={<GoalPicker locale={locale} text={goalTexts[locale]} links={goalLinks(locale)} unsureHref={`${href(routes.tools)}#${TOOL_HELP_ANCHOR}`} />}
         copy={velora}
         links={[
           { label: fc.services.cards[0].title, href: cardHref.website, icon: "layers" },
@@ -358,6 +367,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <div className="flex flex-wrap gap-x-5 pt-4">
               <ArrowLink href={href(routes.demoCentre)} label={home.tools.demosCta} />
               <ArrowLink href={href(routes.scenarios)} label={home.tools.scenariosCta} />
+              <FlaggedLink flag="ownProjects" href={href(routes.caseStudies)} label={ownProjectTexts[locale].homeLink} />
             </div>
           </div>
         </div>

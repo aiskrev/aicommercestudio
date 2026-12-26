@@ -14,6 +14,7 @@ import { ProcessSteps } from "@/components/home/ProcessSteps";
 import { RelatedTools } from "@/components/home/ToolsPreview";
 import { PriceTag } from "@/components/sections/PriceTag";
 import { ServiceCard } from "@/components/sections/ServiceCard";
+import { SeeExamples } from "@/components/sections/SeeExamples";
 import { ServiceConcept } from "@/components/sections/ServiceConcept";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Icon } from "@/components/ui/Icon";
@@ -48,6 +49,7 @@ import { SERVICE_PRICES } from "@/lib/prices";
 import { PROJECT_PACKAGES } from "@/lib/project-packages";
 import { contactWithService, quoteWithService, routes } from "@/lib/routes";
 import { buildMetadata, faqJsonLd, serviceJsonLd } from "@/lib/seo";
+import { SERVICE_EXAMPLES } from "@/lib/service-examples";
 import { SERVICE_TOOLS, toolHrefs, toolMinutes } from "@/lib/tools";
 import { workshopLinks } from "@/lib/workshop-links";
 import { workshopsForDomains } from "@/lib/workshops";
@@ -305,6 +307,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/uslug
             </li>
           ))}
         </ul>
+        <SeeExamples locale={locale} examples={SERVICE_EXAMPLES[service.key]} id="service-examples-title" />
       </Section>
 
       {/* ------------------------------------------------------------ technical checks */}

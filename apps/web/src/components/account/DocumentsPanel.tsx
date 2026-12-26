@@ -2,10 +2,12 @@
 
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
+import { DocumentReview, type SinceReview } from "@/components/account/DocumentReview";
 import { Alert, Button } from "@/components/ui/primitives";
 import type { Locale } from "@/i18n/config";
 import { projectTexts } from "@/i18n/projects";
 import { AccountError, projectsFetch } from "@/lib/account-api";
+import { accessLost, useFreshData } from "@/lib/use-fresh-data";
 
 type Approval = {
   id: string;
@@ -43,6 +45,7 @@ type Doc = {
   versions: Version[];
   comments: Comment[];
   can_add_version: boolean;
+  since_review?: SinceReview | null;
 };
 type Limits = {
   max_bytes: number;
@@ -65,7 +68,8 @@ const kilobytes = (bytes: number, locale: Locale) =>
  * The documents of one project (docs/PROJECT_DOCUMENTS.md). Hidden entirely while documents are switched off (the API
  * answers 404). The page only follows what the server says: which versions download, whether the person may decide,
  * whether an upload form is offered. A download is a plain link: the browser sends the session and the server
- * authorizes it; the bytes never pass through the page's code.
+ * authorizes it; the bytes never pass through the page's code. Like the project around it, the panel asks again when
+ * the person returns to the tab, so the overview never points to a decision that is not here.
  */
 export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Locale; projectId: string; /** Called after the person changed something, so the project's history can be reloaded. */ onActivity?: () => void }) {
   const t = projectTexts[locale].documents;
@@ -73,18 +77,42 @@ export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Loca
   const [view, setView] = useState<View | null>(null);
   const [state, setState] = useState<"loading" | "off" | "ready" | "failed">("loading");
 
+  // The number of the newest answer the panel waits for; a list asked for before the person's own change is older than it.
+  const newest = useRef(0);
+
   const load = useCallback(async () => {
+    const request = (newest.current += 1);
     try {
-      setView(await projectsFetch<View>(`/${projectId}/documents`, locale, network));
+      const next = await projectsFetch<View>(`/${projectId}/documents`, locale, network);
+      if (request !== newest.current) return;
+      setView(next);
       setState("ready");
     } catch (reason) {
-      setState(reason instanceof AccountError && reason.status === 404 ? "off" : "failed");
+      if (request !== newest.current) return;
+      if (accessLost(reason)) {
+        setView(null);
+        setState(reason instanceof AccountError && reason.status === 404 ? "off" : "failed");
+      } else {
+        // A lost connection keeps the list and what is being typed in it.
+        setState((current) => (current === "ready" ? current : "failed"));
+      }
     }
   }, [projectId, locale, network]);
+  const clear = useCallback(() => {
+    newest.current += 1;
+    setView(null);
+    setState("loading");
+  }, []);
+  useFreshData(load, clear);
 
   const changed = (next: View) => {
+    newest.current += 1;
     setView(next);
     onActivity?.();
+  };
+  // The project around the panel asks the server again and removes everything when the access is gone.
+  const failed = (reason: unknown) => {
+    if (accessLost(reason)) onActivity?.();
   };
 
   useEffect(() => {
@@ -107,12 +135,12 @@ export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Loca
       ) : (
         <ul className="grid gap-6" data-testid="documents-list">
           {view.documents.map((doc) => (
-            <DocumentCard key={doc.id} locale={locale} projectId={projectId} doc={doc} view={view} onChanged={changed} />
+            <DocumentCard key={doc.id} locale={locale} projectId={projectId} doc={doc} view={view} onChanged={changed} onFailed={failed} />
           ))}
         </ul>
       )}
       {view.limits.client_upload ? (
-        <UploadForm locale={locale} projectId={projectId} limits={view.limits} onChanged={changed} />
+        <UploadForm locale={locale} projectId={projectId} limits={view.limits} onChanged={changed} onFailed={failed} />
       ) : (
         <p className="text-body-sm text-fg-muted">{t.upload.closed}</p>
       )}
@@ -123,7 +151,7 @@ export function DocumentsPanel({ locale, projectId, onActivity }: { locale: Loca
 function Section({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
     <section className="grid min-w-0 gap-4 [overflow-wrap:anywhere] [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full [&>*]:min-w-0" aria-labelledby="p-documents" data-section="documents">
-      <h3 id="p-documents" className="t-h3">
+      <h3 id="p-documents" tabIndex={-1} className="t-h3 scroll-mt-24">
         {projectTexts[locale].documents.title}
       </h3>
       {children}
@@ -153,7 +181,9 @@ function problem(reason: unknown, locale: Locale, area: "upload" | "approval" | 
   return projectTexts[locale].network;
 }
 
-function DocumentCard({ locale, projectId, doc, view, onChanged }: { locale: Locale; projectId: string; doc: Doc; view: View; onChanged: (view: View) => void }) {
+type Callbacks = { onChanged: (view: View) => void; onFailed: (reason: unknown) => void };
+
+function DocumentCard({ locale, projectId, doc, view, onChanged, onFailed }: { locale: Locale; projectId: string; doc: Doc; view: View } & Callbacks) {
   const t = projectTexts[locale].documents;
   const latest = doc.versions[doc.versions.length - 1];
   return (
@@ -164,6 +194,17 @@ function DocumentCard({ locale, projectId, doc, view, onChanged }: { locale: Loc
           {t.categories[doc.category] ?? doc.category} · {doc.origin === "staff" ? t.from.team : t.from.client}
         </p>
       </header>
+      {doc.since_review && (
+        <DocumentReview
+          locale={locale}
+          projectId={projectId}
+          documentId={doc.id}
+          since={doc.since_review}
+          size={(bytes) => kilobytes(bytes, locale)}
+          onChanged={onChanged}
+          onFailed={onFailed}
+        />
+      )}
       <ol className="grid min-w-0 gap-3 [&>li]:min-w-0" data-testid="document-versions">
         {[...doc.versions].reverse().map((version) => (
           <li key={version.number} data-version={version.number} className="grid gap-1">
@@ -196,10 +237,10 @@ function DocumentCard({ locale, projectId, doc, view, onChanged }: { locale: Loc
         ))}
       </ol>
       {latest.approval?.state === "pending" && (
-        <ApprovalDecision locale={locale} projectId={projectId} approval={latest.approval} canDecide={view.can_decide} onChanged={onChanged} />
+        <ApprovalDecision locale={locale} projectId={projectId} approval={latest.approval} canDecide={view.can_decide} onChanged={onChanged} onFailed={onFailed} />
       )}
-      <Comments locale={locale} projectId={projectId} doc={doc} onChanged={onChanged} />
-      {doc.can_add_version && <UploadForm locale={locale} projectId={projectId} limits={view.limits} document={doc} onChanged={onChanged} />}
+      <Comments locale={locale} projectId={projectId} doc={doc} onChanged={onChanged} onFailed={onFailed} />
+      {doc.can_add_version && <UploadForm locale={locale} projectId={projectId} limits={view.limits} document={doc} onChanged={onChanged} onFailed={onFailed} />}
     </li>
   );
 }
@@ -220,10 +261,12 @@ function ApprovalLine({ locale, approval }: { locale: Locale; approval: Approval
   );
 }
 
-function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }: { locale: Locale; projectId: string; approval: Approval; canDecide: boolean; onChanged: (view: View) => void }) {
+function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged, onFailed }: { locale: Locale; projectId: string; approval: Approval; canDecide: boolean } & Callbacks) {
   const t = projectTexts[locale].documents.approval;
   const [comment, setComment] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
+  // The request the tick was given for: a newer version starts without it, while the typed comment stays.
+  const [confirmedFor, setConfirmedFor] = useState<string | null>(null);
+  const confirmed = confirmedFor === approval.id;
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
@@ -242,6 +285,7 @@ function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }:
       );
     } catch (reason) {
       setMessage({ tone: "error", text: problem(reason, locale, "approval") });
+      onFailed(reason);
     } finally {
       setBusy(null);
     }
@@ -256,9 +300,9 @@ function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }:
         </p>
       )}
       {canDecide ? (
-        <form className="grid max-w-2xl gap-3">
+        <form method="post" className="grid max-w-2xl gap-3">
           <label className="flex items-start gap-2 text-body-sm">
-            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1" />
+            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmedFor(event.target.checked ? approval.id : null)} className="mt-1" />
             <span>{t.statement}</span>
           </label>
           <label className="grid gap-1 text-body-sm">
@@ -282,10 +326,12 @@ function ApprovalDecision({ locale, projectId, approval, canDecide, onChanged }:
   );
 }
 
-function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; projectId: string; doc: Doc; onChanged: (view: View) => void }) {
+function Comments({ locale, projectId, doc, onChanged, onFailed }: { locale: Locale; projectId: string; doc: Doc } & Callbacks) {
   const t = projectTexts[locale].documents.comments;
   const latest = doc.versions[doc.versions.length - 1];
   const [body, setBody] = useState("");
+  // The version on the screen when the person began to write: a newer one can arrive before the comment is sent.
+  const [about, setAbout] = useState(latest.number);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
@@ -293,18 +339,20 @@ function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; proje
     event.preventDefault();
     setMessage(null);
     if (body.trim().length < 3) return setMessage({ tone: "error", text: t.tooShort });
+    const version = doc.versions.some((item) => item.number === about) ? about : latest.number;
     setBusy(true);
     try {
       onChanged(
         await projectsFetch<View>(`/${projectId}/documents/${doc.id}/comments`, locale, projectTexts[locale].network, {
           method: "POST",
-          body: { version: latest.number, body: body.trim() },
+          body: { version, body: body.trim() },
         }),
       );
       setBody("");
       setMessage({ tone: "success", text: t.sent });
     } catch (reason) {
       setMessage({ tone: "error", text: problem(reason, locale, "comment") });
+      onFailed(reason);
     } finally {
       setBusy(false);
     }
@@ -328,10 +376,18 @@ function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; proje
           ))}
         </ul>
       )}
-      <form onSubmit={send} className="grid max-w-2xl gap-2">
+      <form method="post" onSubmit={send} className="grid max-w-2xl gap-2">
         <label className="grid gap-1 text-body-sm">
           <span>{t.add}</span>
-          <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={2000} rows={2} />
+          <textarea
+            value={body}
+            onChange={(event) => {
+              if (!body) setAbout(latest.number);
+              setBody(event.target.value);
+            }}
+            maxLength={2000}
+            rows={2}
+          />
         </label>
         <div>
           <Button type="submit" size="sm" variant="secondary" loading={busy}>
@@ -344,7 +400,7 @@ function Comments({ locale, projectId, doc, onChanged }: { locale: Locale; proje
   );
 }
 
-function UploadForm({ locale, projectId, limits, document, onChanged }: { locale: Locale; projectId: string; limits: Limits; document?: Doc; onChanged: (view: View) => void }) {
+function UploadForm({ locale, projectId, limits, document, onChanged, onFailed }: { locale: Locale; projectId: string; limits: Limits; document?: Doc } & Callbacks) {
   const t = projectTexts[locale].documents;
   const input = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
@@ -377,6 +433,7 @@ function UploadForm({ locale, projectId, limits, document, onChanged }: { locale
       if (input.current) input.current.value = "";
     } catch (reason) {
       setMessage({ tone: "error", text: problem(reason, locale, "upload") });
+      onFailed(reason);
     } finally {
       setBusy(false);
     }
@@ -385,12 +442,12 @@ function UploadForm({ locale, projectId, limits, document, onChanged }: { locale
   const types = limits.extensions.map((item) => item.extension).join(", ");
   const accept = limits.extensions.map((item) => item.extension).join(",");
   return (
-    <form onSubmit={send} className="grid min-w-0 max-w-2xl gap-3 rounded-lg border border-line p-3 [&_label]:min-w-0" data-testid={document ? "document-version-form" : "document-upload-form"}>
+    <form method="post" onSubmit={send} className="grid min-w-0 max-w-2xl gap-3 rounded-lg border border-line p-3 [&_label]:min-w-0" data-testid={document ? "document-version-form" : "document-upload-form"}>
       <h4 className="font-semibold">{document ? t.upload.newVersion : t.upload.title}</h4>
       {!document && <p className="text-body-sm text-fg-muted">{t.upload.lead}</p>}
-      <label className="grid gap-1 text-body-sm">
+      <label className="grid grid-cols-1 gap-1 text-body-sm">
         <span>{t.upload.file}</span>
-        <input ref={input} type="file" accept={accept} />
+        <input ref={input} type="file" className="w-full min-w-0" accept={accept} />
       </label>
       {!document && (
         <>

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -189,6 +189,72 @@ describe("DocumentsPanel", () => {
     const [url, init] = fetchMock.mock.calls[1];
     expect(url).toBe(`/api/projects/${PROJECT}/documents/${DOC}/versions`);
     expect((init.headers as Headers).get("X-Expected-Version")).toBe("1");
+  });
+});
+
+describe("returning to the tab", () => {
+  const show = () => act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+  const second = {
+    ...VIEW,
+    documents: [{ ...VIEW.documents[0], versions: [version({ approval: { ...pending, state: "superseded" } }), version({ number: 2, note: "Втори вариант", approval: { ...pending, id: "second", version: 2 } })] }],
+  };
+
+  it("keeps the list and the typed comment when only the connection is lost", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation(() => reply(200, VIEW));
+    render(<DocumentsPanel locale="bg" projectId={PROJECT} />);
+    await user.type(within(await screen.findByTestId("document-comments")).getByRole("textbox"), "Недовършен");
+    fetchMock.mockImplementation(() => reply(502, {}));
+    await show();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(within(screen.getByTestId("document-comments")).getByRole("textbox")).toHaveValue("Недовършен");
+    expect(screen.queryByText(t.failed)).toBeNull();
+  });
+
+  it("removes the list when the access is gone", async () => {
+    fetchMock.mockImplementation(() => reply(200, VIEW));
+    render(<DocumentsPanel locale="bg" projectId={PROJECT} />);
+    await screen.findByTestId("documents-list");
+    fetchMock.mockImplementation(() => reply(401, { code: "not_authenticated" }));
+    await show();
+    await waitFor(() => expect(screen.queryByTestId("documents-list")).toBeNull());
+    expect(document.body.textContent).not.toContain("Дизайн на сайта");
+  });
+
+  it("does not carry the confirmation given for one version over to a newer one, and names the version a comment was begun for", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation(() => reply(200, VIEW));
+    render(<DocumentsPanel locale="bg" projectId={PROJECT} />);
+    const card = await screen.findByTestId("approval-request");
+    await user.click(within(card).getByRole("checkbox"));
+    await user.type(within(screen.getByTestId("document-comments")).getByRole("textbox"), "Логото е малко");
+    fetchMock.mockImplementation(() => reply(200, second));
+    await show();
+    await screen.findByText("Втори вариант");
+    expect(within(screen.getByTestId("approval-request")).getByRole("checkbox")).not.toBeChecked();
+    await user.click(within(screen.getByTestId("approval-request")).getByRole("button", { name: t.approval.approve }));
+    expect(await screen.findByText(t.approval.confirmNeeded)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await user.click(within(screen.getByTestId("document-comments")).getByRole("button", { name: t.comments.send }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({ version: 1, body: "Логото е малко" });
+  });
+
+  it("does not put an older list over the person's own decision", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementation(() => reply(200, VIEW));
+    render(<DocumentsPanel locale="bg" projectId={PROJECT} />);
+    const card = await screen.findByTestId("approval-request");
+    await user.click(within(card).getByRole("checkbox"));
+    let late: (response: Response) => void = () => undefined;
+    const decided = { ...VIEW, documents: [{ ...VIEW.documents[0], versions: [version({ approval: { ...pending, state: "approved", decided_at: "2026-11-10T12:00:00Z", decided_by: "you" } })] }] };
+    fetchMock.mockImplementation((_url: string, init: RequestInit) => (init.method === "POST" ? reply(200, decided) : new Promise<Response>((resolve) => (late = resolve))));
+    await show();
+    await user.click(within(card).getByRole("button", { name: t.approval.approve }));
+    await waitFor(() => expect(screen.queryByTestId("approval-request")).toBeNull());
+    await act(async () => late(await reply(200, VIEW)));
+    expect(screen.queryByTestId("approval-request")).toBeNull();
+    expect(screen.getByText(t.approval.approved)).toBeInTheDocument();
   });
 });
 

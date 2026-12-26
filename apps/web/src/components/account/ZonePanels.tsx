@@ -173,7 +173,7 @@ function ProfileForm({ locale }: { locale: Locale }) {
     ["email", t.invoiceEmail, true],
   ];
   return (
-    <form key={data?.legal_name ?? "new"} onSubmit={save} className="max-w-md space-y-4">
+    <form method="post" key={data?.legal_name ?? "new"} onSubmit={save} className="max-w-md space-y-4">
       <h2 className="text-xl font-semibold">{t.profileTitle}</h2>
       <p className="text-sm">{t.profileNote}</p>
       <Failure text={error} />
@@ -256,7 +256,7 @@ export function ZoneSupport({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={send} className="space-y-4">
+      <form method="post" onSubmit={send} className="space-y-4">
         <div>
           <label htmlFor="zone-kind" className="field-label">
             {t.requestKind}
@@ -324,7 +324,7 @@ export function ZoneMembers({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={invite} className="space-y-4">
+      <form method="post" onSubmit={invite} className="space-y-4">
         <h2 className="text-xl font-semibold">{t.inviteTitle}</h2>
         <div>
           <label htmlFor="zone-invite-email" className="field-label">

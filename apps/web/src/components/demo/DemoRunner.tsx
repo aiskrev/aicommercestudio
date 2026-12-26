@@ -2,7 +2,7 @@
 
 import { type FormEvent, useId, useRef, useState } from "react";
 
-import { Alert, Button } from "@/components/ui/primitives";
+import { Alert, Button, buttonClass } from "@/components/ui/primitives";
 import type { Locale } from "@/i18n/config";
 import { demoTexts } from "@/i18n/demos";
 
@@ -83,7 +83,7 @@ export function DemoRunner({
 
   return (
     <div className="grid gap-10" data-testid="demo-runner" data-scenario={scenario}>
-      <form onSubmit={run} className="card grid gap-6 p-6" aria-describedby={`${id}-badge`}>
+      <form method="post" onSubmit={run} className="card grid gap-6 p-6" aria-describedby={`${id}-badge`}>
         <p id={`${id}-badge`} className="flex flex-wrap items-center gap-2 text-body-sm">
           <span className="badge badge-warning" data-testid="demo-badge">
             {t.badge}
@@ -200,15 +200,15 @@ export function DemoRunner({
               <div>
                 <h3 className="t-h3">{t.result.nextTitle}</h3>
                 <p className="mt-3 flex flex-wrap gap-3">
-                  <a className="btn btn-secondary" href={next.serviceHref}>
+                  <a className={buttonClass("secondary")} href={next.serviceHref}>
                     {t.result.service}
                   </a>
                   {next.packages && (
-                    <a className="btn btn-secondary" href={next.packagesHref}>
+                    <a className={buttonClass("secondary")} href={next.packagesHref}>
                       {t.result.packages}
                     </a>
                   )}
-                  <a className="btn btn-primary" href={next.contactHref}>
+                  <a className={buttonClass("primary")} href={next.contactHref}>
                     {t.result.contact}
                   </a>
                 </p>

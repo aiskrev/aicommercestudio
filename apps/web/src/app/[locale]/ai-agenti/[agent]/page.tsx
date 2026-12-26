@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { VeloraBackdrop } from "@/components/velora/VeloraBackdrop";
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { LIBRARY_ICONS } from "@/components/tools/team/AgentCard";
@@ -10,13 +11,18 @@ import { fill } from "@/components/tools/team/TeamControls";
 import { Icon } from "@/components/ui/Icon";
 import { Alert, ButtonLink, Container, Eyebrow, Section, cx } from "@/components/ui/primitives";
 import { getContent } from "@/content";
+import { briefTexts } from "@/i18n/brief";
 import { isLocale, localizePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
 import { AGENT_SLUGS, LIBRARY_KEYS, type LibraryKey, type RiskLevel, agentBySlug, agentText, libraryEntry, libraryWorkflow, workflowText } from "@/lib/agent-library";
 import { resolveLocale } from "@/lib/params";
+import { agentFacts } from "@/lib/project-brief-adapters";
 import { contactWithService, routes } from "@/lib/routes";
 import { buildMetadata } from "@/lib/seo";
 import { isToolAvailable, toolByKey, toolHrefs } from "@/lib/tools";
+
+/** Made again when the server starts, so the optional parts that are switched on are in the HTML (lib/switch-refresh.ts). */
+export const revalidate = 3600;
 
 export const dynamicParams = false;
 
@@ -130,6 +136,7 @@ export default async function AgentPage({ params }: PageProps<"/[locale]/ai-agen
               </Link>
             )}
           </div>
+          <AddToBrief locale={locale} tool="agents" merge label={briefTexts[locale].addAgent} facts={agentFacts(key)} className="mt-6" />
           {!entry.inTeam && <p className="mt-4 max-w-3xl text-sm text-fg-muted">{d.libraryOnly}</p>}
         </Container>
       </div>

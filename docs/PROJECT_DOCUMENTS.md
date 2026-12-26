@@ -25,6 +25,12 @@ prerequisite is off, and refuses `PROJECT_UPLOADS_ENABLED` while `release_gates.
   `rejected`, `withdrawn`, `superseded`. One open request per version.
 * **Comment**: feedback on a published version, from the customer or the team.
 
+**Since your last review.** A member marks the version they have read (`document_reviews`, one row per member and
+document). After that the document says what is new for them: newer versions with their notes, a changed name, type or
+size, whether the content is the same file, new comments by the team, and that the version they marked was withdrawn.
+Marking is not approving: it is personal, any member may do it, and it changes nothing for the others. Files are
+compared by name, type, size and checksum; their text is not compared.
+
 Tables `project_documents`, `project_document_versions`, `document_approvals`, `document_comments` (migration `0029`,
 local only until a release is approved). The API role can read, add and update; it cannot delete. The runtime role has no
 access.
@@ -36,6 +42,7 @@ access.
 | See published documents of their own project | yes | yes | – | – |
 | Download a published version | yes | yes | – | – |
 | Approve or reject a version (once) | yes | no (403) | – | – |
+| Mark a published version as reviewed (for themselves) | yes | yes | – | – |
 | Comment on a published version | yes | yes | yes | no |
 | Upload (brief, feedback, other), when enabled | yes | yes | – | – |
 | Upload, publish, withdraw, scan, ask for a decision, archive | – | – | yes | no (403) |
@@ -103,7 +110,7 @@ off in production, and the test stacks turn them on only with synthetic data.
 
 ## Tests
 
-* `apps/api/tests/test_project_documents.py` (62 tests): flags and the gate, draft visibility, publication, tenants,
+* `apps/api/tests/test_project_documents.py` (112 tests): flags and the gate, draft visibility, publication, tenants,
   roles, sessions, oversized and invalid files (by name and by content), file names and storage keys, versions,
   duplicates and conflicts, scanning, approvals (record, repeat, contradiction, superseded, withdrawn), simultaneous
   decisions, feedback, the access log, retention, export and erasure, database rules and grants.

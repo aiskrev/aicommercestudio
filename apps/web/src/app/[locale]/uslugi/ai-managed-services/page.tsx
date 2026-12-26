@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { VeloraBackdrop } from "@/components/velora/VeloraBackdrop";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { ValueReportExample } from "@/components/reports/ValueReportExample";
 import { AiOpsDiagram } from "@/components/sections/AiOpsDiagram";
 import { Faq } from "@/components/sections/Faq";
 import { PriceTag } from "@/components/sections/PriceTag";
@@ -377,6 +378,7 @@ export default async function AiManagedServicesPage({ params }: PageProps<"/[loc
         </ul>
         <h3 className="t-h3 mt-12">{page.portal.principlesTitle}</h3>
         <CheckList items={page.portal.principles} className="mt-5 max-w-3xl" />
+        <ValueReportExample locale={locale} />
       </Section>
 
       {/* 9. onboarding */}

@@ -8,6 +8,7 @@ import {
   CAPABILITIES, COMPOSITION_RULES, type CompositionRule, INTEGRATION_CATEGORIES, OBJECTIVES, SENSITIVITIES, SOLUTION_MODEL_VERSION, SOLUTION_STEPS, SOLUTION_WORKFLOWS, STAGES, type SolutionConfig, WORKFLOW_CAPABILITY,
   allowedApprovals, architecture, assessComplexity, humanApprovalPoints, integrationRequirements, isComplete, minimumApproval, normaliseSolution, proposedAgents, redactionRequired, relatedServices, roadmap, securityConsiderations, stepIssues,
 } from "@/core/generated/solution";
+import { AddToEnquiry } from "@/features/enquiry/AddToEnquiry";
 import { componentText, texts, toSolutionForm, withWorkflow } from "@/features/solution/model";
 import { useApp } from "@/ui/app-context";
 import { Bullets, Card, Choice, Disclosure, ErrorText, KeyValue, Notice, Screen, Section, Txt } from "@/ui/kit";
@@ -74,6 +75,7 @@ export default withProject(function Solution({ project, records }) {
           <KeyValue label={r.complexityTitle} value={`${c.team.complexity[level.band]}, ${fill(r.pointsLabel, { points: level.points })}`} />
           <KeyValue label={r.kpiLabel} value={x.objectives[config.objective!].kpi} />
         </Card>
+        <AddToEnquiry project={project} records={records} tool="solution" draft={form} />
         <Section title={r.diagramTitle} text={r.diagramNote}>
           {STAGES.filter((stage) => parts.some((p) => p.stage === stage)).map((stage, i) => (
             <Card key={stage}>

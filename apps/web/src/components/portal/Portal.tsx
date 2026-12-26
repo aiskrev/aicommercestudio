@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
+import { PortalReports } from "@/components/portal/PortalReports";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { type PortalDictionary } from "@/i18n/portal";
+import { valueReportTexts } from "@/i18n/value-report";
+import { useFreshData } from "@/lib/use-fresh-data";
 
 /**
  * Read-only client portal. The organisation always comes from the authenticated session on the
  * server; nothing here takes or sends an organisation id. Sign-in is password, then a TOTP code.
  */
 
-type View = "loading" | "unavailable" | "login" | "mfa" | "app";
+type View = "loading" | "failed" | "unavailable" | "login" | "mfa" | "app";
 
 const CSRF_COOKIE = "acs_portal_csrf";
 
@@ -63,7 +66,7 @@ function Card({ title, children, testId }: { title: string; children: ReactNode;
   );
 }
 
-interface Dashboard { organization: string; agents_by_status: Record<string, number>; open_incidents: number; evaluations: number; telemetry: { connected: boolean } }
+interface Dashboard { organization: string; agents_by_status: Record<string, number>; open_incidents: number; evaluations: number; telemetry: { connected: boolean }; reports?: boolean }
 interface Agent { name: string; status: string; environment: string; approved_version: number | null }
 interface Evaluation { agent: string; dataset: string; dataset_version: number; agent_version: number; passed: number; total: number; simulated: boolean; finished_at: string }
 interface Incident { number: number; title: string; severity: string; impact: string; status: string; client_summary: string | null; detected_at: string; resolved_at: string | null }
@@ -71,17 +74,25 @@ interface Incident { number: number; title: string; severity: string; impact: st
 type PortalData = { dashboard: Dashboard; agents: Agent[]; evaluations: Evaluation[]; incidents: Incident[] };
 type Loaded = { view: View; data?: PortalData };
 
-/** The session decides what is shown: unavailable (portal off), sign-in, second factor or the data. */
+/** The answers that say something about the access itself: the session is over (401) or the portal is off (404). */
+const refused = (response: Response) => response.status === 401 || response.status === 404;
+
+/**
+ * The session decides what is shown: unavailable (portal off), sign-in, second factor or the data. Every other failure
+ * (a server error, a limit, no network) is thrown: it says nothing about the session.
+ */
 async function fetchAll(): Promise<Loaded> {
-  const response = await call("/dashboard");
-  if (response.status === 404) return { view: "unavailable" };
-  if (response.status === 401) {
-    const body = await response.json().catch(() => ({}));
+  const first = await call("/dashboard");
+  const responses = first.ok ? [first, ...(await Promise.all(["/agents", "/evaluations", "/incidents"].map((path) => call(path))))] : [first];
+  const refusal = responses.find(refused);
+  if (refusal?.status === 404) return { view: "unavailable" };
+  if (refusal) {
+    const body = await refusal.json().catch(() => ({}));
     return { view: body.code === "portal_mfa_required" ? "mfa" : "login" };
   }
-  if (!response.ok) return { view: "login" };
-  const [agents, evaluations, incidents] = await Promise.all(["/agents", "/evaluations", "/incidents"].map((p) => call(p).then((r) => r.json())));
-  return { view: "app", data: { dashboard: await response.json(), agents, evaluations, incidents } };
+  if (responses.some((response) => !response.ok)) throw new Error("The portal did not answer.");
+  const [dashboard, agents, evaluations, incidents] = await Promise.all(responses.map((response) => response.json()));
+  return { view: "app", data: { dashboard, agents, evaluations, incidents } };
 }
 
 export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en" }) {
@@ -92,15 +103,34 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
   const language = useLanguageSwitch(locale);
   const date = (v: string) => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "bg-BG", { dateStyle: "medium" }).format(new Date(v));
 
+  // The number of the newest state. An answer that was asked for earlier, for example before a sign-out, is dropped.
+  const newest = useRef(0);
+
   const apply = useCallback((result: Loaded) => {
-    if (result.data) setData(result.data);
+    newest.current += 1;
+    setData(result.data ?? null);
     setView(result.view);
+    if (result.data) setError(null);
   }, []);
-  const load = useCallback(() => fetchAll().then(apply), [apply]);
+  // Only a refusal empties the page. Without an answer it stays as it is, or offers another try when it shows nothing.
+  const load = useCallback(async () => {
+    const request = (newest.current += 1);
+    const result = await fetchAll().catch(() => null);
+    if (request !== newest.current) return;
+    if (result) apply(result);
+    else setView((current) => (current === "loading" ? "failed" : current));
+  }, [apply]);
+  const clear = useCallback(() => apply({ view: "loading" }), [apply]);
+  useFreshData(load, clear);
+  const ended = useCallback(() => {
+    apply({ view: "login" });
+    setError(t.sessionExpired);
+  }, [apply, t.sessionExpired]);
 
   useEffect(() => {
-    fetchAll().then(apply);
-  }, [apply]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
   async function signIn(event: FormEvent) {
     event.preventDefault();
@@ -118,20 +148,44 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
     setError(null);
     const response = await call("/login/mfa", { method: "POST", body: JSON.stringify({ code: form.code }) });
     setForm({ ...form, code: "" });
-    if (response.ok) return load();
+    if (response.ok) {
+      setView("loading");
+      return load();
+    }
     setError(response.status === 401 ? t.sessionExpired : t.invalidCode);
     if (response.status === 401) setView("login");
   }
 
   async function signOut() {
-    await call("/logout", { method: "POST" });
-    setData(null);
-    setView("login");
+    setError(null);
+    const response = await call("/logout", { method: "POST" }).catch(() => null);
+    // The sign-in form means that the session is over; while the server has not said so, the page does not claim it.
+    if (!response || !(response.ok || refused(response))) return setError(t.signOutFailed);
+    apply({ view: "login" });
   }
 
   const errorBox = error && <p role="alert" className="rounded-lg border border-line-strong bg-surface-1 px-3 py-2 text-sm text-danger">{error}</p>;
 
   if (view === "loading") return <Shell t={t} onLanguage={language}><p className="text-fg-muted">…</p></Shell>;
+  if (view === "failed") {
+    return (
+      <Shell t={t} onLanguage={language}>
+        <Card title={t.loadFailed} testId="portal-failed">
+          <p role="alert" className="mb-4 text-sm text-fg-secondary">{t.loadFailedText}</p>
+          <button
+            type="button"
+            className="btn btn-md btn-primary"
+            onClick={() => {
+              clear();
+              void load();
+            }}
+          >
+            {t.retry}
+          </button>
+        </Card>
+      </Shell>
+    );
+  }
   if (view === "unavailable") {
     return (
       <Shell t={t} onLanguage={language}>
@@ -144,14 +198,14 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
       <Shell t={t} onLanguage={language}>
         <Card title={view === "login" ? t.signIn : t.verify}>
           {view === "login" ? (
-            <form onSubmit={signIn} className="grid max-w-sm gap-3" data-testid="portal-login">
+            <form method="post" onSubmit={signIn} className="grid max-w-sm gap-3" data-testid="portal-login">
               <label className="grid gap-1.5 text-sm text-fg-secondary">{t.email}<input className="field" type="email" autoComplete="username" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
               <label className="grid gap-1.5 text-sm text-fg-secondary">{t.password}<input className="field" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
               {errorBox}
               <button type="submit" className="btn btn-md btn-primary">{t.signIn}</button>
             </form>
           ) : (
-            <form onSubmit={verify} className="grid max-w-sm gap-3" data-testid="portal-mfa">
+            <form method="post" onSubmit={verify} className="grid max-w-sm gap-3" data-testid="portal-mfa">
               <label className="grid gap-1.5 text-sm text-fg-secondary">{t.code}<input className="field font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></label>
               {errorBox}
               <button type="submit" className="btn btn-md btn-primary">{t.verify}</button>
@@ -169,6 +223,7 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
         <p className="text-lg text-fg" data-testid="portal-organization">{d.dashboard.organization}</p>
         <button type="button" className="btn btn-sm btn-secondary" onClick={signOut}>{t.signOut}</button>
       </div>
+      {errorBox}
       <p className="rounded-lg border border-line-default bg-surface-1 px-4 py-3 text-sm text-fg-secondary" role="note" data-testid="portal-not-connected">{t.notConnected}</p>
       <p className="text-xs text-fg-subtle">{t.readOnly}</p>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -176,6 +231,11 @@ export function Portal({ t, locale }: { t: PortalDictionary; locale: "bg" | "en"
         <Card title={t.openIncidents}><p className="text-3xl font-bold text-fg">{d.dashboard.open_incidents}</p></Card>
         <Card title={t.evaluationCount}><p className="text-3xl font-bold text-fg">{d.dashboard.evaluations}</p></Card>
       </div>
+      {d.dashboard.reports && (
+        <Card title={valueReportTexts[locale].list.title}>
+          <PortalReports locale={locale} request={call} onEnded={ended} />
+        </Card>
+      )}
       <Card title={t.agents} testId="portal-agents">
         {d.agents.length === 0 ? <p className="text-sm text-fg-muted">{t.noAgents}</p> : (
           <ul className="grid gap-2 text-sm">
@@ -257,13 +317,13 @@ export function Enrolment({ t, locale, purpose }: { t: PortalDictionary; locale:
             <Link className="text-brand hover:underline" href="/portal">{t.goSignIn}</Link>
           </div>
         ) : !secret ? (
-          <form onSubmit={start} className="grid max-w-sm gap-3">
+          <form method="post" onSubmit={start} className="grid max-w-sm gap-3">
             <label className="grid gap-1.5 text-sm text-fg-secondary">{t.password}<input className="field" type="password" autoComplete="new-password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} /><span className="text-xs text-fg-subtle">{t.passwordHint}</span></label>
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <button type="submit" className="btn btn-md btn-primary">{t.setPassword}</button>
           </form>
         ) : (
-          <form onSubmit={confirm} className="grid max-w-md gap-3">
+          <form method="post" onSubmit={confirm} className="grid max-w-md gap-3">
             <p className="text-sm text-fg-secondary">{t.enrolText}</p>
             <p className="text-sm text-fg-muted">{t.secret}: <code className="break-all font-mono text-fg" data-testid="portal-secret">{secret}</code></p>
             <label className="grid gap-1.5 text-sm text-fg-secondary">{t.code}<input className="field font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} /></label>

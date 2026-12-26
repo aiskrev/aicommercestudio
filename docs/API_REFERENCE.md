@@ -290,8 +290,8 @@ an amount; prices are read from the published schedule on the server and are ind
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/public/configurator/meta` | `{model_version, schedule_version}`; `Cache-Control: no-store`. |
-| POST | `/api/public/configurator/review` | `{model_version, answers}` → the deterministic review: `{model_version, schedule_version, currency, owner_approval, tax_treatment, binding: false, package, service, delivery, items[{kind, key, reason, band{unit, from, typical} \| null}], included[], unpriced[], assumptions[], exclusions[], totals{one_time_from, monthly_from, primary_priced}, human_review{required: true, reasons[]}}`. `answers` holds enumerations and booleans only (unknown fields are refused). 422 `unsupported_combination` (`errors[].type` = the rule, for example `feature_not_for_type:shipping`), 422 `configurator_model` for a stale `model_version`; own rate limit (`CONFIGURATOR_REVIEW_RATE_LIMIT`). Stores nothing. |
-| POST | `/api/public/configurator/submissions` → 201 | `{model_version, answers, submission_id (UUID), locale, goals?, special_requirements?, name, email, company, phone?, privacy_acknowledged: true, marketing_consent (default false), website (honeypot), form_token}` → `{status, reference, message}`. Creates one lead per `submission_id` (`inquiry_type = quote`, `source = project_configurator`) with the review computed on the server; the same `submission_id` again answers 200 with the first reference and creates nothing. 400 `form_token_invalid` / `spam_suspected`; contact-form rate limit. |
+| POST | `/api/public/configurator/review` | `{model_version, answers}` → the deterministic review: `{model_version, schedule_version, currency, owner_approval, tax_treatment, binding: false, package, service, delivery, items[{kind, key, reason, band{unit, from, typical} \| null}], included[], unpriced[], assumptions[], exclusions[], totals{one_time_from, monthly_from, primary_priced}, human_review{required: true, reasons[]}}`. `answers` holds enumerations and booleans only (unknown fields are refused). 422 `unsupported_combination` (`errors[].type` = the rule, for example `feature_not_for_type:shipping`), 422 `configurator_model` for a stale `model_version`; own rate limit (`CONFIGURATOR_REVIEW_RATE_LIMIT`). Stores nothing. The response also has `explanation{why[], drivers[{key, effect, item, switches_package}], open_questions[], scopes[{key, answers, added[], removed[], package, delivery, items[], unpriced[], totals}]}`; keys only, no text. |
+| POST | `/api/public/configurator/submissions` → 201 | `{model_version, answers, submission_id (UUID), locale, goals?, special_requirements?, name, email, company, phone?, privacy_acknowledged: true, marketing_consent (default false), website (honeypot), form_token}` → `{status, reference, message}`. Creates one lead per `submission_id` (`inquiry_type = quote`, `source = project_configurator`) with the review computed on the server; the same `submission_id` again answers 200 with the first reference and creates nothing. 400 `form_token_invalid` / `spam_suspected`; contact-form rate limit. Optional `schedule_version` (of the review the visitor read): 409 `price_schedule_changed` when the published schedule is another one, unless this `submission_id` is already stored. |
 
 Model, rules and the page: [PROJECT_CONFIGURATOR.md](PROJECT_CONFIGURATOR.md).
 
@@ -333,10 +333,11 @@ never in a URL. The system sends nothing: staff send the link themselves.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| POST | `/api/public/quotations/view` | `{token}` → `{reference, status, kind, title, company, locale, published_at, valid_until, version, content, decision, open}`. `content` is the approved version, or null once withdrawn. Counts as a view. 404 `quotation_not_found` for an unknown link; own rate limit. |
+| POST | `/api/public/quotations/view` | `{token}` → `{reference, status, kind, title, company, locale, published_at, valid_until, version, content, decision, open}`. `content` is the approved version, or null once withdrawn or `superseded` by a newer version; `document` says whether a PDF is offered. Counts as a view. 404 `quotation_not_found` for an unknown link; own rate limit. |
 | POST | `/api/public/quotations/decision` | `{token, decision: accept\|decline, name, note?, confirmed: true}` → the same view. Records the answer once; the same answer again changes nothing; 409 `quotation_closed` for a different answer, a withdrawn or an expired quotation; 404, 422 and the stricter rate limit as above. |
+| POST | `/api/public/quotations/document` | `{token}` → the approved text as a PDF. Needs `PROPOSAL_DOCUMENTS_ENABLED` too (404 otherwise); own rate limit; 409 `quotation_closed` once withdrawn or superseded. |
 | GET | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation` | Administrator. The latest quotation of the proposal (status, version, validity, views, answer) or null. The link is never returned. |
-| POST | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation` → 201 | Administrator. `{expected_revision, valid_until?}` → `{token, quotation}`; the link token is shown once. 409 `proposal_not_approved`, `quotation_exists`, `quotation_accepted`, `opportunity_stale`; 422 `validity_in_the_past`. |
+| POST | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation` → 201 | Administrator. `{expected_revision, valid_until?, other_live?: replace\|keep}` → `{token, quotation}`; the link token is shown once. 409 `other_quotation_live`, `earlier_accepted`, `proposal_not_approved`, `quotation_exists`, `quotation_accepted`, `opportunity_stale`; 422 `validity_in_the_past`. |
 | POST | `/api/admin/leads/{lead_id}/proposals/{proposal_id}/quotation/withdraw` | Administrator. `{expected_revision, note}` → the quotation. 409 `quotation_closed`, `opportunity_stale`; 404 `quotation_not_found`. |
 
 Pipeline, rules, gate and tests: [QUOTATIONS.md](QUOTATIONS.md).
@@ -354,12 +355,20 @@ viewers reach only the catalogue, never customer data).
 | GET | `/api/projects` | The workspace's projects, newest first, drafts excluded: `[{id, reference, title, status, updated_at, open_requests}]`. |
 | GET | `/api/projects/{project_id}` | One project: summary, `scope` (copy of the accepted quotation's approved version) and `scope_version`, `milestones`, `events` (staff appear as `team`, internal notes never), contract and invoice references, maintenance plan, `revision`, and `allowed_actions` decided by the server. |
 | POST | `/api/projects/{project_id}/decision` | `{expected_revision, action: approve_scope\|accept_completion\|request_changes, note?}` → the project. Owner and `billing` only (403 `role_not_allowed`); a repeat returns the recorded result; 409 `project_stale`, `project_transition`; 422 `note_required`. |
+| POST | `/api/projects/{project_id}/changes/{change_id}/decision` | Needs `PROJECT_CHANGES_ENABLED` (404 while off). `{expected_revision, decision: agree\|decline, note?}` → the project. Owner and `billing` only (403 `role_not_allowed`); once: a repeat returns the recorded answer; 404 `change_not_found`; 409 `change_stale`, `change_closed`; 422 `note_required`. |
 | POST | `/api/projects/{project_id}/requests` → 201 | `{kind: change_request\|support, body}` (3–2000 characters) → the project. Every member may send. |
 | GET | `/api/admin/projects` | Administrator. All projects, newest activity first, with the customer's e-mail; `?status=` and `?lead_id=` filters; 422 `invalid_status`. |
 | GET | `/api/admin/projects/{project_id}` | Administrator. One project with internal notes, the customer, the inquiry and the possible staff moves. |
-| POST | `/api/admin/leads/{lead_id}/projects` → 201 | Administrator. `{account_email, title, summary?, quotation_id?, contract_reference?}` creates a draft for a verified, non-erased account; the same request again returns the first project (200). 422 `account_not_found`; 409 `quotation_not_accepted`. |
+| POST | `/api/admin/leads/{lead_id}/projects` → 201 | Administrator. `{account_email, title, summary?, quotation_id?, contract_reference?}` creates a draft for a verified, non-erased account from an accepted quotation; the same request again returns the first project (200). 422 `account_not_found`, `quotation_required`; 409 `quotation_not_accepted`, `project_title_exists`. |
 | PATCH | `/api/admin/projects/{project_id}` | Administrator. `{expected_revision, title?, summary?, contract_reference?, clear_contract_reference?, invoice_references?, maintenance_plan?, maintenance_note?}`. 409 `project_stale`. |
-| PUT | `/api/admin/projects/{project_id}/milestones` | Administrator. `{expected_revision, milestones: [{id?, title, description?, indicative_timing?, status}]}` (20 at most) replaces the plan. |
+| PUT | `/api/admin/projects/{project_id}/milestones` | Administrator. `{expected_revision, milestones: [{id?, title, description?, indicative_timing?, status, waiting_on?: none\|client\|third_party, dependency?}]}` (20 at most) replaces the plan. |
+| PUT | `/api/admin/projects/{project_id}/results` | Administrator. `{expected_revision, links: [{criterion, document_id? \| milestone_id?}]}` replaces the links between acceptance criteria and results. 422 `criterion_unknown`, `document_unknown`, `milestone_unknown`. |
+| PUT | `/api/admin/projects/{project_id}/handover` | Administrator. `{expected_revision, items: [{key, state, holder, note?, internal_note?, document_id?}]}`, every line once; text that looks like a credential answers 422. |
+| POST | `/api/admin/projects/{project_id}/handover/publication` | Administrator. `{expected_revision, published}`. 409 `handover_too_early`; 422 `handover_incomplete`. |
+| POST | `/api/admin/projects/{project_id}/changes` → 201 | Administrator, with `PROJECT_CHANGES_ENABLED`. `{title, reason?, scope_impact, price_kind, price_amount?, time_kind, time_days?, request_id?}` creates a draft. 409 `change_not_allowed`, `change_title_exists`; 404 `request_not_found`. |
+| PUT | `/api/admin/projects/{project_id}/changes/{change_id}` | Administrator. The same fields with `expected_revision`; drafts only (409 `change_locked`, `change_stale`). |
+| POST | `/api/admin/projects/{project_id}/changes/{change_id}/propose` | Administrator. `{expected_revision}` shows the change to the customer and fixes its text. |
+| POST | `/api/admin/projects/{project_id}/changes/{change_id}/withdraw` | Administrator. `{expected_revision}`; an answered change stays (409 `change_closed`). |
 | POST | `/api/admin/projects/{project_id}/transition` | Administrator. `{expected_revision, to, note?}`; `to` never includes `approved` (422). 409 `project_transition`, `project_stale`; 422 `note_required`. |
 | POST | `/api/admin/projects/{project_id}/events` → 201 | Administrator. `{kind: update\|delivery, visibility: client\|internal, body}`; a client-visible note on a draft is refused (409 `project_draft`). |
 | POST | `/api/admin/projects/{project_id}/requests/{request_id}/reply` | Administrator. `{body, state: answered\|closed}` answers a customer's request. |
@@ -382,6 +391,7 @@ customer's upload also `PROJECT_CLIENT_UPLOADS_ENABLED` (404 while off). A file 
 | POST | `/api/projects/{project_id}/documents/{document_id}/versions` → 201 | A new version of a document the customer's side started; `X-Expected-Version` required. 409 `version_conflict`, `version_limit`, `document_origin`. |
 | GET | `/api/projects/{project_id}/documents/{document_id}/versions/{number}/download` | The file as an attachment (authorized and logged). 409 `document_not_scanned`, `document_infected`; 410 `document_purged`. |
 | POST | `/api/projects/{project_id}/documents/{document_id}/comments` → 201 | `{version, body}` feedback on a published version. |
+| POST | `/api/projects/{project_id}/documents/{document_id}/review` | `{version}` marks the version the member has read; `since_review` of the document then compares with it. Every member, for themselves. 409 `version_conflict`. |
 | POST | `/api/projects/{project_id}/approvals/{approval_id}/decision` | `{expected_version, decision: approve\|reject, comment?}`. Owner and `billing` only (403 `role_not_allowed`); once: a repeat returns the recorded result; 409 `approval_closed`, `approval_superseded`, `version_conflict`; 422 `note_required`. |
 | GET | `/api/admin/projects/{project_id}/documents` | Administrator. Every document, drafts, scan results and uploader included. |
 | POST | `/api/admin/projects/{project_id}/documents` → 201 | Administrator. Upload a draft (raw body, as above; any category). |
@@ -414,7 +424,7 @@ audited with ids only. Rules, limits and tests: [ADMIN_CRM.md](ADMIN_CRM.md).
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/api/admin/crm/admins` | Active administrators `[{id, name}]`, for choosing an owner or an assignee. |
-| PUT | `/api/admin/leads/{lead_id}/owner` | `{owner_id: uuid\|null}` sets or clears the owner of an enquiry; a repeat changes nothing. 422 `assignee_invalid` for anyone who is not an active administrator. |
+| PUT | `/api/admin/leads/{lead_id}/owner` | `{owner_id: uuid\|null, expected_owner_id?}` sets or clears the owner of an enquiry; a repeat changes nothing. 409 `owner_stale`. 422 `assignee_invalid` for anyone who is not an active administrator. |
 | GET | `/api/admin/leads/{lead_id}/tasks` | The follow-up tasks of an enquiry. |
 | POST | `/api/admin/leads/{lead_id}/tasks` → 201 | `{title, due_on?, assignee_id?}`; the assignee defaults to the owner, else the caller. 422 `due_in_past`, `assignee_invalid`; 409 `task_limit` (50 open per enquiry). |
 | PATCH | `/api/admin/tasks/{task_id}` | `{expected_revision, title?, due_on?, clear_due?, assignee_id?, clear_assignee?, state?: open\|done\|cancelled}`. 409 `task_stale`; a repeat changes nothing. |
@@ -423,6 +433,11 @@ audited with ids only. Rules, limits and tests: [ADMIN_CRM.md](ADMIN_CRM.md).
 | GET | `/api/admin/leads/{lead_id}/timeline` | Audit, notes, proposals, quotations, projects and tasks of one enquiry, newest first (300 at most). |
 | GET | `/api/admin/leads/{lead_id}/customer` | Whether a customer account exists behind the enquiry and is verified, and its projects and quotations. |
 | GET | `/api/admin/crm/leads.csv` | The pipeline export (CSV attachment): the lead filters plus `owner` and `qualification`; a whitelist of columns without personal data; formula-safe; at most 5000 rows; audited. |
+| GET | `/api/admin/crm/features` | Which optional CRM parts are on: `{today, proposal_documents}`. |
+| GET | `/api/admin/crm/today` | Open enquiries in six groups with the reasons: `?owner=me\|none\|<id>&group=`; counts, the working schedule and the first-reply figures. 404 while `CRM_TODAY_ENABLED` is off, like the next three. |
+| GET | `/api/admin/leads/{lead_id}/work` | Recorded replies and corrections of one enquiry, whose turn it is and the first reply. |
+| POST | `/api/admin/leads/{lead_id}/work` | `{expected_version, kind: reply\|client_reply\|correction\|undo\|question, …}` adds an entry; nothing is sent. 409 `work_stale`, `undo_not_possible`, `work_limit`; 422 `occurred_in_future`, `occurred_before_enquiry`, `due_in_past`. |
+| GET | `/api/admin/leads/{lead_id}/next-question` | A suggested wording of the next question, by fixed rules, in the language of the enquiry. |
 
 `GET /api/admin/leads` also takes `owner` (`me`, `none` or an administrator id) and `qualification`
 (`unassessed`, `qualified`, `not_qualified`, `on_hold`), and every lead has `owner_id` and `owner_name`.
@@ -436,6 +451,7 @@ Public, stateless and deterministic; no cookie, no storage, no AI provider. Limi
 | --- | --- | --- |
 | GET | `/api/public/demos` | The eight scenarios: `[{key, fields: [{key, options}], service, configurator}]` (cacheable). |
 | POST | `/api/public/demos/{scenario}/run` | `{inputs: {<field>: <option>, ...}, note?}` (exactly the scenario's fields, each one of its options; a note of at most 280 plain-text characters that is only flagged, never obeyed or echoed) → `{scenario, simulated: true, executed: false, steps: [6 × {key, status, code, items}], risk, requires_approval, params, service, configurator, limitations}`. 404 `demo_not_found`; 422 `fields_mismatch`, `option_not_allowed` or a validation error; 429. |
+| POST | `/api/public/demos/flows/{flow}/run` | Demonstrations with branches, 404 `not_found` while `DEMO_FLOWS_ENABLED` is off. `{case: normal \| missing \| person, decisions: [provide \| take_over \| approve \| refuse \| retry, ...]}` (the whole path so far, at most 6) → `{flow, case, simulated: true, executed: false, state: waiting \| stopped \| finished, attempt, attempts, allowed, stages: [7 × {key, actor, status, code, items}], record: [4 × {key, before, after, by}], risk, requires_approval, service}`. 404 `demo_not_found`; 422 `decision_not_allowed` (for example anything but `retry` after a refusal) or a validation error; 429 (own limit, four times `DEMO_RATE_LIMIT`). |
 
 ## Public: assessment engine
 
@@ -554,6 +570,9 @@ names and statuses only. Nothing here sends e-mail, syncs a CRM or changes the l
 | GET | `/api/admin/leads/{id}/proposals/{proposal_id}/versions/{number}` | One immutable version with its findings |
 | POST | `/api/admin/leads/{id}/proposals/{proposal_id}/versions` | `{"expected_revision", "content", "change_note"}`; only in `draft` or `rejected` (a rejected proposal returns to `draft`), otherwise 409 `proposal_closed` |
 | POST | `/api/admin/leads/{id}/proposals/{proposal_id}/transition` | `{"action": "submit"\|"approve"\|"reject"\|"reopen"\|"withdraw", "expected_revision", "note"?, "acknowledge_warnings"?}`. Approval refuses blocking findings (422 `proposal_incomplete`) and unacknowledged warnings (422 `warnings_unacknowledged`); reject and withdraw need a note. Approval is not a signature |
+| GET | `/api/admin/leads/{id}/proposals/{proposal_id}/diff` | `?from=&to=`: the differences between two versions, grouped as price, date, scope and internal |
+| POST | `/api/admin/leads/{id}/proposals/{proposal_id}/revise` | `{"expected_revision"}` → 201, a draft that will replace an approved proposal. 409 `proposal_not_approved`, `revision_exists`, `revision_newer`. 404 while `PROPOSAL_DOCUMENTS_ENABLED` is off, like the next one |
+| GET | `/api/admin/leads/{id}/proposals/{proposal_id}/document` | `?version=&audience=client\|internal&locale=`: the version as a PDF; the client's file has no staff notes. 422 `document_too_large` |
 
 ## Admin: service catalogue
 
@@ -686,6 +705,13 @@ See [AI_OPERATIONS_PORTAL.md](AI_OPERATIONS_PORTAL.md), [AI_OBSERVABILITY.md](AI
 | GET | `/api/ops/organizations/{organization_id}/changes/{change_id}` | `changes.read` | change with timeline and `evidence_simulated` |
 | POST | `/api/ops/organizations/{organization_id}/changes/{change_id}/transition` | per step | `{to, expected_version, note?, evaluation_run_id?, release_note?}`: human_approval needs a run of the change's version; approved/rejected need `changes.approve` and a person other than the author; approved needs the registry version approved; released needs a release note (recorded, nothing deployed) |
 | POST | `/api/ops/organizations/{organization_id}/changes/{change_id}/notes` | `changes.write` | plain-text note or evidence → 204 |
+| GET | `/api/ops/organizations/{organization_id}/reports` | `reports.read` | monthly reports, newest first; module `reports` (off by default, 404) |
+| POST | `/api/ops/organizations/{organization_id}/reports` | `reports.write` | `{period: YYYY-MM, inputs}` → 201, or the open draft (200); 409 `ops_report_approved`, 422 `ops_report_future`, `ops_report_outside`, `ops_report_reviews` |
+| GET | `/api/ops/organizations/{organization_id}/reports/{report_id}` | `reports.read` | one version with its inputs, payload and `late_records` |
+| PUT | `/api/ops/organizations/{organization_id}/reports/{report_id}` | `reports.write` | `{expected_version, inputs}`; drafts only (409 `ops_report_locked`, `ops_stale`) |
+| POST | `/api/ops/organizations/{organization_id}/reports/{report_id}/regenerate` | `reports.write` | `{expected_version}` reads the records again; the same facts change nothing |
+| POST | `/api/ops/organizations/{organization_id}/reports/{report_id}/approve` | `reports.approve` | `{expected_version}`; 409 `ops_report_month_open`, `ops_report_outdated`, `ops_stale` |
+| POST | `/api/ops/organizations/{organization_id}/reports/{report_id}/correction` | `reports.write` | `{reason}` → the next version as a draft |
 | GET | `/api/ops/organizations/{organization_id}/portal-users` | `portal_users.read` | client accounts (404 while `CLIENT_PORTAL_ENABLED` is off) |
 | POST | `/api/ops/organizations/{organization_id}/portal-users` | `portal_users.write` | invite a client user → 201 with a one-time `/portal/activate#<token>` path; 409 `ops_demo_portal` for demo organisations |
 | POST | `/api/ops/organizations/{organization_id}/portal-users/{user_id}/recovery` | `portal_users.write` | one-time recovery link (resets password and second factor) |
@@ -805,6 +831,8 @@ Only while `CLIENT_PORTAL_ENABLED=true` (404 otherwise). Separate client identit
 | POST | `/api/portal/logout` | CSRF → 204 |
 | GET | `/api/portal/me` | e-mail, name, organisation name |
 | GET | `/api/portal/dashboard` | agents by status, open incidents, evaluation count, `telemetry.connected=false` |
+| GET | `/api/portal/reports` | approved and superseded monthly reports of the client's own organisation; 404 while the module `reports` is off |
+| GET | `/api/portal/reports/{period}/versions/{version}` | one version; a draft answers 404 |
 | GET | `/api/portal/agents` | name, status, environment, approved version number (no prompt or tools) |
 | GET | `/api/portal/evaluations` | run summaries with `simulated` |
 | GET | `/api/portal/incidents` | number, title, severity, impact, status, dates, client summary (no internal notes) |
@@ -826,3 +854,13 @@ Anonymous, cookieless page views and clicks (see [ANALYTICS.md](ANALYTICS.md)). 
 | POST | `/api/public/analytics` | Body `{"events": [{"type": "view" \| "click" \| "tool", "path", "locale", "label"?, "target"?, "referrer"?}]}` (1–20 events). Always answers `{"enabled": bool}`; nothing is stored while the feature is off, for Do Not Track / Global Privacy Control, robots, signed-in staff and paths that are not public pages. Rate limited per client (`ANALYTICS_RATE_LIMIT`) |
 | GET | `/api/admin/analytics/summary` | Administrators. Query `days` 1–180 (default 30, Sofia time). Views, visits, clicks, daily series, top pages, top clicks (page, label, target), referrers, devices, languages and tool events |
 | GET | `/api/admin/analytics/visits` | Administrators. Query `limit` ≤ 50. The latest visits of today as anonymous paths: the pages one visitor opened and what they clicked, in order |
+
+## Control panel
+
+What the owner needs to see, with the source of every figure (see [CONTROL_PANEL.md](CONTROL_PANEL.md)). Read only.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/admin/control/business` | Administrators. Query `from`, `to` (days in Sofia, at most 366; default the last 30). Figures with `basis`, `value`, `counted`, `of` and `status` (`no_source` when nothing can be counted), the cohort of the period, quotations by version, missing data |
+| GET | `/api/admin/control/business.csv` | Administrators. The same as CSV: no personal data, formula-safe, audited |
+| GET | `/api/admin/control/technical` | Every staff role. Optional parts (on or off) and the last stored report of `site-check` |

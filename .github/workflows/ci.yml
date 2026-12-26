@@ -43,6 +43,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Generate local .env
         run: ./scripts/setup.ps1 6>$null | Out-Null
+      # Structure of the roadmap register only: the local evidence is not in Git and is not needed here.
+      - name: Check the roadmap register
+        run: |
+          python3 -m unittest scripts/roadmap/test_aics20.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python3 scripts/roadmap/aics20.py check
       - name: Run web suite
         run: ./scripts/test.ps1 -Suite web
       - name: Production build

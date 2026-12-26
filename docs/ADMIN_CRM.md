@@ -5,7 +5,8 @@ proposals, quotations, commercial projects, the audit log) with what a sales pip
 enquiry, follow-up tasks, an overview of real counts, one timeline per enquiry, links from an enquiry to its customer and
 projects, and a safe export. Staff roles are the existing ones: **every CRM route needs the `admin` role** (editors and
 viewers reach only the catalogue), exactly like leads. Customer accounts stay a separate identity; nothing here is
-reachable with a customer session. No flag is needed: it adds no customer-facing surface.
+reachable with a customer session. No flag is needed: it adds no customer-facing surface. The day screen and the recorded
+replies are a later addition behind `CRM_TODAY_ENABLED` (off by default).
 
 ## What exists and what was added
 
@@ -25,7 +26,7 @@ reachable with a customer session. No flag is needed: it adds no customer-facing
 
 ## Owner and follow-ups
 
-* `leads.owner_id` (an active administrator, or none). An administrator who is given an enquiry by someone else gets a staff mail with the reference, service and admin link only (D-50). `PUT /api/admin/leads/{id}/owner` sets or clears it; the same value
+* `leads.owner_id` (an active administrator, or none). An administrator who is given an enquiry by someone else gets a staff mail with the reference, service and admin link only (D-50). `PUT /api/admin/leads/{id}/owner` sets or clears it (with `expected_owner_id`, 409 `owner_stale` when someone else has changed it since); the same value
   again changes nothing; only an active administrator can be chosen (422 `assignee_invalid`), because only administrators
   can see enquiries. Every change is audited (`lead.owner_set`).
 * A task has a short plain-text title, an optional date, an assignee (default: the owner of the enquiry, else the person who
@@ -52,6 +53,45 @@ detail is added. `GET /api/admin/leads/{id}/customer` says whether a customer ac
 e-mail, or as the owner of a project's workspace) and whether it is verified, and lists the enquiry's projects and
 quotations.
 
+## Day screen
+
+`/admin/today` (`CRM_TODAY_ENABLED`, off by default: the page and its routes answer 404 and the menu has no such item).
+Every open enquiry is shown **once**, in the first group that applies, with every reason for it:
+
+| Order | Group | When |
+| --- | --- | --- |
+| 1 | New, no owner | status new and no owner |
+| 2 | Overdue | a follow-up, the next step or a date set by hand has passed |
+| 3 | Quotations about to expire | a published quotation without an answer whose validity ends within `quotation_expiring_days`, or has ended while no later quotation was published |
+| 4 | Waiting for us | no reply recorded, the client wrote last, the client answered a quotation, or something is due today |
+| 5 | No next step | nothing is planned |
+| 6 | Waiting for the client | we replied last or published a quotation |
+
+The rules (`app/crm/today.py`) read only recorded facts: status, owner, follow-ups, the next step, quotations and the
+entries below. They never look at the client's name, language, address, country or e-mail. Nothing is sent and no record
+is changed by the screen.
+
+**Recorded replies** (`lead_work_events`, append-only; the database refuses UPDATE). Staff write down that they replied or
+that the client wrote (channel and time), correct whose turn it is (with a reason and an optional date), take an entry
+back (with a reason; it stays in the history) or keep an approved question. Each entry names the last one its author saw
+(409 `work_stale`), so two people cannot overwrite each other.
+
+**First reply.** Only a reply a person recorded counts. The confirmation the site shows after sending, a change of status
+and a published quotation do not. An enquiry that moved on without a recorded reply is "not recorded", neither answered nor
+late. The time is shown both as calendar time and as working time.
+
+**Working schedule** (`app/crm/schedule.json`, or the file in `CRM_SCHEDULE_FILE`; checked when the API starts): time zone
+Europe/Sofia, hours per weekday and the public holidays with their substitute days. Working minutes are counted in local
+time, so a change of the clock is neither lost nor counted twice. The holidays are listed for 2026 and 2027; the screen
+warns when the coming year is missing. The hours are the owner's to set. They are used for these figures only and are not
+a promise to clients.
+
+**Next question.** Fixed rules (no AI) suggest up to three questions from the answers that are missing, in the language of
+the enquiry. Staff edit and copy the text, and can keep it as approved. The system sends nothing.
+
+For other screens: `today.today_counts(db)` gives the groups, `today.first_reply_times(db, start, end, *conditions)` the
+enquiries received between two moments with the minutes to their first reply, `today.first_reply_stats(db)` the medians.
+
 ## Export
 
 `GET /api/admin/crm/leads.csv` takes the lead filters (status, service, type, language, dates, owner, qualification) and
@@ -69,11 +109,13 @@ ids. Rows are removed with their lead by the database (`ON DELETE CASCADE`); the
 
 ## Tests
 
-`apps/api/tests/test_crm.py` (18 tests): roles (editor and viewer 403 everywhere, no session 401), owner (set, repeat,
+`apps/api/tests/test_today.py` (groups, reasons, corrections, first reply, schedule, holidays, clock changes, two editors,
+roles, migration 0034), `apps/api/tests/test_crm.py` (18 tests): roles (editor and viewer 403 everywhere, no session 401), owner (set, repeat,
 clear, filter, invalid owners, audit), task life cycle with revisions and audit, defaults and validation, list filters
 and paging, the open-task limit, constraints and grants and cascading delete, the overview numbers and its exact set of
 fields, quotations and projects in the overview, timeline contents and order, the customer view, the export (whitelist,
-no personal data, formula safety, filters, audit). `apps/web/src/components/admin/crm.test.tsx` and
+no personal data, formula safety, filters, audit). `apps/web/src/components/admin/crm.test.tsx`, `today.test.tsx`,
+`apps/web/e2e/tests/today.spec.ts` and
 `apps/web/e2e/tests/crm.spec.ts` (owner, follow-up, list, overview, export, owner filter, 360 px, axe).
 
 ## Not here

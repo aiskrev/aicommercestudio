@@ -24,6 +24,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -159,6 +160,13 @@ class LeadProposal(Base):
             "(status = 'approved') = (approved_version IS NOT NULL AND approved_at IS NOT NULL)", name="approval"
         ),
         Index("ix_lead_proposals_lead_id", "lead_id"),
+        # One new version of an approved proposal is prepared at a time.
+        Index(
+            "uq_lead_proposals_open_revision",
+            "supersedes_id",
+            unique=True,
+            postgresql_where=text("status IN ('draft', 'in_review', 'rejected')"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -177,6 +185,10 @@ class LeadProposal(Base):
     decision_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     approved_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     approved_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
+    # The approved proposal this one replaces once it is approved and shown to the client.
+    supersedes_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("lead_proposals.id", ondelete="SET NULL"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False, default=utcnow)
 
@@ -209,6 +221,8 @@ class LeadProposalVersion(Base):
     # Validated `ProposalContent` (scope, deliverables, …, commercial placeholders).
     content: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     change_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Staff only. Outside `content` on purpose: everything in `content` is copied to the client and to the project.
+    internal_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     author_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("admin_users.id", ondelete="SET NULL"), nullable=True
     )

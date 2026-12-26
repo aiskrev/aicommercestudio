@@ -22,7 +22,13 @@ import {
   validateContact,
 } from "@/lib/contact-validation";
 import { trackFunnelEvent } from "@/lib/analytics";
-import { fetchFormToken, submitLead } from "@/lib/public-api";
+import { BriefAttachment } from "@/components/contact/BriefAttachment";
+import { QUESTIONS_FOR, type ServiceAnswers, ServiceQuestions } from "@/components/contact/ServiceQuestions";
+import { briefTexts } from "@/i18n/brief";
+import { EMPTY_BRIEF, isEmptyBrief, toBriefPayload, toItem, withItem } from "@/lib/project-brief";
+import { clearBrief, loadBriefSpec, openBrief, useBrief } from "@/lib/project-brief-store";
+import { type FormAccess, fetchFormAccess, submitLead } from "@/lib/public-api";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 export interface ServiceOption {
   value: string;
@@ -50,9 +56,18 @@ interface Props {
   /** Workshop or assessment the enquiry is about (lib/workshops.ts); sent as `workshop`, removable. */
   initialWorkshop?: { key: string; title: string };
   workshopLabels?: { about: string; remove: string };
+  /** The visitor pressed "attach to an enquiry" on the project summary page. */
+  attachBrief?: boolean;
+  /** What the visitor filled in before the scripts of the page loaded (ContactFormWithParams). */
+  typedEarly?: Partial<ContactValues>;
+  /** The form of the prerendered page: shown until the one that knows the address takes its place. */
+  waiting?: boolean;
 }
 
 type Status = "idle" | "submitting" | "success";
+
+/** The fields a visitor types into. They live in this component only and are gone with the page. */
+const TYPED_FIELDS = ["name", "company", "email", "phone", "website_url", "message", "ai_provider", "ai_additional_notes"] as const satisfies readonly ContactField[];
 
 const FIELD_ORDER: ContactField[] = [
   "service",
@@ -92,6 +107,9 @@ export function ContactForm({
   aiLabels,
   initialWorkshop,
   workshopLabels,
+  attachBrief = false,
+  typedEarly,
+  waiting = false,
 }: Props) {
   const [workshop, setWorkshop] = useState(initialWorkshop);
   const allowed = services.map((s) => s.value);
@@ -99,22 +117,50 @@ export function ContactForm({
     ...emptyContactValues(allowed.includes(initialService) ? initialService : "", initialInquiry),
     message: initialMessage,
     ai_communication_language: locale,
+    ...typedEarly,
   }));
   const aiManaged = values.service === AI_MANAGED_SERVICE;
   const [errors, setErrors] = useState<ContactErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const started = useRef(false);
   const [reference, setReference] = useState("");
-  const [token, setToken] = useState("");
+  const [access, setAccess] = useState<FormAccess>({ token: "", companyRequired: true, accepts: [] });
+  const briefAccepted = access.accepts.includes("project_brief");
+  const briefState = useBrief(briefAccepted);
+  const hasBrief = briefState !== null && !isEmptyBrief(briefState.brief);
+  const [attached, setAttached] = useState(attachBrief);
+  const [sentBrief, setSentBrief] = useState(false);
+  /** What the confirmation names: the kind and the service, nothing that was typed. */
+  const [accepted, setAccepted] = useState<{ kind: InquiryKind; service: string } | null>(null);
+  const [answers, setAnswers] = useState<ServiceAnswers>({});
+  // The id of one press of "send": it is reused only while exactly the same content is sent again.
+  const operation = useRef<{ content: string; key: string } | null>(null);
+  // Set when the contract of the summary could not be loaded; kept until a new enquiry, so a repeated press sends the same content.
+  const withoutSummary = useRef(false);
+  const companyRequired = access.companyRequired || values.inquiry_type === "quote";
+  const typed = TYPED_FIELDS.some((field) => {
+    const text = values[field].trim();
+    return text !== "" && (field !== "message" || ![initialMessage.trim(), labels.messageTemplate.trim()].includes(text));
+  });
+  useLeaveWarning(typed);
   const summaryRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
-    fetchFormToken().then((value) => active && setToken(value));
+    void fetchFormAccess().then(async (value) => {
+      if (active) setAccess(value);
+      if (!attachBrief || !value.accepts.includes("project_brief")) return;
+      // Arriving from the summary page: suggest the service of the first result, unless one is already chosen.
+      const [spec, brief] = await Promise.all([loadBriefSpec(), openBrief()]);
+      const suggested = spec.tools[brief.items[0]?.tool]?.service;
+      if (active && suggested && allowed.includes(suggested)) setValues((current) => (current.service ? current : { ...current, service: suggested }));
+    }).catch(() => undefined);
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened form
   }, []);
 
   useEffect(() => {
@@ -122,6 +168,10 @@ export function ContactForm({
   }, [status]);
 
   function update<K extends ContactField>(field: K, value: ContactValues[K]) {
+    if (!started.current) {
+      started.current = true;
+      trackFunnelEvent("contact_started", locale);
+    }
     setValues((current) => ({ ...current, [field]: value }));
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
   }
@@ -130,7 +180,7 @@ export function ContactForm({
   function validateOnBlur(field: ContactField) {
     const value = values[field];
     if (typeof value === "string" && !value.trim()) return;
-    const fieldError = validateContact(values, messages, allowed)[field];
+    const fieldError = validateContact(values, messages, allowed, access.companyRequired)[field];
     setErrors((current) => ({ ...current, [field]: fieldError }));
   }
 
@@ -149,7 +199,7 @@ export function ContactForm({
     if (status === "submitting") return;
     setFormError(null);
 
-    const clientErrors = validateContact(values, messages, allowed);
+    const clientErrors = validateContact(values, messages, allowed, access.companyRequired);
     // The outline alone is not a project description.
     if (values.message.trim() === labels.messageTemplate.trim()) clientErrors.message = messages.required;
     if (Object.keys(clientErrors).length > 0) {
@@ -158,15 +208,40 @@ export function ContactForm({
     }
 
     setStatus("submitting");
-    const payload = { ...toPayload(values, token, locale), ...(workshop ? { workshop: workshop.key } : {}) };
+    let summary: Awaited<ReturnType<typeof approvedBrief>> = null;
+    if (briefAccepted && !withoutSummary.current) {
+      try {
+        summary = await approvedBrief();
+      } catch {
+        // The contract did not load. The enquiry must not hang on its optional part: the next press sends it without.
+        withoutSummary.current = true;
+        setStatus("idle");
+        showErrors({}, briefTexts[locale].form.notLoaded);
+        return;
+      }
+    }
+    const { form_token, ...content } = {
+      ...toPayload(values, access.token, locale),
+      ...(workshop ? { workshop: workshop.key } : {}),
+      ...(advisorAssessmentId ? { advisor_assessment_id: advisorAssessmentId } : {}),
+      ...(summary?.payload ? { project_brief: summary.payload } : {}),
+    };
     const result = await submitLead(
-      advisorAssessmentId ? { ...payload, advisor_assessment_id: advisorAssessmentId } : payload,
+      { ...content, form_token, ...(access.accepts.includes("submission_key") ? { submission_key: operationKey(JSON.stringify(content)) } : {}) },
       submissionEndpoint(values),
       locale,
     );
     if (result.ok) {
+      operation.current = null;
       setReference(result.reference);
+      setAccepted({ kind: values.inquiry_type, service: services.find((option) => option.value === values.service)?.label ?? values.service });
+      // The enquiry is with the studio: what was typed leaves this page at once, so it cannot come back as unsent.
+      setValues({ ...emptyContactValues("", values.inquiry_type), ai_communication_language: locale });
       setStatus("success");
+      if (summary?.attached) {
+        setSentBrief(true);
+        void clearBrief();
+      }
       // A quote request and a consultation request are told apart by the kind the visitor chose; nothing else is read.
       trackFunnelEvent(values.inquiry_type === "quote" ? "quote_request_submitted" : "consultation_requested", locale);
       return;
@@ -174,26 +249,47 @@ export function ContactForm({
 
     setStatus("idle");
     if (result.kind === "validation") {
-      showErrors(result.fieldErrors as ContactErrors, result.message || labels.errorSummary);
+      showErrors(result.fieldErrors as ContactErrors, result.fieldErrors.project_brief || result.message || labels.errorSummary);
     } else if (result.kind === "rate_limited") {
       showErrors({}, labels.rateLimited);
     } else if (result.kind === "network") {
       showErrors({}, labels.networkError);
     } else if (result.kind === "rejected") {
-      setToken(await fetchFormToken());
+      setAccess(await fetchFormAccess());
       showErrors({}, result.message || labels.genericError);
     } else {
       showErrors({}, labels.genericError);
     }
   }
 
+  /** Only what the visitor attached, plus the optional answers for the chosen service; null when there is neither. */
+  async function approvedBrief() {
+    const asked = Object.fromEntries(Object.entries(answers).filter(([key]) => QUESTIONS_FOR[values.service]?.includes(key)));
+    if (!attached && Object.keys(asked).length === 0) return null;
+    const spec = await loadBriefSpec();
+    const own = attached ? (briefState?.brief ?? (await openBrief())) : EMPTY_BRIEF;
+    const item = toItem(spec, "service_questions", asked);
+    return { payload: toBriefPayload(item ? withItem(own, item) : own, spec, locale), attached: toBriefPayload(own, spec, locale) !== null };
+  }
+
+  function operationKey(content: string): string {
+    if (operation.current?.content !== content) operation.current = { content, key: newOperationKey() };
+    return operation.current.key;
+  }
+
   function reset() {
+    setAnswers({});
+    setAttached(false);
+    setSentBrief(false);
+    operation.current = null;
+    withoutSummary.current = false;
     setValues((current) => ({ ...emptyContactValues("", current.inquiry_type), ai_communication_language: locale }));
     setErrors({});
     setFormError(null);
     setReference("");
+    setAccepted(null);
     setStatus("idle");
-    fetchFormToken().then(setToken);
+    fetchFormAccess().then(setAccess);
   }
 
   if (status === "success") {
@@ -209,10 +305,16 @@ export function ContactForm({
           <Icon name="check" className="h-7 w-7" />
         </span>
         <h2 className="t-h2 mt-6 text-2xl sm:text-3xl">{labels.successTitle}</h2>
+        {accepted && (
+          <p className="mt-3 font-semibold text-fg" data-testid="contact-accepted">
+            {labels.successAccepted[accepted.kind].replace("{service}", accepted.service)}
+          </p>
+        )}
         <p className="mt-3 text-fg-secondary">{labels.successLead}</p>
         <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-line-default bg-surface-page px-4 py-3 text-fg-secondary">
           {labels.successReference}: <strong className="font-mono text-lg tracking-wider text-fg">{reference}</strong>
         </p>
+        {sentBrief && <p className="mt-4 text-sm text-fg-muted">{briefTexts[locale].form.clearedAfter}</p>}
         {nextSteps && nextSteps.length > 0 && (
           <ol className="mt-6 grid gap-3">
             {nextSteps.map((step, index) => (
@@ -237,6 +339,8 @@ export function ContactForm({
 
   return (
     <form
+      method="post" // sent before the scripts load, nothing typed may land in the address
+      data-waiting={waiting || undefined}
       onSubmit={onSubmit}
       noValidate
       className="panel relative grid gap-6 p-6 sm:p-8"
@@ -342,7 +446,7 @@ export function ContactForm({
             onBlur={() => validateOnBlur("name")}
           />
         </Field>
-        <Field id="company" label={labels.company} required requiredLabel={labels.required} error={errors.company}>
+        <Field id="company" label={companyRequired ? labels.company : `${labels.company} (${labels.optional})`} required={companyRequired} requiredLabel={labels.required} error={errors.company}>
           <input
             id="contact-company"
             name="company"
@@ -449,6 +553,9 @@ export function ContactForm({
           <p className="text-xs text-fg-muted">{inquiry.budgetNote}</p>
         </div>
       )}
+
+      {briefAccepted && <ServiceQuestions locale={locale} service={values.service} answers={answers} onChange={setAnswers} />}
+      {hasBrief && <BriefAttachment locale={locale} brief={briefState.brief} spec={briefState.spec} attached={attached} typed={typed} onChange={setAttached} />}
 
       {aiManaged && (
         <AiManagedFields
@@ -575,6 +682,13 @@ export function ContactForm({
       </div>
     </form>
   );
+}
+
+/** `randomUUID` needs a secure context; a plain-http preview still gets a random id. */
+function newOperationKey(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20)}`;
 }
 
 /** Numbered divider that groups related fields (visual only; fields keep their own labels). */

@@ -1,0 +1,2043 @@
+{
+ "schema": 1,
+ "updated_utc": "2026-12-26 14:17",
+ "branch": "feature/aics-20",
+ "base_commit": "179d847",
+ "tasks": [
+  {
+   "id": "A01",
+   "title": "Бърз избор според бизнес проблем",
+   "owner": "UX и двуезична редакция",
+   "priority": 2,
+   "depends_on": [
+    "A02",
+    "A07"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Началната страница показва четири направления; посетителят сам превежда проблема си към услуга.",
+   "user_goal": "С до две действия да стигне до подходяща услуга или инструмент.",
+   "subtasks": [
+    "Компактен избор „Какво искате да постигнете?“ до VeloraHero",
+    "Шест цели с основно действие и една алтернатива",
+    "Пряка връзка за оферта",
+    "Измерване на пътя преди и след"
+   ],
+   "criteria": [
+    {
+     "id": "A01.1",
+     "text": "Шестте цели са покрити и водят до реални BG/EN адреси",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A01.2",
+     "text": "До две съзнателни действия до услуга или инструмент, по-малко от базовата версия",
+     "tests": [
+      "T-PATHS",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A01.3",
+     "text": "Няма изскачащ прозорец; работи с клавиатура, малък екран, спряно движение и Back",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A01.4",
+     "text": "При изключен конфигуратор няма мъртва връзка",
+     "tests": [
+      "T-E2E-DEFAULT",
+      "T-E2E-SWITCHES"
+     ]
+    },
+    {
+     "id": "A01.5",
+     "text": "Пряката връзка за оферта и VeloraHero са запазени",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e goal-choice",
+   "blocker": ""
+  },
+  {
+   "id": "A02",
+   "title": "Препоръка на подходящ инструмент",
+   "owner": "UX и двуезична редакция",
+   "priority": 2,
+   "depends_on": [],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Каталогът показва 15 инструмента без помощ за избор; README споменава седем.",
+   "user_goal": "Една обоснована препоръка и до две алтернативи след най-много три въпроса.",
+   "subtasks": [
+    "Детерминистични правила с тестова таблица",
+    "Пропускане и пълен каталог",
+    "Време, входни данни и вид резултат от реалните описания",
+    "Поправен брой инструменти в README"
+   ],
+   "criteria": [
+    {
+     "id": "A02.1",
+     "text": "Най-много три въпроса, всеки може да се пропусне",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A02.2",
+     "text": "Всички комбинации дават точно една препоръка и до две алтернативи",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A02.3",
+     "text": "Никога не се препоръчва изключен инструмент; празен регистър има разбираем изход",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A02.4",
+     "text": "Уникалните ID се броят правилно, повторените карти не се броят",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A02.5",
+     "text": "Всеки текст има BG и EN превод",
+     "tests": [
+      "T-WEB",
+      "T-WEB-TYPES"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e tool-guide",
+   "blocker": ""
+  },
+  {
+   "id": "A03",
+   "title": "Едно резюме от всички инструменти",
+   "owner": "Инструменти и финансови изчисления",
+   "priority": 1,
+   "depends_on": [],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Всеки инструмент свършва с връзка към празна форма; резултатът не се пренася.",
+   "user_goal": "Да събере избрани резултати, да ги прегледа и да изпрати само одобреното.",
+   "subtasks": [
+    "Версиониран договор с произход на всяка стойност",
+    "Адаптер за всеки инструмент",
+    "Страница за преглед, редакция, печат и изчистване",
+    "Знак за остарял резултат"
+   ],
+   "criteria": [
+    {
+     "id": "A03.1",
+     "text": "Всеки наличен инструмент има адаптер, който не предава свободен текст, имена или всички отговори",
+     "tests": [
+      "T-WEB",
+      "T-PARITY"
+     ]
+    },
+    {
+     "id": "A03.2",
+     "text": "Повторно добавяне, премахване на ред и на резултат, суми, изчистване",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A03.3",
+     "text": "Остарял резултат при сменени входове или по-стара формула",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A03.4",
+     "text": "Смяна на език, печат с кирилица и копиране",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A03.5",
+     "text": "Недостъпен browser storage и изтичане след 12 часа",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A03.6",
+     "text": "Нищо не се изпраща без изрично изпращане на формата",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A03.7",
+     "text": "Тестовият API получава само одобрените редове",
+     "tests": [
+      "T-WEB",
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "vitest src/components/brief",
+   "blocker": ""
+  },
+  {
+   "id": "A04",
+   "title": "ROI: праг на рентабилност и сравнение",
+   "owner": "Инструменти и финансови изчисления",
+   "priority": 2,
+   "depends_on": [
+    "A03"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Калкулаторът показва един вариант в три сценария.",
+   "user_goal": "Да види при какъв обем има смисъл и кой от два варианта е по-добър.",
+   "subtasks": [
+    "Чисти функции за праг и сравнение",
+    "Сравнение с общ хоризонт, валута и обем",
+    "Предаване към резюмето"
+   ],
+   "criteria": [
+    {
+     "id": "A04.1",
+     "text": "1000 еднократно, 300 полза, 100 разход: 200 нетно, 5 месеца, 1400 за 12 месеца",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A04.2",
+     "text": "Прагът е минимален: обем − 1 не стига; когато няма праг, причината е обяснена",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A04.3",
+     "text": "Разлики в часове, реализируема полза, разходи, нето и срок",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A04.4",
+     "text": "Отрицателен вариант, нулев знаменател, десетична запетая, закръгляне, смяна на периода",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A04.5",
+     "text": "calculateRoi, applyScenario, графиките и трите сценария не са променени",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A04.6",
+     "text": "Паритет с мобилното приложение със същите вектори",
+     "tests": [
+      "T-WEB",
+      "T-MOBILE",
+      "T-PARITY"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e roi-compare",
+   "blocker": ""
+  },
+  {
+   "id": "A05",
+   "title": "Конфигуратор с ясно обяснение за обхвата",
+   "owner": "Конфигуратор и оферти",
+   "priority": 2,
+   "depends_on": [],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Конфигураторът показва резултат без пълно обяснение за зависимостите; изключен е по подразбиране.",
+   "user_goal": "Да разбере защо вариантът е такъв, какво мени цената и какво остава да се уточни.",
+   "subtasks": [
+    "Обяснения от правилата на сървъра",
+    "Сравнение на минимален и разширен обхват",
+    "Работещ път при изключен модул"
+   ],
+   "criteria": [
+    {
+     "id": "A05.1",
+     "text": "„Защо този вариант?“, „Какво променя цената?“ и „Какво още трябва да уточним?“ за всяка комбинация",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A05.2",
+     "text": "Промяна на едно условие запазва останалите; минимален и разширен обхват се сравняват",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A05.3",
+     "text": "Правилата се проверяват и на сървъра; няма скрити добавки или срокове",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A05.4",
+     "text": "Бавен или недостъпен flag endpoint, липсващ пакет, променен каталог, изключване между две стъпки",
+     "tests": [
+      "T-WEB",
+      "T-E2E-SWITCHES",
+      "T-E2E-NOBASKET"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e total-cost-care и configurator",
+   "blocker": ""
+  },
+  {
+   "id": "A06",
+   "title": "Обща стойност на проекта и поддръжката",
+   "owner": "Конфигуратор и оферти",
+   "priority": 2,
+   "depends_on": [
+    "A03"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Цените за изработка и поддръжка са на отделни страници без обща сума за период.",
+   "user_goal": "Да види известната част за 12, 24 и 36 месеца и какво още няма цена.",
+   "subtasks": [
+    "Калкулация с единици и произход",
+    "Списък с позиции без цена",
+    "Предаване към резюмето"
+   ],
+   "criteria": [
+    {
+     "id": "A06.1",
+     "text": "1200 + 100 на месец + 60 на година = 2460 за 12 месеца",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A06.2",
+     "text": "Непубликувана цена никога не е нула: „Известна част“ и списък с липсващи",
+     "tests": [
+      "T-WEB",
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A06.3",
+     "text": "„от“ не става фиксирано число; само публични цени или обозначени лични допускания",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A06.4",
+     "text": "Без двойно броене; смяна на срока и премахване на поддръжката",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A06.5",
+     "text": "Кошницата остава заявка за писмена оферта",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e total-cost-care",
+   "blocker": ""
+  },
+  {
+   "id": "A07",
+   "title": "Интерактивни демонстрации с разклонения",
+   "owner": "Демонстрации и доказателства",
+   "priority": 2,
+   "depends_on": [
+    "A03"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Осем демонстрации с един ход от вход до резултат.",
+   "user_goal": "Да види нормален ход, липсваща информация, човешка намеса, отказ и повторение.",
+   "subtasks": [
+    "Три процеса с разклонения",
+    "„Как би работило при мен?“",
+    "Синтетични данни, обозначени преди и след"
+   ],
+   "criteria": [
+    {
+     "id": "A07.1",
+     "text": "Три процеса с нормален ход, липсващи данни, човек, отказ и повторение",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A07.2",
+     "text": "Показано е какво проверява правило, какво прави модел и какво одобрява човек",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A07.3",
+     "text": "Отказът спира следващото действие; refresh не създава задача",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A07.4",
+     "text": "Към запитване отиват само ID на сценария и избраната нужда",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A07.5",
+     "text": "Пауза, повторение и ръчно преминаване при намалено движение",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e demo-flows",
+   "blocker": ""
+  },
+  {
+   "id": "A08",
+   "title": "Кратка консултация и подробно запитване",
+   "owner": "UX и двуезична редакция",
+   "priority": 1,
+   "depends_on": [
+    "A03"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Една форма със задължителна фирма; повторен опит след прекъсване създава второ запитване.",
+   "user_goal": "Кратка консултация без излишни полета и сигурно изпращане.",
+   "subtasks": [
+    "Незадължителна фирма зад CONTACT_COMPANY_OPTIONAL",
+    "Контекстни въпроси с „Не знам“",
+    "Преглед и премахване на прикачени редове",
+    "Защита от повторение"
+   ],
+   "criteria": [
+    {
+     "id": "A08.1",
+     "text": "Консултация без фирма при включена настройка, без фиктивна фирма; офертата още я изисква",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A08.2",
+     "text": "Контекстни въпроси за магазин, автоматизация и платформа, винаги с „Не знам“",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A08.3",
+     "text": "Двоен клик, timeout след запис и retry дават точно един запис",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL",
+      "T-R05-COUNTS"
+     ]
+    },
+    {
+     "id": "A08.4",
+     "text": "При грешка въведеното остава и фокусът е на първото невалидно поле",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A08.5",
+     "text": "Маркетинговият избор е отделен и без отметка",
+     "tests": [
+      "T-WEB",
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A08.6",
+     "text": "Публичните входове tip=oferta и type=quote работят",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A08.7",
+     "text": "Стар API и нова страница, нов API и стара страница работят заедно",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-MIGRATIONS"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "pytest tests/test_project_brief.py",
+   "blocker": ""
+  },
+  {
+   "id": "A09",
+   "title": "Портфолио с проверими собствени проекти",
+   "owner": "Демонстрации и доказателства",
+   "priority": 2,
+   "depends_on": [],
+   "status": "PARTIAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "/proekti няма публикувани истории; сценариите са измислени и обозначени.",
+   "user_goal": "Да види реални собствени проекти и как да ги провери.",
+   "subtasks": [
+    "Тип съдържание за собствен проект",
+    "История на A.I. Commerce Studio",
+    "История на „Модерна кухня“ при доказателства"
+   ],
+   "criteria": [
+    {
+     "id": "A09.1",
+     "text": "Двете истории са обозначени като собствени проекти, не като клиенти",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A09.2",
+     "text": "Всяко твърдение може да се провери от посетителя; числата имат дата, метод и източник",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A09.3",
+     "text": "Черновите не са в HTML, JSON-LD и sitemap",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A09.4",
+     "text": "Референтните сценарии остават обозначени като примерни",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "факти от собственика, после e2e own-projects",
+   "blocker": "Историята за „Модерна кухня“ е чернова: липсват потвърдени от собственика факти."
+  },
+  {
+   "id": "A10",
+   "title": "CRM с пълен произход на запитването",
+   "owner": "CRM и офертен процес",
+   "priority": 1,
+   "depends_on": [
+    "A03",
+    "A08"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "CRM показва полетата на формата и отделни панели за някои инструменти.",
+   "user_goal": "Да види какво е поискал клиентът, какво е изчислено и какво още не знае.",
+   "subtasks": [
+    "Панел с произход и версия",
+    "Преизчисление на сървъра",
+    "Стари записи без новите полета"
+   ],
+   "criteria": [
+    {
+     "id": "A10.1",
+     "text": "Услуга, цел, резултати, версия, въпроси и следващ ход са показани",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A10.2",
+     "text": "Въведеното е отделено от изчисленото и от служебните бележки",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A10.3",
+     "text": "Историческо запитване се отваря след промяна на каталог или формула",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A10.4",
+     "text": "Роли: само администратор вижда резюмето; списък, търсене, export и лог не го изнасят",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A10.5",
+     "text": "Идентично повторение е един запис, две различни запитвания остават отделни",
+     "tests": [
+      "T-API",
+      "T-E2E-COMMERCIAL",
+      "T-R05-COUNTS"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "pytest tests/test_project_brief.py tests/test_crm.py",
+   "blocker": ""
+  },
+  {
+   "id": "A11",
+   "title": "Приоритети и следващо действие за търговеца",
+   "owner": "CRM и офертен процес",
+   "priority": 3,
+   "depends_on": [
+    "A10"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Има отговорник и задачи, но няма работен екран за деня.",
+   "user_goal": "Да знае с какво да започне и защо.",
+   "subtasks": [
+    "Екран „Днес“ с групи и причина",
+    "Работен график и часова зона",
+    "Чернова на следващ въпрос"
+   ],
+   "criteria": [
+    {
+     "id": "A11.1",
+     "text": "Шестте групи с видима причина",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A11.2",
+     "text": "Ръчна корекция с история",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A11.3",
+     "text": "Първият реален отговор е отделен от автоматичното потвърждение",
+     "tests": [
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A11.4",
+     "text": "Работна зона, график, празници и смяна на часовото време",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A11.5",
+     "text": "Нищо не се изпраща автоматично",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A11.6",
+     "text": "Двама служители едновременно не се презаписват",
+     "tests": [
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e today",
+   "blocker": ""
+  },
+  {
+   "id": "A12",
+   "title": "От запитване до оферта и обхват",
+   "owner": "CRM и офертен процес",
+   "priority": 3,
+   "depends_on": [
+    "A10"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Има предложения и оферти с версии, без сравнение и без чернова от резюмето.",
+   "user_goal": "Чернова от проверените данни, ясна разлика между версиите и чист документ.",
+   "subtasks": [
+    "Чернова с всички раздели",
+    "Разлика обхват, цена, дата",
+    "Печат/PDF на BG и EN"
+   ],
+   "criteria": [
+    {
+     "id": "A12.1",
+     "text": "Чернова само от подадени данни; липсващото се вижда, няма измислена цена или срок",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A12.2",
+     "text": "Разлика между версии по обхват, цена и дата",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A12.3",
+     "text": "Одобрената версия е неизменяема и иска човешко одобрение",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A12.4",
+     "text": "PDF с кирилица и пренасяне на таблици, без вътрешни бележки",
+     "tests": [
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A12.5",
+     "text": "Оттеглена, изтекла и заменена версия, повторен отговор, две отворени версии",
+     "tests": [
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e quotation",
+   "blocker": ""
+  },
+  {
+   "id": "A13",
+   "title": "Клиентски проект с ясна следваща стъпка",
+   "owner": "Клиентски проекти",
+   "priority": 3,
+   "depends_on": [
+    "A12"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Клиентът вижда етапи и събития, но не и какво се очаква от него.",
+   "user_goal": "Да знае какво се очаква от него и какво правим ние.",
+   "subtasks": [
+    "Обобщение за клиента",
+    "Създаване само от валиден преход",
+    "Изолация между организации"
+   ],
+   "criteria": [
+    {
+     "id": "A13.1",
+     "text": "„Какво очакваме от вас“, „Какво правим ние“, последен и следващ етап, зависимости, документи",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A13.2",
+     "text": "Проект се създава веднъж и само от приета оферта",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A13.3",
+     "text": "Две организации и различни роли са изолирани",
+     "tests": [
+      "T-API",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A13.4",
+     "text": "Изход, изтекла сесия и отнет достъп не оставят данни",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A13.5",
+     "text": "Вътрешни бележки не излизат; изключен модул няма връзки",
+     "tests": [
+      "T-API",
+      "T-E2E-LEGAL",
+      "T-E2E-DEFAULT"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e project-delivery",
+   "blocker": ""
+  },
+  {
+   "id": "A14",
+   "title": "Документи, промени на обхвата и предаване",
+   "owner": "Клиентски проекти",
+   "priority": 3,
+   "depends_on": [
+    "A13"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Има документи с одобрение, без заявка за промяна и списък за предаване.",
+   "user_goal": "Да види какво е променено, да поиска промяна и да получи пълно предаване.",
+   "subtasks": [
+    "Разлика от последния преглед",
+    "Заявка за промяна",
+    "Списък за предаване"
+   ],
+   "criteria": [
+    {
+     "id": "A14.1",
+     "text": "Четима разлика от последния преглед и връзка с критерий за приемане",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A14.2",
+     "text": "Заявка за промяна с въздействие върху обхват, цена и срок; приетата оферта не се мени",
+     "tests": [
+      "T-API",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A14.3",
+     "text": "Списък за предаване без тайни",
+     "tests": [
+      "T-API",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A14.4",
+     "text": "Стара версия, конкурентна промяна, отказ, липсващ документ, отнето членство",
+     "tests": [
+      "T-API",
+      "T-E2E-LEGAL"
+     ]
+    },
+    {
+     "id": "A14.5",
+     "text": "Правилата и флаговете за качване са запазени",
+     "tests": [
+      "T-API",
+      "T-E2E-LEGAL"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e project-delivery",
+   "blocker": ""
+  },
+  {
+   "id": "A15",
+   "title": "Избор на поддръжка и AI Managed Services",
+   "owner": "Управлявани услуги",
+   "priority": 3,
+   "depends_on": [
+    "A03"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Пакетите са описани в таблица без помощ за избор.",
+   "user_goal": "Обоснована препоръка или честно „няма подходящ пакет“.",
+   "subtasks": [
+    "Правила с тестова таблица",
+    "Ремонт, поддръжка или разработка",
+    "Връзка към A03, A06, A08"
+   ],
+   "criteria": [
+    {
+     "id": "A15.1",
+     "text": "Малък сайт, магазин с ERP, AI процес, извън обхвата, изключен модул",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL",
+      "T-E2E-SWITCHES"
+     ]
+    },
+    {
+     "id": "A15.2",
+     "text": "Аргументи, открити въпроси и възможност без подходящ пакет",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A15.3",
+     "text": "Включено, изключено, отделно и за уточнение",
+     "tests": [
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A15.4",
+     "text": "Няма обещания за 24/7, време за реакция или наличност",
+     "tests": [
+      "T-WEB"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e total-cost-care",
+   "blocker": ""
+  },
+  {
+   "id": "A16",
+   "title": "Месечен отчет за стойността на поддръжката",
+   "owner": "Управлявани услуги",
+   "priority": 3,
+   "depends_on": [],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Порталът показва оперативни данни без месечен отчет.",
+   "user_goal": "Да види какво е свършено и какво не е измервано.",
+   "subtasks": [
+    "Определения на метриките",
+    "Одобрение преди показване",
+    "Синтетичен пример"
+   ],
+   "criteria": [
+    {
+     "id": "A16.1",
+     "text": "Всяка метрика има определение, знаменател, период, валута и дата",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A16.2",
+     "text": "Нула инциденти и липсващо наблюдение са различни; без източник няма 100%",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A16.3",
+     "text": "Само одобрени данни за съответната организация",
+     "tests": [
+      "T-API",
+      "T-E2E-PORTAL"
+     ]
+    },
+    {
+     "id": "A16.4",
+     "text": "Непълен месец, край на годината, дубликат, закъснели данни, нулев знаменател, корекция",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A16.5",
+     "text": "Синтетичният пример е обозначен",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e value-report и portal",
+   "blocker": ""
+  },
+  {
+   "id": "A17",
+   "title": "Непрекъснат път между сайта и телефона",
+   "owner": "Мобилно приложение",
+   "priority": 2,
+   "depends_on": [
+    "A03"
+   ],
+   "status": "PARTIAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "mobile",
+    "android",
+    "ios"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Android 0.1.1 се тегли от сайта; приложението не познава резюмето.",
+   "user_goal": "Да продължи на телефона и сам да реши какво да сподели.",
+   "subtasks": [
+    "Сверка на версия, размер и SHA-256",
+    "Резюме в приложението",
+    "Човешка алтернатива при недостъпна мрежа"
+   ],
+   "criteria": [
+    {
+     "id": "A17.1",
+     "text": "Сайтът и публичният файл съвпадат по версия, размер и SHA-256",
+     "tests": [
+      "T-LIVE-APP"
+     ]
+    },
+    {
+     "id": "A17.2",
+     "text": "Обновяване върху по-старо тестово копие без загуба на проекти",
+     "tests": [
+      "T-APP-UPDATE"
+     ]
+    },
+    {
+     "id": "A17.3",
+     "text": "iPhone инструкцията е честна; връзките работят на двата езика",
+     "tests": [
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A17.4",
+     "text": "Резюме за копиране и споделяне, без мрежа, след рестарт и с retry",
+     "tests": [
+      "T-MOBILE"
+     ]
+    },
+    {
+     "id": "A17.5",
+     "text": "Числата съвпадат с уеб; QR кодът няма лични данни",
+     "tests": [
+      "T-MOBILE",
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "ръчна проба по docs/mobile/QA_MATRIX.csv",
+   "blocker": "Няма проба на истински Android телефон и iPhone; резюмето в приложението е изключено до нова подписана версия."
+  },
+  {
+   "id": "A18",
+   "title": "Намираемост, скорост и достъпност",
+   "owner": "SEO, производителност и достъпност",
+   "priority": 2,
+   "depends_on": [
+    "A01",
+    "A02",
+    "A07",
+    "A09"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Има sitemap, hreflang и лабораторни измервания от предишни версии.",
+   "user_goal": "Да намери страницата и да я ползва бързо и с помощна технология.",
+   "subtasks": [
+    "Матрица на адресите",
+    "Вътрешни връзки",
+    "Медиана от три измервания"
+   ],
+   "criteria": [
+    {
+     "id": "A18.1",
+     "text": "BG/EN, canonical, hreflang, редиректи и anchors без грешки",
+     "tests": [
+      "T-LINKS",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A18.2",
+     "text": "Лични резултати, параметри и чернови не се индексират",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A18.3",
+     "text": "Страници без вътрешни връзки са свързани",
+     "tests": [
+      "T-LINKS"
+     ]
+    },
+    {
+     "id": "A18.4",
+     "text": "Медиана от три опита преди и след без регресия",
+     "tests": [
+      "T-PERF"
+     ]
+    },
+    {
+     "id": "A18.5",
+     "text": "Клавиатура, 200% zoom, намалено движение, контраст и дълги преводи",
+     "tests": [
+      "T-E2E-DEFAULT",
+      "T-E2E-COMMERCIAL",
+      "T-E2E-BROWSERS"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "node perf/lighthouse.mjs след пускане",
+   "blocker": ""
+  },
+  {
+   "id": "A19",
+   "title": "Измерване без излишно проследяване",
+   "owner": "Аналитика и поверителност",
+   "priority": 2,
+   "depends_on": [
+    "A03",
+    "A08"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Анонимна статистика, изключена по подразбиране, без събития за резюмето.",
+   "user_goal": "Да знае какво работи, без да следи хора.",
+   "subtasks": [
+    "Речник на събитията",
+    "Отделни CRM бройки",
+    "Предложение за експеримент"
+   ],
+   "criteria": [
+    {
+     "id": "A19.1",
+     "text": "Всяко събитие има момент и затворен списък от стойности",
+     "tests": [
+      "T-WEB",
+      "T-API",
+      "T-PARITY"
+     ]
+    },
+    {
+     "id": "A19.2",
+     "text": "Няма имена, имейли, свободен текст, суми или адреси с параметри",
+     "tests": [
+      "T-WEB",
+      "T-API",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A19.3",
+     "text": "Изключено, отказ, оттегляне, повторен render, Back, retry, недостъпен endpoint",
+     "tests": [
+      "T-WEB",
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A19.4",
+     "text": "Аналитиката не блокира формата",
+     "tests": [
+      "T-E2E-COMMERCIAL"
+     ]
+    },
+    {
+     "id": "A19.5",
+     "text": "Не се показва процент от несвързани броячи или при нулев знаменател",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    },
+    {
+     "id": "A19.6",
+     "text": "Експериментът е само предложение",
+     "tests": [
+      "T-DOCS"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e analytics-privacy",
+   "blocker": ""
+  },
+  {
+   "id": "A20",
+   "title": "Контролен панел и проверка на готовността",
+   "owner": "Аналитика и поверителност",
+   "priority": 2,
+   "depends_on": [
+    "A11",
+    "A12",
+    "A16"
+   ],
+   "status": "VERIFIED_LOCAL",
+   "publish_status": "NOT_DEPLOYED",
+   "platforms": [
+    "web",
+    "api"
+   ],
+   "languages": [
+    "bg",
+    "en"
+   ],
+   "old_behaviour": "Администрацията има табло със статуси и отделни страници.",
+   "user_goal": "Един екран за бизнеса и един за техническите разминавания.",
+   "subtasks": [
+    "Бизнес изглед по роли",
+    "Технически изглед",
+    "Безопасен CSV/JSON export"
+   ],
+   "criteria": [
+    {
+     "id": "A20.1",
+     "text": "Сборовете съвпадат с известен тестов набор",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A20.2",
+     "text": "Потенциална, приета, фактурирана и получена стойност са отделни; без източник няма приход",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A20.3",
+     "text": "Demo и synthetic са изключени",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A20.4",
+     "text": "Период, часова зона, празен период, дубликат, сменен статус",
+     "tests": [
+      "T-API"
+     ]
+    },
+    {
+     "id": "A20.5",
+     "text": "Роли; без конфигурационни тайни",
+     "tests": [
+      "T-API",
+      "T-WEB",
+      "T-E2E-DEFAULT"
+     ]
+    },
+    {
+     "id": "A20.6",
+     "text": "CSV не може да изпълни формула",
+     "tests": [
+      "T-API",
+      "T-WEB"
+     ]
+    }
+   ],
+   "fingerprint": "feature/aics-20 d2a31f2",
+   "next_command": "e2e control-panel",
+   "blocker": ""
+  }
+ ],
+ "tests": [
+  {
+   "result": "PASS",
+   "reason": "",
+   "exit_code": 0,
+   "utc": "2026-12-26T14:12:17Z",
+   "log": "reports/aics-20/run-20261225/evidence/register-final.log",
+   "log_sha256": "185878135660a22a3f33a61a6c2fd9edc52b3f78a7449224b1e5e47664545422",
+   "inputs_sha256": "cd7406374f023d614d3128d4febdb46ab281737e53ca95573bc2e5984793bde4",
+   "actual": "14 проверки минаха, включително четирите повредени копия",
+   "id": "T-REGISTER",
+   "command": "python scripts/roadmap/test_aics20.py",
+   "environment": "Python 3.15, изолирано копие на регистъра",
+   "expected": "всички минават",
+   "inputs": [
+    "scripts/roadmap/aics20.py",
+    "scripts/roadmap/test_aics20.py"
+   ]
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-API",
+   "command": "python -m pytest -q (целият пакет, шест части)",
+   "environment": "PostgreSQL 17 в отделни контейнери, празни бази, миграции до 0038, AI_PROVIDER=mock",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/api/app",
+    "apps/api/alembic",
+    "apps/api/tests"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:12:20Z",
+   "log": "reports/aics-20/run-20261225/evidence/api-full-2.log",
+   "log_sha256": "d079d4f772833c72611f35a52e5904e5c9d4de0751d696336f17e2a86f8e9a21",
+   "inputs_sha256": "5e3d5512770e6aa63b7c115a877372e2925ad63ff16205f8f7a1d73b60e65ea0",
+   "actual": "2280 минаха, 1 пропуснат"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-API-LINT",
+   "command": "ruff check . && ruff format --check .",
+   "environment": "Python 3.15",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/api/app",
+    "apps/api/tests",
+    "apps/api/alembic"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:12:42Z",
+   "log": "reports/aics-20/run-20261225/evidence/api-lint-final.log",
+   "log_sha256": "fb3ebaf4d0b22a0998e05edd7bddab866e5d85a2280b7e4a24ed7a632cbea9b9",
+   "inputs_sha256": "5e3d5512770e6aa63b7c115a877372e2925ad63ff16205f8f7a1d73b60e65ea0",
+   "actual": "без забележки"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-WEB",
+   "command": "npx vitest run (целият пакет)",
+   "environment": "node 26, jsdom",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:12:51Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-web.log",
+   "log_sha256": "597932b82148e1c4b72251cc070a79d35c214c0c0e65b216fcbd02524d4249ec",
+   "inputs_sha256": "1abcc116724034096028239de3f40b11ddf81d0bb4e6f88d601be702b9eba149",
+   "actual": "1795 минаха в 132 файла"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-WEB-TYPES",
+   "command": "npx tsc --noEmit && npx eslint src",
+   "environment": "node 26",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:13:28Z",
+   "log": "reports/aics-20/run-20261225/evidence/web-types-6.log",
+   "log_sha256": "976eafa21a822992da0cec27cb6e4a1fd79221e15c9fd54599c5c4a250644fe3",
+   "inputs_sha256": "1abcc116724034096028239de3f40b11ddf81d0bb4e6f88d601be702b9eba149",
+   "actual": "tsc и eslint без грешки"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-PARITY",
+   "command": "сравнение на общите JSON файлове, docs_sync.py --check",
+   "environment": "същият образ като API",
+   "expected": "всички минават",
+   "inputs": [
+    "docs/openapi.json",
+    "docs/API_REFERENCE.md",
+    "apps/web/src/lib/analytics-events.json",
+    "apps/api/app/analytics/events.json"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:13:45Z",
+   "log": "reports/aics-20/run-20261225/evidence/parity-final.log",
+   "log_sha256": "6cbd0116a714fc8232b6d282965ff745ca4d2a83a79108a02ad23d2e40632d83",
+   "inputs_sha256": "ab822879a972de34d9e53b8e2f2672b598fcf27129457b8881ecd4ff52c12245",
+   "actual": "копията съвпадат, документацията на API е актуална"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-MIGRATIONS",
+   "command": "alembic 0032 → 0038 върху 20 000 запитвания, стара версия на API, downgrade, отказ при нови данни, dump и restore",
+   "environment": "PostgreSQL 17, синтетични записи, код на 179d847 и на клона",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/api/alembic/versions"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:13:48Z",
+   "log": "reports/aics-20/run-20261225/evidence/migrations-populated-2.log",
+   "log_sha256": "2675e4be39bffb72ff09cd2a804fd99d4e71474f21398dd8a0ffeadd146576db",
+   "inputs_sha256": "d333a9f2df06324c16933c6e424be4837f2a158235db3428e5a740a11f58762f",
+   "actual": "20 000 записа без промяна; старият API работи с новата база; downgrade отказва при нови записи; архивът се възстановява"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-DEFAULT",
+   "command": "playwright test (всички модули изключени)",
+   "environment": "отделен Docker стек, Chromium, продукционен build",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:13:50Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-default.log",
+   "log_sha256": "94f38fcfd00f9060e67d7137598e8b1d4bf1e918e9c223eb48ee7866bee7add6",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "На последния код: всички проби минаха; три паднаха при четири едновременни пускания (два обхода на 300-те страници надхвърлиха времето, една проба за превъртане) и минаха сами."
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-COMMERCIAL",
+   "command": "playwright test, E2E_COMMERCIAL_STACK=1 (всички нови модули включени)",
+   "environment": "отделен Docker стек, Chromium, синтетични данни",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:14:11Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-commercial.log",
+   "log_sha256": "c78157d6857b35ffa65278e41ed0e4776b0d8643661a8f085ec89c810d7fc038",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "на последния код: 89 минаха, 8 пропуснати (за другите конфигурации), 0 паднаха"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-NOBASKET",
+   "command": "playwright test, модулите включени, кошницата изключена",
+   "environment": "отделен Docker стек, Chromium",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:14:30Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-nobasket.log",
+   "log_sha256": "c25ccd8a6362d855cff5a3d63db8faa245d0ea58cd7e17a3b8d64ea1f1c96a3a",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "на последния код: 44 минаха, 7 пропуснати (за конфигурацията с кошница)"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-LEGAL",
+   "command": "playwright test, E2E_LEGAL_STACK=1 (акаунти, проекти, документи)",
+   "environment": "отделен Docker стек и база, синтетични акаунти, локален приемник на имейли",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:14:50Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-legal.log",
+   "log_sha256": "7e930ef1c13c4bcf04afbd95c080b86d3fc60f0c799a867c025ffa788be6ff15",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "на последния код: 154 минаха, 1 пропуснат (проверява се в стандартната конфигурация). Първото пускане завари записи от прекъснато изпълнение; групата е повторена на празна база."
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-PORTAL",
+   "command": "playwright test, E2E_REQUIRE_PORTAL=1",
+   "environment": "отделен Docker стек, две тестови организации",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:15:10Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-portal.log",
+   "log_sha256": "1c1b52882bfd9e13490929ecbbe5ce6d70c2dc82220c57687337e531e86191d5",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "1 мина. Повторено изцяло на последния код."
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-SWITCHES",
+   "command": "playwright test switches, 11 конфигурации",
+   "environment": "отделен Docker стек, по един модул",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:15:30Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-switches.log",
+   "log_sha256": "f3f1f24bc06a27287289ce9e1e7da90af20ae4f925c8294d1e47e5a1a1682ed9",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "на последния код: 11 конфигурации по 3 проверки минаха"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-E2E-BROWSERS",
+   "command": "playwright test, E2E_BROWSERS=firefox,webkit",
+   "environment": "Firefox и WebKit от образа на Playwright, не са реални устройства",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:15:50Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-e2e-browsers.log",
+   "log_sha256": "cf2d8a02a8da6da305f0016cecb93d762175cdc0f35020c609cfc65b5e4ac5e0",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "на последния код: Firefox и WebKit, 38 сценария минаха, 2 пропуснати"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-R05-COUNTS",
+   "command": "project-brief.spec.ts и броене на записите с psql",
+   "environment": "тестовата база на стека с включени модули",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src",
+    "apps/web/e2e/tests",
+    "apps/web/e2e/playwright.config.ts",
+    "apps/api/app"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:16:19Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-r05.log",
+   "log_sha256": "72da2f6fa3fe21a942eac9c6653c74ffd7d23ab20209d69337e09089d8d157d1",
+   "inputs_sha256": "6d0d3dd1711d43681997ea70292bdce175045f1707a0c222f8be21eafe30c1b0",
+   "actual": "по 2 запитвания на посетител, по едно lead.created, 0 работни събития и 0 известия в опашката"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-LINKS",
+   "command": "python scripts/roadmap/link_matrix.py",
+   "environment": "продукционен build с включени модули",
+   "expected": "всички минават",
+   "inputs": [
+    "scripts/roadmap/link_matrix.py",
+    "apps/web/src"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:16:45Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-links.log",
+   "log_sha256": "742334463258c0788be80e1d974dfb558f00d3275d0585b927d582990363160d",
+   "inputs_sha256": "89e1860102d418e3bd1d12b0b21d2b56d9921b5d9ea7e36c8536b82c1210a3a2",
+   "actual": "274 страници, 17 042 връзки, 0 грешни; първата проверка намери 7, поправени"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-PATHS",
+   "command": "node perf/paths.mjs, 3 повторения преди и след",
+   "environment": "Chromium 1440×900, версия 179d847 и клонът на една машина",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/e2e/perf/paths.mjs",
+    "apps/web/src"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:20Z",
+   "log": "reports/aics-20/run-20261225/evidence/paths.log",
+   "log_sha256": "231b559a1a15350207e6da7051051abe77af4281fedf3179aa933afd2b07e618",
+   "inputs_sha256": "e8b8a36a27fe21ea2735acffd60c0519ec4288535ccdb063d7981650ae6b78a5",
+   "actual": "числата са в 07_PERFORMANCE.md"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-PERF",
+   "command": "node perf/lighthouse.mjs, 3 повторения преди и след",
+   "environment": "Lighthouse в Chromium, версия 179d847 и клонът на една машина",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/e2e/perf/lighthouse.mjs",
+    "apps/web/src"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:34Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-perf.log",
+   "log_sha256": "28399cceb5ee2366bcbfd03099a9b4de334fbc9919e5b81a613cc802fccebbc1",
+   "inputs_sha256": "b23c0e60fc66b3baad516af97b4d1753492341124be71fa2275703d517425e75",
+   "actual": "числата са в 07_PERFORMANCE.md"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-MOBILE",
+   "command": "npm run sync:check, lint, typecheck, test --runInBand, check:scripts, doctor, bundle:android, bundle:ios",
+   "environment": "node в контейнер, APP_VARIANT по подразбиране",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/mobile/src",
+    "apps/mobile/app",
+    "apps/mobile/scripts",
+    "apps/mobile/package.json"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:02Z",
+   "log": "reports/aics-20/run-20261225/evidence/all-mobile.log",
+   "log_sha256": "4cf6d66e98e1ce27f65ed00f8a837367c689204d9065864eb74b3ec6e2eb0cbe",
+   "inputs_sha256": "8ee0b7ec61ea1d544f40b453911756957754e366b9cd42adf9563eecf9fc85c5",
+   "actual": "110 минаха, още 6 срещу локалния API; doctor 20 от 20; двата пакета се сглобяват"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-LIVE-APP",
+   "command": "сваляне на публичния файл и сравнение на версия, размер и SHA-256 с сайта",
+   "environment": "само четене на публични адреси",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/web/src/lib/mobile-release.json"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:09Z",
+   "log": "reports/aics-20/run-20261225/evidence/live-app.log",
+   "log_sha256": "7ee99941ea6327ea96b8d0953885a28d249619a09794f3f98a8c02d3703a7477",
+   "inputs_sha256": "fa554c6aa9ad5c30def9bfbd7914f9aefeeb551d9ec5015559f84d16ef1b535b",
+   "actual": "0.1.1, 60 857 176 байта, SHA-256 съвпада"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-APP-UPDATE",
+   "command": "инсталиране на 0.1.0, проект, обновяване до 0.1.1",
+   "environment": "емулатор Android 16, копия с публичен тестов подпис",
+   "expected": "всички минават",
+   "inputs": [
+    "docs/mobile/ARTIFACTS.md"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:12Z",
+   "log": "reports/aics-20/run-20261225/evidence/app-update.log",
+   "log_sha256": "ebbdfae05155fc8d2166e5a78e1f067a89b522bc44974ceed8e7d62fc84aaaf5",
+   "inputs_sha256": "7e80b99b2f4591b8da099545577e73071f83ed6e13d4f2745a876f81021fa56d",
+   "actual": "проектът от 0.1.0 е запазен в 0.1.1, без срив; първото пускане беше преди емулаторът да е готов"
+  },
+  {
+   "result": "NOT_RUN",
+   "reason": "нужен е истински телефон; емулаторът не го замества",
+   "id": "T-PHONE-ANDROID",
+   "command": "ръчна проба на Android телефон",
+   "environment": "реално устройство",
+   "expected": "всички минават",
+   "inputs": [
+    "docs/mobile/QA_MATRIX.csv"
+   ]
+  },
+  {
+   "result": "NOT_RUN",
+   "reason": "нужен е истински телефон; емулаторът не го замества",
+   "id": "T-PHONE-IPHONE",
+   "command": "ръчна проба на iPhone",
+   "environment": "реално устройство",
+   "expected": "всички минават",
+   "inputs": [
+    "docs/mobile/QA_MATRIX.csv"
+   ]
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-DEPS",
+   "command": "pip-audit, npm audit --omit=dev",
+   "environment": "образите на проекта",
+   "expected": "всички минават",
+   "inputs": [
+    "apps/api/requirements.txt",
+    "apps/web/package-lock.json",
+    "apps/mobile/package-lock.json"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:15Z",
+   "log": "reports/aics-20/run-20261225/evidence/deps-final.log",
+   "log_sha256": "017d8510be7b6dc0f52e5ffb9b1469798daee2d850798ce8a63d58fcc9882a75",
+   "inputs_sha256": "5f85a2171f7f4eb93410582a4d9b1bd54d14b780782062dbfb0e1fc65be98a1f",
+   "actual": "зависимостите не са променени; сайт 0; pillow и инструментите на Expo имат стари известия, описани в отчета"
+  },
+  {
+   "result": "PASS",
+   "reason": "",
+   "id": "T-DOCS",
+   "command": "преглед на docs/ANALYTICS.md и предложението за експеримент",
+   "environment": "ръчна проверка на документ",
+   "expected": "всички минават",
+   "inputs": [
+    "docs/ANALYTICS.md"
+   ],
+   "exit_code": 0,
+   "utc": "2026-12-26T14:17:17Z",
+   "log": "reports/aics-20/run-20261225/evidence/docs-review.log",
+   "log_sha256": "59690ff08877fe696036e3284e3490bd415bff3a4bfaf85f54cf953c13216dd9",
+   "inputs_sha256": "b032bc0e736c322e107e7e3b38caa3fc0a538d9b2b5666a02f930c637c9d240c",
+   "actual": "речникът и предложението за експеримент са прегледани"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "R01",
+   "title": "Магазин, BG, телефон: проблем, инструмент, демо, резюме, CRM",
+   "tests": [
+    "T-E2E-COMMERCIAL"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R02",
+   "title": "Финансов ръководител, EN: Finder → Team → ROI, сравнение, без суми",
+   "tests": [
+    "T-E2E-COMMERCIAL",
+    "T-API"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R03",
+   "title": "Консултация без регистрирана фирма и без маркетинг",
+   "tests": [
+    "T-E2E-COMMERCIAL",
+    "T-API"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R04",
+   "title": "Магазин, ERP и поддръжка без цена за ERP",
+   "tests": [
+    "T-E2E-COMMERCIAL",
+    "T-API",
+    "T-WEB"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R05",
+   "title": "Два клика и прекъсната връзка след записа",
+   "tests": [
+    "T-E2E-COMMERCIAL",
+    "T-API",
+    "T-R05-COUNTS"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R06",
+   "title": "Предложение, нова версия, изтичане, одобрение и отказ",
+   "tests": [
+    "T-E2E-COMMERCIAL",
+    "T-API"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R07",
+   "title": "Проект от приета оферта, две организации, предаване",
+   "tests": [
+    "T-E2E-LEGAL",
+    "T-API"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R08",
+   "title": "Поддръжка на AI процес, месец с липсващ източник",
+   "tests": [
+    "T-API",
+    "T-E2E-PORTAL",
+    "T-E2E-COMMERCIAL"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R09",
+   "title": "QR, Android, iPhone, офлайн резюме",
+   "tests": [
+    "T-E2E-DEFAULT",
+    "T-MOBILE",
+    "T-APP-UPDATE",
+    "T-PHONE-ANDROID",
+    "T-PHONE-IPHONE"
+   ],
+   "result": "BLOCKED",
+   "reason": "Страницата, QR адресът, файлът и обновяването на емулатор минават; липсва проба на истински Android и iPhone."
+  },
+  {
+   "id": "R10",
+   "title": "Всичко изключено, после модул по модул",
+   "tests": [
+    "T-E2E-SWITCHES",
+    "T-E2E-DEFAULT",
+    "T-E2E-NOBASKET"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R11",
+   "title": "Отказ от проследяване и консултация",
+   "tests": [
+    "T-E2E-COMMERCIAL"
+   ],
+   "result": "PASS",
+   "reason": ""
+  },
+  {
+   "id": "R12",
+   "title": "Строгият валидатор се проваля по правилните причини",
+   "tests": [
+    "T-REGISTER"
+   ],
+   "result": "PASS",
+   "reason": ""
+  }
+ ]
+}

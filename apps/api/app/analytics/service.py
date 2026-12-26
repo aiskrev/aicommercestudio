@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
@@ -46,6 +48,20 @@ BOT_RE = re.compile(
 DIGITS_RE = re.compile(r"\d")
 SPECIAL_TARGETS = frozenset({"mailto", "tel"})
 PRIVATE_PREFIXES = ("/bg/konto", "/en/account", "/bg/otkaz-ot-marketing", "/en/marketing-opt-out")
+
+
+# The closed dictionary of tool and funnel events (docs/ANALYTICS.md), an identical copy of the web's file.
+EVENTS = json.loads(Path(__file__).with_name("events.json").read_text(encoding="utf-8"))
+
+
+def tool_labels() -> frozenset[str]:
+    labels = {f"{tool}:{event}" for tool in EVENTS["tools"] for event in EVENTS["tool_events"]}
+    for name, rule in EVENTS["funnel_events"].items():
+        labels |= {f"funnel:{name}={value}" for value in rule["values"]} if "values" in rule else {f"funnel:{name}"}
+    return frozenset(labels)
+
+
+TOOL_LABELS = tool_labels()
 
 
 def is_bot(user_agent: str | None) -> bool:
@@ -135,7 +151,7 @@ def record(db: Session, *, secret_key: str, own_host: str | None, visitor: Visit
         target = clean_target(event.target) if event.type == "click" else None
         if event.type == "click" and target is None and label is None:
             continue
-        if event.type == "tool" and label is None:
+        if event.type == "tool" and label not in TOOL_LABELS:
             continue
         db.add(
             AnalyticsEvent(

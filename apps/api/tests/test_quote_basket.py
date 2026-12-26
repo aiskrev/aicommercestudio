@@ -15,11 +15,13 @@ from app import pricing, release_gates
 from app.config import Settings, get_settings
 from app.configurator import model
 from app.models import AuditLog, Lead, utcnow
+from app.opportunities import configured
 from app.quotes import service
 from app.quotes.models import QuoteBasket
 from app.quotes.schemas import MAX_ITEMS
 from app.security import hash_token
 from app.services import leads
+from tests import pdf_text
 from tests.conftest import valid_token
 from tests.test_configurator import answers, store
 
@@ -401,6 +403,64 @@ def test_staff_see_the_basket_on_the_lead(admin_client, enabled, db):
     detail = admin_client.get(f"/api/admin/leads/{lead.id}").json()
     assert detail["quote_basket"]["basket"]["items"][0]["review"]["package"] == "business_website"
     assert detail["quote_basket"]["basket"]["binding"] is False and detail["configurator"] is None
+
+
+def test_a_service_without_a_price_is_unknown_everywhere_until_a_person_prices_it(
+    client, admin_client, enabled, db, monkeypatch
+):
+    """The ERP part when the schedule has no price for integrations: the list, the draft and its PDF all name it."""
+    monkeypatch.setattr(get_settings(), "proposal_documents_enabled", True)
+    monkeypatch.setattr(get_settings(), "project_configurator_enabled", True)
+    package, erp = pricing.band("service", "store_development").from_, pricing.band("service", "integrations").from_
+    words = {locale: configured.labels()[locale]["features"]["erp"] for locale in ("bg", "en")}
+    choice = {"kind": "configuration", "model_version": V}
+    with_erp, without = {**choice, "answers": store(features=["erp"], pages="up_to_15")}, {**choice}
+    without["answers"] = {**with_erp["answers"], "features": ["booking"]}
+
+    def change(item: dict) -> dict:
+        body = {"expected_version": basket["version"], "item": item}
+        response = client.put(f"{BASE}/items/{basket['items'][0]['id']}", headers=headers, json=body)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    headers, basket = start(client, with_erp)
+    assert basket["totals"]["one_time_from"] == package + erp and basket["unpriced"] == []
+
+    real = pricing.band
+    monkeypatch.setattr(pricing, "band", lambda group, key: None if key == "integrations" else real(group, key))
+    review = client.post(
+        "/api/public/configurator/review", json={"model_version": V, "answers": with_erp["answers"]}
+    ).json()
+    assert review["unpriced"] == ["feature:erp"] and review["totals"]["one_time_from"] == package
+    assert [(line["key"], line["band"] is None) for line in review["items"]] == [
+        ("store_complete", False),
+        ("integrations", True),
+    ]
+    # The sum says that it is partial, and the earlier amount is nowhere: not now, not after removing and adding.
+    partial = {"one_time_from": package, "monthly_from": 0, "priced_lines": 1, "unpriced_lines": 1}
+    basket = client.get(BASE, headers=headers).json()
+    for step in ("the price is gone", "removed and added again"):
+        assert basket["totals"] == partial, step
+        assert [entry["key"] for entry in basket["unpriced"]] == ["feature:erp"], step
+        assert "unpriced_requirements" in basket["human_review"]["reasons"], step
+        assert f": {erp}" not in json.dumps(basket) and f": {package + erp}" not in json.dumps(basket), step
+        if step == "the price is gone":
+            basket = change(without)
+            assert "feature:erp" not in json.dumps(basket) and basket["totals"]["one_time_from"] == package
+            basket = change(with_erp)
+
+    sent = client.post(f"{BASE}/submit", headers=headers, json=contact(expected_version=basket["version"]))
+    assert sent.status_code == 201, sent.text
+    lead = db.scalar(select(Lead))
+    assert lead.service_details["basket"]["totals"] == partial
+    url = f"/api/admin/leads/{lead.id}/proposals"
+    draft = admin_client.post(url, json={"kind": "proposal", "title": "Store", "generate": True}).json()
+    content = draft["latest"]["content"]
+    assert f"Needs an assessment before a quote: {words['en']}." in content["scope"]
+    assert f"No published price: {words['en']}." in draft["latest"]["internal_notes"]
+    printed = pdf_text.text(admin_client.get(f"{url}/{draft['id']}/document").content)
+    assert f"Needs an assessment before a quote: {words['en']}." in printed
+    assert words["bg"] in configured.unpriced(lead, "bg")
 
 
 # --- Limits and release gate ---------------------------------------------------------------------------

@@ -7,18 +7,22 @@ import { type ReactNode, useState } from "react";
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { AdminLanguageSwitch } from "@/components/admin/AdminLanguage";
 import { AdminRoleContext } from "@/components/admin/AdminRole";
+import { useCrmFeatures } from "@/components/admin/CrmFeaturesContext";
 import { LogoMark } from "@/components/layout/Logo";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { cx } from "@/components/ui/primitives";
+import { todayTexts } from "@/i18n/admin/today";
 import { adminFetch } from "@/lib/admin-api";
 import type { StaffRole } from "@/lib/admin-types";
 import { routes } from "@/lib/routes";
 
-type NavKey = "dashboard" | "leads" | "ai" | "operations" | "catalogue" | "staff" | "activity" | "analytics" | "compliance" | "projects" | "crm" | "account";
+type NavKey = "dashboard" | "today" | "leads" | "ai" | "operations" | "catalogue" | "staff" | "activity" | "analytics" | "compliance" | "projects" | "crm" | "account" | "control";
 
 /** `staff`: every role; otherwise administrators only (the API refuses the rest with 403). */
 const NAV: { href: string; key: NavKey; icon: IconName; exact?: boolean; staff?: boolean }[] = [
   { href: routes.admin, key: "dashboard", icon: "dashboard", exact: true },
+  { href: routes.adminToday, key: "today", icon: "clock" },
+  { href: routes.adminControl, key: "control", icon: "gauge", staff: true },
   { href: routes.adminLeads, key: "leads", icon: "inbox" },
   { href: routes.adminProjects, key: "projects", icon: "building" },
   { href: routes.adminCrm, key: "crm", icon: "target" },
@@ -43,6 +47,7 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const { t, locale } = useAdminI18n();
+  const features = useCrmFeatures();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function logout() {
@@ -80,7 +85,7 @@ export function AdminShell({
         </div>
         <nav aria-label={t.shell.navLabel} className="overflow-x-auto px-2 pb-3 lg:px-3">
           <ul className="flex gap-1 lg:flex-col">
-            {NAV.filter((item) => item.staff || role === "admin").map((item) => (
+            {NAV.filter((item) => (item.staff || role === "admin") && (item.key !== "today" || features.today)).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -91,7 +96,7 @@ export function AdminShell({
                   )}
                 >
                   <Icon name={item.icon} className="h-4 w-4" />
-                  {t.shell.nav[item.key]}
+                  {item.key === "today" ? todayTexts[locale].nav : t.shell.nav[item.key]}
                 </Link>
               </li>
             ))}

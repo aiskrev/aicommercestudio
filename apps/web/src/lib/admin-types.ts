@@ -30,7 +30,7 @@ export interface LeadSummary {
   reference: string;
   service: string;
   name: string;
-  company: string;
+  company: string | null;
   email: string;
   status: LeadStatus;
   source: string;
@@ -138,6 +138,23 @@ export interface LeadDetail extends LeadSummary {
   configurator?: ConfiguratorDetails | null;
   /** Quote basket sent as one quote request (source quote_basket): the view the server computed. */
   quote_basket?: { model_version: string; basket: import("@/lib/quote-basket").BasketView } | null;
+  /** Tool results the visitor attached to the enquiry (docs/PROJECT_BRIEF.md); null when nothing was attached. */
+  project_brief?: LeadProjectBrief | null;
+}
+
+export interface LeadProjectBrief {
+  schema_version: string;
+  locale: string;
+  goal: string | null;
+  next_step: string | null;
+  constraints: string[];
+  open_questions: string[];
+  items: {
+    tool: string;
+    version: string;
+    check: "confirmed" | "differs" | "not_checked" | "other_version";
+    facts: { key: string; origin: import("@/lib/project-brief-spec").Origin; value: import("@/lib/project-brief").FactValue }[];
+  }[];
 }
 
 export interface ConfiguratorDetails {
@@ -327,7 +344,7 @@ export interface OpsOverview {
   agents_by_status: Partial<Record<OpsAgentStatus, number>>;
   telemetry: { connected: boolean; note: string };
   /** Platform modules switched on for this deployment. */
-  modules?: ("registry" | "evaluations" | "observability" | "incidents" | "changes")[];
+  modules?: ("registry" | "evaluations" | "observability" | "incidents" | "changes" | "reports")[];
 }
 
 export interface OpsWorkspace {
@@ -560,4 +577,50 @@ export interface AnalyticsVisit {
 export interface AnalyticsVisits {
   day: string;
   visits: AnalyticsVisit[];
+}
+
+/** The owner's control panel (docs/CONTROL_PANEL.md). */
+export interface ControlMetric {
+  key: string;
+  basis: "now" | "period";
+  unit: "count" | "minutes" | "eur";
+  value: number | null;
+  counted: number;
+  of: number;
+  status: "ok" | "empty" | "no_source";
+}
+
+export interface ControlBusiness {
+  period_from: string;
+  period_to: string;
+  timezone: string;
+  generated_at: string;
+  excluded_demo: number;
+  metrics: ControlMetric[];
+  cohort: { window_days: number; enquiries: number; accepted: number; mature: boolean; share: number | null };
+  quotations: {
+    lead_reference: string;
+    proposal_id: string;
+    version: number;
+    status: string;
+    published_at: string;
+    valid_until: string | null;
+    decided_at: string | null;
+  }[];
+  gaps: { key: string; count: number }[];
+}
+
+export interface ControlTechnical {
+  modules: { key: string; enabled: boolean }[];
+  last_check: {
+    finished_at: string;
+    age_hours: number;
+    stale: boolean;
+    host: string;
+    pages: number;
+    problems: number;
+    findings: Record<string, string[]>;
+  } | null;
+  failed_since: string | null;
+  stale_after_hours: number;
 }

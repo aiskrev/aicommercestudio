@@ -13,7 +13,16 @@ from xml.sax.saxutils import escape
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.platypus import KeepTogether, ListFlowable, ListItem, SimpleDocTemplate, Spacer, TableStyle
+from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.platypus import (
+    CondPageBreak,
+    KeepTogether,
+    ListFlowable,
+    ListItem,
+    SimpleDocTemplate,
+    Spacer,
+    TableStyle,
+)
 from reportlab.platypus import Paragraph as PdfParagraph
 from reportlab.platypus import Table as PdfTable
 
@@ -31,6 +40,24 @@ from app.reports.document import (
 
 MAX_PDF_BYTES = 2_000_000
 PAGE_TEXTS = {"bg": "Страница {n} от {total}", "en": "Page {n} of {total}"}
+
+
+# Room for a heading with the first lines under it. With less left on a page, the section starts on the next one.
+HEADING_ROOM = 38 * mm
+
+
+def _header_title(title: str, brand: str, regular: str, bold: str) -> str:
+    """The title as far as it fits beside the brand in the page header (whole words, then an ellipsis)."""
+    room = A4[0] - 36 * mm - 11 * mm - stringWidth(brand, bold, 10.5) - 6 * mm
+    if stringWidth(title, regular, 8.5) <= room:
+        return title
+    words = title.split()
+    while len(words) > 1 and stringWidth(" ".join(words) + "…", regular, 8.5) > room:
+        words.pop()
+    text = " ".join(words)
+    while text and stringWidth(text + "…", regular, 8.5) > room:
+        text = text[:-1]
+    return text + "…"
 
 
 def _p(text: str, style) -> PdfParagraph:
@@ -123,6 +150,9 @@ def render_pdf(document: ReportDocument) -> bytes:
         bottomMargin=18 * mm,
         title=document.title,
         author=document.brand,
+        # A screen reader takes its voice from the language, and a viewer shows the title instead of the file name.
+        lang=document.locale,
+        displayDocTitle=True,
     )
     width = A4[0] - 36 * mm
     story: list = [
@@ -134,11 +164,12 @@ def render_pdf(document: ReportDocument) -> bytes:
         Spacer(1, 4 * mm),
     ]
     for section in document.sections:
-        story.append(_p(section.heading, s["h2"]))
+        story += [CondPageBreak(HEADING_ROOM), _p(section.heading, s["h2"])]
         for block in section.blocks:
             story += _block(block, s, width)
     story += [Spacer(1, 4 * mm), _p(document.footer, s["small"])]
-    frame = {"brand": document.brand, "title": document.title[:70], "page": PAGE_TEXTS[document.locale]}
+    title = _header_title(document.title, document.brand, regular, bold)
+    frame = {"brand": document.brand, "title": title, "page": PAGE_TEXTS[document.locale]}
     doc.build(story, canvasmaker=_numbered_canvas(frame, regular, bold))
     pdf = buffer.getvalue()
     if len(pdf) > MAX_PDF_BYTES:

@@ -69,6 +69,10 @@ ERROR_MESSAGES: dict[str, dict[Locale, str]] = {
         "bg": "Отчетът временно не може да бъде създаден. Моля, опитайте отново по-късно.",
         "en": "The report cannot be created right now. Please try again later.",
     },
+    "submission_conflict": {
+        "bg": "Това запитване вече е изпратено с друго съдържание. Презаредете страницата, за да изпратите ново.",
+        "en": "This enquiry was already sent with different content. Reload the page to send a new one.",
+    },
     "not_found": {"bg": "Ресурсът не е намерен.", "en": "The resource was not found."},
     "method_not_allowed": {"bg": "Методът не е позволен.", "en": "Method not allowed."},
     "internal_error": {
@@ -334,6 +338,11 @@ VALIDATION_MESSAGES: dict[str, dict[Locale, str]] = {
         "bg": "Отговорите на оценката са непълни или невалидни.",
         "en": "The assessment answers are incomplete or invalid.",
     },
+    "project_brief": {
+        "bg": "Проектното резюме не може да бъде прието. Прегледайте го или го премахнете от запитването.",
+        "en": "The project summary cannot be accepted. Review it or remove it from the enquiry.",
+    },
+    "company_required": {"bg": "Въведете име на фирма.", "en": "Enter a company name."},
     "too_many_links": {
         "bg": "Описанието съдържа твърде много връзки. Опишете процеса с думи.",
         "en": "The description contains too many links. Please describe the process in words.",

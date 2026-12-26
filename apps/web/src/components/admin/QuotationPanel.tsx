@@ -6,6 +6,7 @@ import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { ProjectPanel } from "@/components/admin/ProjectPanel";
 import { buttonClass, cx } from "@/components/ui/primitives";
 import { fmt } from "@/i18n/admin";
+import { proposalTexts } from "@/i18n/admin/proposals";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import { formatDateTime } from "@/lib/format";
 import type { QuotationStatus } from "@/lib/quotation";
@@ -40,6 +41,7 @@ const PAGE: Record<"bg" | "en", string> = { bg: "/bg/oferta", en: "/en/quotation
 export function QuotationPanel({ leadId, proposalId, proposalRevision, approved }: { leadId: string; proposalId: string; proposalRevision: number; approved: boolean }) {
   const { t: dict, locale } = useAdminI18n();
   const t = dict.quotation;
+  const extra = proposalTexts[locale];
   const base = `/api/admin/leads/${leadId}/proposals/${proposalId}/quotation`;
   const [state, setState] = useState<"loading" | "off" | "ready">("loading");
   const [quotation, setQuotation] = useState<StaffQuotation | null>(null);
@@ -47,6 +49,8 @@ export function QuotationPanel({ leadId, proposalId, proposalRevision, approved 
   const [note, setNote] = useState("");
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Why the server asked what to do with the other open quotation; null while it has not asked.
+  const [other, setOther] = useState<"other_quotation_live" | "earlier_accepted" | null>(null);
   // Tomorrow, in the browser: the server refuses today or the past too (`validity_in_the_past`).
   const [minDate] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -79,12 +83,20 @@ export function QuotationPanel({ leadId, proposalId, proposalRevision, approved 
     }
   }
 
-  const publish = () =>
+  const publish = (choice?: "replace" | "keep") =>
     run(async () => {
+      setOther(null);
       const result = await adminFetch<{ token: string; quotation: StaffQuotation }>(base, {
         method: "POST",
-        body: JSON.stringify({ expected_revision: proposalRevision, valid_until: validUntil || null }),
+        body: JSON.stringify({ expected_revision: proposalRevision, valid_until: validUntil || null, ...(choice && { other_live: choice }) }),
+      }).catch((error: unknown) => {
+        if (error instanceof ApiError && (error.code === "other_quotation_live" || error.code === "earlier_accepted")) {
+          setOther(error.code);
+          return null;
+        }
+        throw error;
       });
+      if (!result) return;
       setQuotation(result.quotation);
       setLink(`${window.location.origin}${PAGE[result.quotation.locale]}#t=${result.token}`);
       setValidUntil("");
@@ -119,7 +131,7 @@ export function QuotationPanel({ leadId, proposalId, proposalRevision, approved 
 
       {quotation && (
         <p className="text-sm text-slate-200" data-testid="quotation-state">
-          {fmt(t.stateLine, { status: t.statuses[quotation.status], version: quotation.version_number, date: date(quotation.published_at), who: quotation.published_by ?? "—" })}
+          {fmt(t.stateLine, { status: quotation.status === "superseded" ? extra.replaced : t.statuses[quotation.status], version: quotation.version_number, date: date(quotation.published_at), who: quotation.published_by ?? "—" })}
           {quotation.valid_until ? ` ${fmt(t.validUntil, { date: quotation.valid_until })}` : ""}
           {quotation.view_count > 0 ? ` ${fmt(t.viewed, { count: quotation.view_count, date: quotation.last_viewed_at ? date(quotation.last_viewed_at) : "—" })}` : ` ${t.notViewed}`}
         </p>
@@ -130,6 +142,7 @@ export function QuotationPanel({ leadId, proposalId, proposalRevision, approved 
           {quotation.decision_note ? ` “${quotation.decision_note}”` : ""}
         </p>
       )}
+      {quotation?.status === "superseded" && <p className="text-sm text-slate-400">{extra.replacedLine}</p>}
       {quotation?.withdrawal_note && <p className="text-sm text-slate-400">{fmt(t.withdrawnLine, { note: quotation.withdrawal_note })}</p>}
 
       {link && (
@@ -145,7 +158,7 @@ export function QuotationPanel({ leadId, proposalId, proposalRevision, approved 
         </div>
       )}
 
-      {!live && quotation?.status !== "accepted" && (
+      {!live && quotation?.status !== "accepted" && quotation?.status !== "superseded" && (
         <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-end">
           <div className="grid gap-1.5">
             <label htmlFor={`q-valid-${proposalId}`} className="text-sm text-slate-300">
@@ -161,6 +174,21 @@ export function QuotationPanel({ leadId, proposalId, proposalRevision, approved 
               {quotation ? t.publishAgain : t.publish}
             </button>
           </div>
+          {other && (
+            <div role="alert" className="grid gap-2 rounded-lg border border-amber-300/30 p-3 text-sm sm:col-span-2" data-testid="quotation-other">
+              <p className="text-amber-100">{extra.otherLive[other]}</p>
+              <div className="flex flex-wrap gap-2">
+                {other === "other_quotation_live" && (
+                  <button type="button" className={buttonClass("secondary", "sm")} disabled={busy} onClick={() => void publish("replace")}>
+                    {extra.otherLive.replace}
+                  </button>
+                )}
+                <button type="button" className={buttonClass("secondary", "sm")} disabled={busy} onClick={() => void publish("keep")}>
+                  {extra.otherLive.keep}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

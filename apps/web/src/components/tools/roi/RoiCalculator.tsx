@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { LineChart, StackedBars } from "@/components/tools/charts/Charts";
+import { formatEur, formatNumber } from "@/components/tools/roi/format";
+import { RoiBreakEven } from "@/components/tools/roi/RoiBreakEven";
+import { RoiComparison } from "@/components/tools/roi/RoiComparison";
 import { PillGroup, fill } from "@/components/tools/team/TeamControls";
 import { ToolActions } from "@/components/tools/ToolActions";
 import { MethodologyNote, ToolLeadCapture, ToolState } from "@/components/tools/ToolUi";
@@ -33,6 +37,8 @@ import {
   workedSteps,
 } from "@/lib/roi";
 
+import { roiFacts } from "@/lib/project-brief-adapters";
+
 type Content = typeof roiTool;
 type Ui = (typeof tools)["ui"];
 
@@ -44,14 +50,6 @@ const GROUPS: { key: keyof Content["sections"]; fields: RoiField[] }[] = [
   { key: "automation", fields: ["coverage", "timeReduction", "reviewMinutes", "exceptionRate"] },
   { key: "costs", fields: ["implementationCost", "runCost", "maintenanceCost"] },
 ];
-
-export function formatEur(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === "en" ? "en-IE" : "bg-BG", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
-}
-
-function formatNumber(value: number, locale: Locale, digits = 1): string {
-  return new Intl.NumberFormat(locale === "en" ? "en-IE" : "bg-BG", { maximumFractionDigits: digits }).format(value);
-}
 
 /** Process name handed over by the opportunity finder (session storage, never a URL). */
 function readProcessHandOff(): string {
@@ -174,6 +172,8 @@ export function RoiCalculator({
   const { inputs, errors } = useMemo(() => validateRoi(draft), [draft]);
   const result = useMemo(() => (inputs ? calculateRoi(inputs) : null), [inputs]);
   const scenarios = useMemo(() => (inputs ? calculateScenarios(inputs) : null), [inputs]);
+  // The threshold does not depend on the entered volume, so it is shown even before there is a valid one.
+  const threshold = useMemo(() => inputs ?? validateRoi({ ...draft, volume: "1" }).inputs, [inputs, draft]);
   const fromTeam = !shared && Object.keys(prefill).length > 0;
 
   useEffect(() => {
@@ -270,7 +270,7 @@ export function RoiCalculator({
         </Alert>
       )}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
-        <form className="tool-frame grid gap-8 p-5 sm:p-8" noValidate onSubmit={(event) => event.preventDefault()} data-roi-form aria-label={content.title}>
+        <form method="post" className="tool-frame grid gap-8 p-5 sm:p-8" noValidate onSubmit={(event) => event.preventDefault()} data-roi-form aria-label={content.title}>
           <div>
             <label htmlFor="roi-description" className="field-label">
               {content.description.label}
@@ -351,6 +351,7 @@ export function RoiCalculator({
         </section>
       </div>
 
+      {threshold && <RoiBreakEven inputs={threshold} volume={inputs?.volume ?? null} locale={locale} />}
       {result && inputs && (
         <ToolActions
           title={ui.actionsTitle}
@@ -361,7 +362,15 @@ export function RoiCalculator({
           onExport={(format) => track("export_requested", { format })}
         />
       )}
+      {result && inputs && (
+        <AddToBrief
+          locale={locale}
+          tool="roi"
+          facts={roiFacts(inputs, result, (Object.keys(prefill) as RoiField[]).filter((field) => fromTeam && draft[field] === prefill[field]))}
+        />
+      )}
       {result && inputs && <WorkedSteps content={content} inputs={inputs} result={result} locale={locale} />}
+      <RoiComparison content={content} inputs={inputs} locale={locale} />
       <p className="text-sm text-fg-muted" data-testid="roi-disclaimer">
         {content.disclaimer} {fill(content.version, { version: ROI_MODEL_VERSION })}
       </p>

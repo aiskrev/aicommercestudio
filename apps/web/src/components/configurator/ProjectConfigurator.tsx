@@ -2,16 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { ChangeCondition } from "@/components/configurator/ChangeCondition";
+import { type ConfiguratorLinks, OtherWays } from "@/components/configurator/OtherWays";
 import { QuoteContactForm, type QuoteSendOutcome } from "@/components/configurator/QuoteContactForm";
+import { conditionLabel, ReviewExplanation, ScopeComparison, startingPrice } from "@/components/configurator/ReviewExplanation";
+import { ReviewTotalCost } from "@/components/configurator/ReviewTotalCost";
+import { useTotalCostState } from "@/components/pricing/TotalCostResult";
 import { StepProgress } from "@/components/tools/ToolUi";
 import { Alert, Button, cx } from "@/components/ui/primitives";
 import type { SiteContent } from "@/content";
 import type { Dictionary } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import {
-  type ConfiguratorAnswers,
+  changeDraft,
   type ConfiguratorDraft,
   type ConfiguratorReview,
   CONFIGURATOR_MODEL_VERSION,
@@ -23,6 +28,7 @@ import {
   normaliseDraft,
   OPTIONS,
   type OperationKey,
+  type ReviewScope,
   sellsProducts,
   type StepKey,
   STEPS,
@@ -30,7 +36,7 @@ import {
 import { type QuoteContact, reviewConfiguration, submitConfiguration } from "@/lib/configurator-api";
 import { trackFunnelEvent } from "@/lib/analytics";
 import { fetchBasket, saveConfiguration } from "@/lib/quote-basket";
-import { formatEuro } from "@/lib/prices";
+import { formatEuro, PRICE_SCHEDULE_VERSION } from "@/lib/prices";
 
 export interface ConfiguratorBasketTexts {
   title: string;
@@ -60,7 +66,7 @@ function loadDraft(): ConfiguratorDraft {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_DRAFT;
     const parsed = JSON.parse(raw) as ConfiguratorDraft;
-    return normaliseDraft({ ...EMPTY_DRAFT, ...parsed, features: parsed.features ?? [], operations: parsed.operations ?? [] });
+    return { ...EMPTY_DRAFT, ...parsed, features: parsed.features ?? [], operations: parsed.operations ?? [] };
   } catch {
     return EMPTY_DRAFT;
   }
@@ -184,6 +190,7 @@ export function ProjectConfigurator({
   inquiry,
   names,
   privacyHref,
+  links,
   basket,
 }: {
   locale: Locale;
@@ -193,16 +200,29 @@ export function ProjectConfigurator({
   inquiry: Dictionary["inquiry"];
   names: ConfiguratorNames;
   privacyHref: string;
+  /** Public pages that work without the configurator. */
+  links: ConfiguratorLinks;
   /** Set while the quote basket is switched on: the review then ends in "add to the request" instead of the form. */
   basket?: { href: string; texts: ConfiguratorBasketTexts };
 }) {
-  const [draft, setDraft] = useState<ConfiguratorDraft>(EMPTY_DRAFT);
+  // What the visitor answered. `draft` below is the part that applies to the chosen project type: it is shown and sent.
+  const [given, setGiven] = useState<ConfiguratorDraft>(EMPTY_DRAFT);
+  const draft = useMemo(() => normaliseDraft(given), [given]);
   const [step, setStep] = useState(0);
   const [ready, setReady] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [review, setReview] = useState<ConfiguratorReview | null>(null);
-  const [reviewError, setReviewError] = useState<{ text: string; rules: string[] } | null>(null);
+  const [reviewError, setReviewError] = useState<{ text: string; rules: string[]; action?: "retry" | "reload"; ways?: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // Switched off or out of reach after the page was opened: the public pages take over.
+  const [closed, setClosed] = useState(false);
+  // The review before the last change, to show what the change did.
+  const [before, setBefore] = useState<ConfiguratorReview | null>(null);
+  const [undo, setUndo] = useState<ConfiguratorDraft | null>(null);
+  // Keeps the quote form (and what is typed in it) while a changed condition is calculated again.
+  const [reviewed, setReviewed] = useState(false);
+  const costState = useTotalCostState();
   const [submissionId, setSubmissionId] = useState("");
   // Quote basket: the item being edited (from ?item=<id>), and the state of "add to the request".
   const [editing, setEditing] = useState<string | null>(null);
@@ -219,10 +239,11 @@ export function ProjectConfigurator({
   useEffect(() => {
     const stored = loadDraft();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDraft(stored);
+    setGiven(stored);
     const wanted = stepFromHash();
     // A deep link to a later step is honoured only as far as the answers allow.
-    const firstIncomplete = STEPS.findIndex((key) => missingInStep(key, stored).length > 0);
+    const applied = normaliseDraft(stored);
+    const firstIncomplete = STEPS.findIndex((key) => missingInStep(key, applied).length > 0);
     setStep(firstIncomplete === -1 ? wanted : Math.min(wanted, firstIncomplete));
     setReady(true);
     const onPop = () => {
@@ -235,8 +256,8 @@ export function ProjectConfigurator({
   }, []);
 
   useEffect(() => {
-    if (ready) saveDraft(draft);
-  }, [draft, ready]);
+    if (ready) saveDraft(given);
+  }, [given, ready]);
 
   // Editing an item of the quote basket: its answers replace the draft (the basket holds answers only).
   useEffect(() => {
@@ -247,7 +268,7 @@ export function ProjectConfigurator({
     void fetchBasket().then((result) => {
       const item = result.ok ? result.basket.items.find((entry) => entry.id === itemId && entry.kind === "configuration") : undefined;
       if (!active || !item?.answers) return;
-      setDraft(normaliseDraft({ ...EMPTY_DRAFT, ...(item.answers as ConfiguratorDraft) }));
+      setGiven({ ...EMPTY_DRAFT, ...(item.answers as ConfiguratorDraft) });
       setReview(null);
       setEditing(itemId);
     });
@@ -271,19 +292,23 @@ export function ProjectConfigurator({
   }, []);
 
   const startedTracked = useRef(false);
+  const completedTracked = useRef(false);
   const update = (patch: Partial<ConfiguratorDraft>) => {
     if (!startedTracked.current) {
       startedTracked.current = true;
       trackFunnelEvent("configurator_started", locale);
     }
-    setDraft((previous) => normaliseDraft({ ...previous, ...patch }));
+    setGiven((previous) => changeDraft(previous, patch));
     setErrors((previous) => Object.fromEntries(Object.entries(previous).filter(([key]) => !(key in patch))));
+    if (review) setBefore(review);
     setReview(null);
+    setReviewError(null);
+    setUndo(null);
   };
 
   const toggle = <K extends "features" | "operations">(key: K, value: K extends "features" ? FeatureKey : OperationKey, on: boolean) => {
-    const list = draft[key] as string[];
-    update({ [key]: on ? [...list, value] : list.filter((item) => item !== value) } as Partial<ConfiguratorDraft>);
+    const list = given[key] as string[];
+    update({ [key]: on ? [...list.filter((item) => item !== value), value] : list.filter((item) => item !== value) } as Partial<ConfiguratorDraft>);
   };
 
   // The review is requested whenever the last step opens with complete answers.
@@ -297,19 +322,36 @@ export function ProjectConfigurator({
     void reviewConfiguration(draft).then((result) => {
       if (!active) return;
       setLoading(false);
+      setClosed(!result.ok && result.kind === "unavailable");
+      if (result.ok && !(result.review.package in names.packages)) {
+        // A package this page does not know: its name and scope would be missing or wrong.
+        setReviewError({ text: t.errors.unknownPackage, rules: [], action: "reload" });
+        return;
+      }
       if (result.ok) {
-        trackFunnelEvent("configurator_completed", locale);
+        if (!completedTracked.current) {
+          completedTracked.current = true;
+          trackFunnelEvent("configurator_completed", locale);
+        }
         setReview(result.review);
+        setReviewed(true);
         setSubmissionId(newSubmissionId()); // one id per review: a repeated click returns the same lead
         return;
       }
-      const text = { unsupported: t.errors.unsupported, stale: t.errors.stale, rate_limited: t.errors.rateLimited, unavailable: t.errors.failed, failed: t.errors.failed }[result.kind];
-      setReviewError({ text, rules: result.kind === "unsupported" ? result.rules : [] });
+      setReviewError(
+        {
+          unsupported: { text: t.errors.unsupported, rules: result.kind === "unsupported" ? result.rules : [] },
+          stale: { text: t.errors.stale, rules: [], action: "reload" as const },
+          rate_limited: { text: t.errors.rateLimited, rules: [], action: "retry" as const },
+          unavailable: { text: t.errors.unavailable, rules: [], action: "retry" as const },
+          failed: { text: t.errors.failed, rules: [], action: "retry" as const, ways: true },
+        }[result.kind],
+      );
     });
     return () => {
       active = false;
     };
-  }, [ready, current, draft, review, t.errors]);
+  }, [ready, current, draft, review, attempt, locale, names.packages, t.errors]);
 
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -326,24 +368,63 @@ export function ProjectConfigurator({
 
   function restart() {
     saveDraft(null);
-    setDraft(EMPTY_DRAFT);
+    setGiven(EMPTY_DRAFT);
     setReview(null);
     setReviewError(null);
     setBasketError(null);
     setSubmissionId("");
+    setBefore(null);
+    setUndo(null);
+    setReviewed(false);
+    setClosed(false);
+    completedTracked.current = false;
     go(0);
+  }
+
+  /** A comparison scope replaces only the optional choices; `undo` brings the visitor's own ones back. */
+  function chooseScope(scope: ReviewScope) {
+    const earlier = given;
+    const setAside = given.features.filter((feature) => !isFeatureAvailable(given.project_type, feature));
+    update({ ...scope.answers, features: [...scope.answers.features, ...setAside] });
+    setUndo(earlier);
+    heading.current?.focus(); // the pressed button leaves the page with the old comparison
+  }
+
+  function undoScope() {
+    if (!undo) return;
+    const earlier = undo;
+    update(earlier);
+    setGiven(earlier);
   }
 
   async function sendQuote(contact: QuoteContact, formToken: string): Promise<QuoteSendOutcome> {
     if (!isComplete(draft)) return { ok: false, message: t.errors.summary };
-    const result = await submitConfiguration(draft as ConfiguratorAnswers, contact, submissionId, formToken, locale);
+    if (!review) return { ok: false, message: reviewError?.text ?? t.review.loading };
+    const result = await submitConfiguration(draft, contact, submissionId, formToken, locale, review.explanation ? review.schedule_version : undefined);
     if (result.ok) {
       saveDraft(null);
+      setReviewed(false); // a change after sending starts a new request
       trackFunnelEvent("quote_request_submitted", locale);
       return result;
     }
     if (result.kind === "validation") return { ok: false, message: t.errors.summary, fieldErrors: result.fieldErrors };
-    const message = { unsupported: t.errors.unsupported, rate_limited: t.errors.rateLimited, token: t.errors.token, spam: t.errors.spam, failed: t.errors.submitFailed }[result.kind];
+    if (result.kind === "prices_changed") {
+      const fresh = await reviewConfiguration(draft);
+      if (!fresh.ok) return { ok: false, message: t.errors.failed };
+      setReview(fresh.review);
+      setSubmissionId(newSubmissionId());
+    }
+    if (result.kind === "unavailable") setClosed(true);
+    const message = {
+      unsupported: t.errors.unsupported,
+      stale: t.errors.stale,
+      rate_limited: t.errors.rateLimited,
+      token: t.errors.token,
+      spam: t.errors.spam,
+      unavailable: t.errors.unavailable,
+      prices_changed: t.errors.pricesChanged,
+      failed: t.errors.submitFailed,
+    }[result.kind];
     return { ok: false, message };
   }
 
@@ -352,7 +433,7 @@ export function ProjectConfigurator({
     if (!basket || !isComplete(draft) || basketBusy) return;
     setBasketBusy(true);
     setBasketError(null);
-    const result = await saveConfiguration(draft as ConfiguratorAnswers, locale, editing ?? undefined);
+    const result = await saveConfiguration(draft, locale, editing ?? undefined);
     if (result.ok) {
       saveDraft(null);
       trackFunnelEvent("quote_basket_updated", locale);
@@ -360,14 +441,22 @@ export function ProjectConfigurator({
       return;
     }
     setBasketBusy(false);
-    setBasketError(result.kind === "full" ? basket.texts.full : result.kind === "unsupported" ? t.errors.unsupported : result.kind === "rate_limited" ? t.errors.rateLimited : basket.texts.failed);
+    if (result.kind === "unavailable") setClosed(true);
+    setBasketError(result.kind === "unavailable" ? t.errors.unavailable : result.kind === "full" ? basket.texts.full : result.kind === "unsupported" ? t.errors.unsupported : result.kind === "rate_limited" ? t.errors.rateLimited : basket.texts.failed);
   }
 
+  const x = t.explain;
   const type = draft.project_type;
+  const calculating = loading && isComplete(draft);
   const money = (value: number) => formatEuro(locale, value);
   const itemName = (kind: string, key: string) => (kind === "package" ? names.packages[key] : kind === "care_plan" ? names.carePlans[key] : names.services[key]) ?? key;
-  const unpricedLabel = (key: string) => (key.startsWith("feature:") ? q.features.options[key.slice(8) as FeatureKey] : t.review.unpricedLabels[key]) ?? key;
+  const totalsText = ({ totals }: ConfiguratorReview) =>
+    [
+      totals.one_time_from > 0 ? startingPrice(t, money, { from: totals.one_time_from, unit: "project" }) : t.review.requiresAssessment,
+      ...(totals.monthly_from > 0 ? [startingPrice(t, money, { from: totals.monthly_from, unit: "month" })] : []),
+    ].join(" + ");
   const ruleLabel = (rule: string) => {
+
     const [name, feature] = rule.split(":");
     const label = t.review.ruleLabels[name] ?? rule;
     return feature ? `${label} (${q.features.options[feature as FeatureKey] ?? feature})` : label;
@@ -496,7 +585,7 @@ export function ProjectConfigurator({
       </h2>
 
       {current !== "review" ? (
-        <form onSubmit={next} noValidate className="grid gap-8" data-testid={`step-${current}`}>
+        <form method="post" onSubmit={next} noValidate className="grid gap-8" data-testid={`step-${current}`}>
           {Object.keys(errors).length > 0 && (
             <Alert tone="error" role="alert">
               {t.errors.summary}
@@ -518,7 +607,7 @@ export function ProjectConfigurator({
           <Alert tone="info" role="note">
             {t.review.notice}
           </Alert>
-          {loading && (
+          {calculating && (
             <p role="status" aria-live="polite" className="text-fg-muted">
               {t.review.loading}
             </p>
@@ -533,13 +622,31 @@ export function ProjectConfigurator({
                   ))}
                 </ul>
               )}
+              {reviewError.action && (
+                <div>
+                  <Button variant="secondary" size="sm" onClick={() => (reviewError.action === "reload" ? window.location.reload() : setAttempt((n) => n + 1))}>
+                    {reviewError.action === "reload" ? x.reload : x.retry}
+                  </Button>
+                </div>
+              )}
             </div>
           )}
-          {!isComplete(draft) && !loading && (
+          {(closed || reviewError?.ways) && <OtherWays texts={x.ways} links={links} />}
+          {!isComplete(draft) && (
             <Alert tone="warning" role="alert">
               {t.errors.summary}
             </Alert>
           )}
+          {undo && (
+            <div role="status" className="grid justify-items-start gap-3" data-testid="scope-applied">
+              <Alert tone="success">{x.scopes.applied}</Alert>
+              <Button variant="secondary" size="sm" onClick={undoScope}>
+                {x.scopes.undo}
+              </Button>
+            </div>
+          )}
+
+          <ChangeCondition texts={t} inquiry={inquiry} draft={given} onChange={update} onToggle={toggle} />
 
           {review && (
             <div className="grid gap-8" data-testid="review-result" data-package={review.package} data-schedule={review.schedule_version}>
@@ -548,6 +655,16 @@ export function ProjectConfigurator({
                 <p className="t-h3-lg" data-testid="review-package">
                   {names.packages[review.package] ?? review.package} <span className="badge ml-2 align-middle">{t.review.delivery[review.delivery]}</span>
                 </p>
+                {before && (
+                  <p role="status" className="text-body-sm text-fg-muted" data-testid="review-before">
+                    {x.change.before}: {itemName("package", before.package)}, {totalsText(before)}
+                  </p>
+                )}
+                {review.schedule_version !== PRICE_SCHEDULE_VERSION && (
+                  <p className="text-body-sm text-fg-muted" data-testid="review-newer-prices">
+                    {x.newerPrices}
+                  </p>
+                )}
               </section>
 
               <section className="grid gap-3">
@@ -605,8 +722,12 @@ export function ProjectConfigurator({
                 </p>
               </section>
 
+              {review.explanation && <ReviewExplanation texts={t} explanation={review.explanation} review={review} itemName={itemName} money={money} />}
+              {review.explanation && <ScopeComparison texts={t} explanation={review.explanation} review={review} itemName={itemName} money={money} onChoose={chooseScope} />}
+              <ReviewTotalCost locale={locale} texts={t} review={review} features={draft.features} itemName={itemName} packagesHref={links.packages} state={costState} />
+
               {listSection(t.review.included, review.included, (key) => q.features.options[key as FeatureKey] ?? key, "review-included")}
-              {listSection(t.review.unpriced, review.unpriced, unpricedLabel, "review-unpriced", t.review.unpricedLead)}
+              {listSection(t.review.unpriced, review.unpriced, (key) => conditionLabel(t, key), "review-unpriced", t.review.unpricedLead)}
               {listSection(t.review.assumptions, review.assumptions, (key) => t.review.assumptionLabels[key] ?? key, "review-assumptions")}
               {listSection(t.review.exclusions, review.exclusions, (key) => t.review.exclusionLabels[key] ?? key, "review-exclusions")}
               {listSection(t.review.humanReview, review.human_review.reasons, (key) => t.review.reasonLabels[key] ?? key, "review-reasons")}
@@ -644,7 +765,7 @@ export function ProjectConfigurator({
             </section>
           )}
 
-          {review && !basket && (
+          {(review || reviewed) && !basket && (
             <section aria-labelledby="cfg-quote-title" className="grid gap-4 border-t border-line-subtle pt-8" data-testid="configurator-quote">
               <h3 id="cfg-quote-title" className="t-h3-lg">
                 {t.quote.title}

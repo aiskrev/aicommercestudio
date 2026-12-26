@@ -50,8 +50,16 @@ function runOnce(url, preset, file) {
     cls: Number((audit("cumulative-layout-shift") ?? 0).toFixed(3)),
     speedIndexMs: Math.round(audit("speed-index")),
     transferKb: Math.round((audit("total-byte-weight") ?? 0) / 1024),
+    ...weights(report),
     lighthouseVersion: report.lighthouseVersion,
   };
+}
+
+/** Requests and transferred kilobytes by kind, from the requests of the same run. */
+function weights(report) {
+  const items = report.audits["network-requests"]?.details?.items ?? [];
+  const kb = (type) => Math.round(items.filter((item) => item.resourceType === type).reduce((sum, item) => sum + (item.transferSize ?? 0), 0) / 1024);
+  return { requests: items.length, jsKb: kb("Script"), imageKb: kb("Image"), fontKb: kb("Font"), cssKb: kb("Stylesheet") };
 }
 
 fs.mkdirSync(path.join(OUT, "raw"), { recursive: true });
@@ -72,9 +80,9 @@ for (const preset of PRESETS) {
 
 const summary = { label: LABEL, base: BASE, runsPerPage: RUNS, measuredAt: new Date().toISOString(), results };
 fs.writeFileSync(path.join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
-const header = "| Preset | Route | Perf (runs) | A11y | BP | SEO | FCP | LCP | TBT | CLS | Transfer |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |";
+const header = "| Preset | Route | Perf (runs) | A11y | BP | SEO | FCP | LCP | TBT | CLS | Transfer | JS | Requests |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |";
 const rows = results.map(
   (r) =>
-    `| ${r.preset} | \`${r.route}\` | **${r.performance}** (${r.performanceScores.join(", ")}) | ${r.accessibility} | ${r.bestPractices} | ${r.seo} | ${(r.fcpMs / 1000).toFixed(2)} s | ${(r.lcpMs / 1000).toFixed(2)} s | ${r.tbtMs} ms | ${r.cls} | ${r.transferKb} KB |`,
+    `| ${r.preset} | \`${r.route}\` | **${r.performance}** (${r.performanceScores.join(", ")}) | ${r.accessibility} | ${r.bestPractices} | ${r.seo} | ${(r.fcpMs / 1000).toFixed(2)} s | ${(r.lcpMs / 1000).toFixed(2)} s | ${r.tbtMs} ms | ${r.cls} | ${r.transferKb} KB | ${r.jsKb} KB | ${r.requests} |`,
 );
 fs.writeFileSync(path.join(OUT, "summary.md"), `${header}\n${rows.join("\n")}\n`);

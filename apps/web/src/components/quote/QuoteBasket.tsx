@@ -265,7 +265,7 @@ export function QuoteBasket({
                 {t.extras.title}
               </h2>
               <p className="text-body-sm text-fg-muted">{t.extras.lead}</p>
-              <form
+              <form method="post"
                 className="flex flex-wrap items-end gap-3"
                 onSubmit={(event) => {
                   event.preventDefault();

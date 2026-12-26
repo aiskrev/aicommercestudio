@@ -22,9 +22,12 @@ export const routes = {
   pricing: "/tseni",
   configurator: "/konfigurator",
   quoteBasket: "/zayavka",
+  /** Tool results the visitor keeps together before an enquiry (docs/PROJECT_BRIEF.md). */
+  projectBrief: "/proektno-rezyume",
   quotation: "/oferta",
   demoCentre: "/demo-tsentar",
   demoScenario: (slug: string) => `/demo-tsentar/${slug}`,
+  demoFlows: "/demo-tsentar/protsesi",
   workshop: (slug: string) => `/rabotni-sreshti/${slug}`,
   industries: "/za-kogo",
   about: "/za-nas",
@@ -67,6 +70,7 @@ export const routes = {
   adminLead: (id: string) => `/admin/leads/${id}`,
   adminActivity: "/admin/activity",
   adminAnalytics: "/admin/analytics",
+  adminControl: "/admin/control",
   adminCompliance: "/admin/compliance",
   adminAiActions: "/admin/ai",
   adminAccount: "/admin/account",
@@ -77,6 +81,7 @@ export const routes = {
   adminStaff: "/admin/staff",
   adminProjects: "/admin/projects",
   adminCrm: "/admin/crm",
+  adminToday: "/admin/today",
 } as const;
 
 export function contactWithService(serviceKey: string): string {

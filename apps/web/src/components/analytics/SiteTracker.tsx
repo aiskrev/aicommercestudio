@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import type { Locale } from "@/i18n/config";
-import { registerAnalyticsSink } from "@/lib/analytics";
+import { eventLabel, registerAnalyticsSink } from "@/lib/analytics";
 import {
   type Collector,
   createCollector,
@@ -13,6 +13,8 @@ import {
   postEvents,
   trackingAllowed,
 } from "@/lib/site-analytics";
+
+const allowed = () => trackingAllowed(navigator as Navigator & { globalPrivacyControl?: boolean });
 
 /**
  * Anonymous page views, clicks and tool events for the dashboard under /admin/analytics. No cookie, no
@@ -28,8 +30,9 @@ export function SiteTracker({ locale }: { locale: Locale }) {
 
   // One collector for the page load; clicks, tool events and leaving the page are wired once.
   useEffect(() => {
-    if (!trackingAllowed(navigator as Navigator & { globalPrivacyControl?: boolean })) return;
-    const instance = createCollector({ send: postEvents });
+    if (!allowed()) return;
+    // The refusal can also come while the page is open: then what is waiting is dropped and nothing more is sent.
+    const instance = createCollector({ send: async (events) => (allowed() ? postEvents(events) : { enabled: false }) });
     collector.current = instance;
 
     const onClick = (event: MouseEvent) => {
@@ -43,7 +46,7 @@ export function SiteTracker({ locale }: { locale: Locale }) {
     };
     const unregister = registerAnalyticsSink((tool) => {
       const path = window.location.pathname;
-      if (isMeasuredPath(path)) instance.push({ type: "tool", path, locale, label: `${tool.tool}:${tool.name}` });
+      if (isMeasuredPath(path)) instance.push({ type: "tool", path, locale, label: eventLabel(tool) });
     });
 
     document.addEventListener("click", onClick, { capture: true });

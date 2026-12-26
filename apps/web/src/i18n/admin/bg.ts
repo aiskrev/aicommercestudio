@@ -1,13 +1,14 @@
+import { controlBg } from "@/i18n/admin/control";
 /**
  * Admin panel strings (Bulgarian, the reference). `{name}` placeholders are filled with `fmt()`.
  * en.ts must have exactly the same shape (`AdminDictionary`).
  */
 export const adminBg = {
-  meta: { title: "Администрация", login: "Вход", dashboard: "Табло", leads: "Запитвания", lead: "Запитване", ai: "AI одобрения", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", operations: "AI операции", catalogue: "Каталог на услугите", staff: "Персонал и роли", projects: "Проекти", crm: "CRM" },
+  meta: { title: "Администрация", login: "Вход", dashboard: "Табло", leads: "Запитвания", lead: "Запитване", ai: "AI одобрения", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", operations: "AI операции", catalogue: "Каталог на услугите", staff: "Персонал и роли", projects: "Проекти", crm: "CRM", control: "Контролен панел" },
   shell: {
     brand: "Администрация",
     navLabel: "Администрация",
-    nav: { dashboard: "Табло", leads: "Запитвания", ai: "AI одобрения", operations: "AI операции", catalogue: "Каталог", staff: "Персонал и роли", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", projects: "Проекти", crm: "CRM" },
+    nav: { dashboard: "Табло", leads: "Запитвания", ai: "AI одобрения", operations: "AI операции", catalogue: "Каталог", staff: "Персонал и роли", activity: "Активност", analytics: "Статистика", compliance: "Правни заявки", account: "Акаунт и сесии", projects: "Проекти", crm: "CRM", control: "Контролен панел" },
     logout: "Изход",
     loggingOut: "Изход…",
     toSite: "← Към сайта",
@@ -126,6 +127,7 @@ export const adminBg = {
     syntheticTag: "синтетичен",
   },
   lead: {
+    noCompany: "Без посочена фирма",
     back: "← Всички запитвания",
     backToList: "← Към запитванията",
     panel: "Запитване",
@@ -608,7 +610,6 @@ export const adminBg = {
       emailHint: "Трябва да е потвърден клиентски акаунт. Системата не създава акаунти.",
       projectTitle: "Заглавие на проекта",
       summary: "Кратко описание",
-      linkQuotation: "Започни от приетата оферта на това запитване",
       submit: "Създай чернова",
       created: "Черновата е създадена.",
       existing: "Проектите на това запитване",
@@ -648,6 +649,24 @@ export const adminBg = {
     sendYourself: "Изпратете го на клиента сами. Всеки, който има линка, вижда офертата.",
     withdrawNote: "Причина за оттегляне",
     withdraw: "Оттеглете офертата",
+  },
+  projectBrief: {
+    title: "Проектно резюме от клиента",
+    note: "Само редовете, които клиентът е одобрил за изпращане. Числата са информация за разговора, не одобрена цена.",
+    goal: "Цел",
+    nextStep: "Предпочитан следващ ход",
+    constraints: "Ограничения",
+    questions: "Клиентът още не знае",
+    notStated: "не е посочено",
+    version: "версия {version}",
+    groups: { entered: "Въведено от клиента", system: "Изчислено или от каталог" },
+    origins: { estimate: "ориентировъчно", catalogue: "от каталога", demo: "пример" },
+    checks: {
+      confirmed: "Преизчислено, съвпада",
+      differs: "Не съвпада с преизчислението",
+      not_checked: "Без преизчисление",
+      other_version: "По-стара версия на инструмента",
+    },
   },
   quoteBasket: {
     title: "Заявка за оферта (кошница)",
@@ -697,6 +716,7 @@ export const adminBg = {
     decidedBy: " от {name}",
     decidedAt: " на {date}",
   },
+  control: controlBg,
   analytics: {
     title: "Статистика на сайта",
     description: "Анонимни посещения и кликове, без бисквитки и без IP адрес.",

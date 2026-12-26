@@ -100,6 +100,29 @@ Applied to the visitor's own inputs (percentages capped at 100):
 | Base | your values | | | | | |
 | Optimistic | × 1.15 | × 1.15 | × 0.85 | × 0.85 | × 1.00 | × 1.00 |
 
+### Break-even volume and two options (`lib/roi-compare.ts`)
+
+Both build on `calculateRoi`; no formula is repeated and the scenarios are not affected.
+
+**Break-even volume** (`breakEvenVolume`, block `roi-break-even`): the smallest whole number of tasks per month for which
+`N > 0` and `T × N ≥ I`, i.e. the calculator shows a payback period within the horizon. It is
+`⌈(I / T + K) / s⌉`, where `s` is the realised saving per task, and is then checked with `calculateRoi` at `V` and at
+`V − 1`; the page shows both results. Example: `(1000 / 12 + 100) / 3 = 61.11`, so 62 tasks (+€32), while 61 are not enough
+(−€4). The entered volume does not change the threshold. When there is none, the page says why: nothing is automated
+(`no_coverage`), review and exceptions take as much time as is saved (`no_time_saved`), released time is not counted as
+savings (`no_realization`) or it would take more than the largest volume of the calculator (`above_limit`). Monthly costs
+are taken as constant; with a fee per task the real threshold is higher, and the page says so.
+
+**Two options** (`compareVariants`, block `roi-comparison`, closed at first): option A is the calculation itself, option B has
+its own coverage, time reduction, review, exceptions and costs. Volume, minutes, hourly cost, horizon and realisation share
+exist once, so both sides stand on the same basis. Option B starts empty; the visitor may copy the values of A. The outcome can
+be that neither option pays back, and an option without AI is named as sufficient when its result is not worse. Nothing of
+option B goes into the share link. The outcome can be added to the [project brief](PROJECT_BRIEF.md) as `roi_comparison`:
+numbers of both results, without the assumptions.
+
+`lib/roi-compare.vectors.json` holds the expected results for both functions, calculated separately with exact fractions; any
+other implementation has to give the same values.
+
 ### Output and export
 
 Current and future monthly cost, net monthly benefit, payback, 12-month net benefit, ROI over the
@@ -188,9 +211,11 @@ link because process names are free text, and nothing is stored or sent.
 ## Tests
 
 `src/lib/roi.test.ts` (hand-checked examples, bounds, zero division, exceptions, no double counting,
-scenarios, worked steps, version and share-code compatibility), `src/lib/finder.test.ts` (scoring
+scenarios, worked steps, version and share-code compatibility), `src/lib/roi-compare.test.ts` and
+`src/components/tools/roi/roi-compare-ui.test.tsx` (threshold and the task below it, reasons, two options, negative
+option, decimal comma, changed period), `src/lib/finder.test.ts` (scoring
 boundaries, risk levels and overrides, mandatory approval, patterns, services, pilot, stable ordering,
 zero processes, hostile names, texts in both languages), `src/components/tools/roi-finder.test.tsx`
 (no presets, live result, validation, worked steps, prefill, hand-off, export, risk/pilot/services,
-hostile names rendered as text, Bulgarian), `e2e/tests/roi-finder.spec.ts` and
+hostile names rendered as text, Bulgarian), `e2e/tests/roi-finder.spec.ts`, `e2e/tests/roi-compare.spec.ts` and
 `e2e/tests/mobile.spec.ts`.

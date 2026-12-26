@@ -406,7 +406,7 @@ function ConsultCard({
         </Button>
       </div>
       {open && (
-        <form id="team-consult-form" onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-label={t.title} aria-busy={submitting || undefined}>
+        <form method="post" id="team-consult-form" onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-label={t.title} aria-busy={submitting || undefined}>
           <p className="text-xs text-fg-subtle">{t.requiredNote}</p>
           <div ref={summaryRef} tabIndex={-1} aria-live="assertive" className="outline-none empty:hidden">
             {formError && (

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { FUNNEL_EVENTS, registerAnalyticsSink, sanitizeToolEvent, trackFunnelEvent, trackToolEvent, type ToolEvent } from "@/lib/analytics";
+import dictionary from "@/lib/analytics-events.json";
+import { FUNNEL_EVENTS, eventLabel, registerAnalyticsSink, sanitizeToolEvent, trackFunnelChoice, trackFunnelEvent, trackToolEvent, type ToolEvent } from "@/lib/analytics";
+import briefSpec from "@/lib/project-brief-spec.json";
 import { parseFlagOverrides, isFlagEnabled } from "@/lib/feature-flags";
 import { isToolAvailable, TOOLS, toolHrefs } from "@/lib/tools";
 
@@ -46,6 +48,26 @@ describe("tool analytics", () => {
     expect(dom).toHaveBeenCalledTimes(1);
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+});
+
+describe("event dictionary", () => {
+  it("lists exactly the tools of the registry and says when each event happens", () => {
+    expect([...dictionary.tools].sort()).toEqual(TOOLS.map((tool) => tool.key).sort());
+    for (const rule of Object.values(dictionary.funnel_events)) expect(rule.when).toMatch(/\S/);
+    expect(Object.keys(briefSpec.tools).filter((tool) => tool !== "service_questions").sort()).toEqual([...dictionary.funnel_events.brief_updated.values].sort());
+  });
+
+  it("sends a category only from the closed list of its event", () => {
+    const sink = vi.fn();
+    const unregister = registerAnalyticsSink(sink);
+    trackFunnelChoice("goal_selected", "bg", "new_site");
+    trackFunnelChoice("goal_selected", "bg", "Мария");
+    trackFunnelEvent("goal_selected", "bg");
+    trackFunnelChoice("contact_started", "bg", "someone@example.com");
+    trackFunnelEvent("contact_started", "bg");
+    unregister();
+    expect(sink.mock.calls.map(([event]) => eventLabel(event))).toEqual(["funnel:goal_selected=new_site", "funnel:contact_started"]);
   });
 });
 
@@ -99,7 +121,19 @@ describe("feature flags and tool registry", () => {
 
 describe("funnel events", () => {
   it("are exactly the allowed names, without a registration event (the customer area is never measured)", () => {
-    expect([...FUNNEL_EVENTS]).toEqual(["configurator_started", "configurator_step_completed", "configurator_completed", "quote_basket_updated", "quote_request_submitted", "consultation_requested"]);
+    expect([...FUNNEL_EVENTS]).toEqual([
+      "goal_selected",
+      "guide_completed",
+      "care_guide_completed",
+      "brief_updated",
+      "contact_started",
+      "configurator_started",
+      "configurator_step_completed",
+      "configurator_completed",
+      "quote_basket_updated",
+      "quote_request_submitted",
+      "consultation_requested",
+    ]);
     expect(FUNNEL_EVENTS.some((name) => name.includes("account") || name.includes("registration"))).toBe(false);
   });
 
@@ -124,5 +158,6 @@ describe("funnel events", () => {
     expect(sink).not.toHaveBeenCalled();
     const clean = sanitizeToolEvent({ name: "quote_basket_updated", tool: "funnel", locale: "bg", email: "a@b.c", result: "free text here" } as never);
     expect(clean).toEqual({ name: "quote_basket_updated", tool: "funnel", locale: "bg" });
+    expect(sanitizeToolEvent({ name: "goal_selected", tool: "funnel", locale: "bg", result: "maria" })).toEqual({ name: "goal_selected", tool: "funnel", locale: "bg" });
   });
 });

@@ -5,26 +5,28 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
 import { useAdminRole } from "@/components/admin/AdminRole";
+import { deliveryProblem } from "@/components/admin/ProjectDeliveryAdmin";
 import type { ProjectRow } from "@/components/admin/ProjectsAdmin";
 import { Alert, Button } from "@/components/ui/primitives";
+import { adminDeliveryTexts } from "@/i18n/admin/project-delivery";
 import { adminFetch, ApiError } from "@/lib/admin-api";
 import { routes } from "@/lib/routes";
 
 /**
- * The delivery projects of one inquiry, and the form that creates a draft for a verified customer account. The
- * customer is chosen by the e-mail address of their account: staff never type a workspace id. Hidden entirely while
- * projects are switched off (the API answers 404).
+ * The delivery projects of one inquiry, and the form that creates a draft for a verified customer account from the
+ * accepted quotation; without one there is no form, because the server refuses. The customer is chosen by the e-mail
+ * address of their account: staff never type a workspace id. Hidden entirely while projects are switched off (404).
  */
 export function ProjectPanel({ leadId, acceptedQuotationId }: { leadId: string; acceptedQuotationId: string | null }) {
-  const { t } = useAdminI18n();
+  const { t, locale } = useAdminI18n();
   const p = t.projects;
+  const d = adminDeliveryTexts[locale];
   const canWrite = useAdminRole() === "admin";
   const [state, setState] = useState<"loading" | "off" | "ready">("loading");
   const [rows, setRows] = useState<ProjectRow[]>([]);
   const [email, setEmail] = useState("");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
-  const [link, setLink] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -53,7 +55,7 @@ export function ProjectPanel({ leadId, acceptedQuotationId }: { leadId: string; 
           account_email: email.trim(),
           title: title.trim(),
           summary: summary.trim(),
-          quotation_id: link && acceptedQuotationId ? acceptedQuotationId : null,
+          quotation_id: acceptedQuotationId,
         }),
       });
       setEmail("");
@@ -62,7 +64,7 @@ export function ProjectPanel({ leadId, acceptedQuotationId }: { leadId: string; 
       setMessage({ ok: true, text: p.create.created });
       await load();
     } catch (error) {
-      setMessage({ ok: false, text: error instanceof ApiError ? error.message : p.errors.failed });
+      setMessage({ ok: false, text: deliveryProblem(error, locale) });
     } finally {
       setBusy(false);
     }
@@ -90,8 +92,9 @@ export function ProjectPanel({ leadId, acceptedQuotationId }: { leadId: string; 
           </ul>
         )}
       </div>
-      {canWrite && (
-        <form onSubmit={create} className="grid max-w-xl gap-3" data-testid="project-create-form">
+      {canWrite && !acceptedQuotationId && <p className="text-sm text-slate-400" data-testid="project-needs-quotation">{d.needsQuotation}</p>}
+      {canWrite && acceptedQuotationId && (
+        <form method="post" onSubmit={create} className="grid max-w-xl gap-3" data-testid="project-create-form">
           <label className="grid gap-1.5 text-sm">
             <span>{p.create.email}</span>
             <input className="field" type="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} aria-describedby={`pc-hint-${leadId}`} />
@@ -107,12 +110,7 @@ export function ProjectPanel({ leadId, acceptedQuotationId }: { leadId: string; 
             <span>{p.create.summary}</span>
             <textarea className="field" rows={2} maxLength={2000} value={summary} onChange={(event) => setSummary(event.target.value)} />
           </label>
-          {acceptedQuotationId && (
-            <label className="flex items-start gap-2 text-sm">
-              <input type="checkbox" checked={link} onChange={(event) => setLink(event.target.checked)} className="mt-1" />
-              <span>{p.create.linkQuotation}</span>
-            </label>
-          )}
+          <p className="text-sm text-slate-400">{d.fromQuotation}</p>
           <div>
             <Button type="submit" size="sm" loading={busy}>
               {p.create.submit}

@@ -1,0 +1,735 @@
+{
+ "model_version": "2026-11.1",
+ "break_even": [
+  {
+   "name": "documented example: 1000 one-time, 300 saved, 100 running",
+   "inputs": {
+    "volume": 100,
+    "minutes": 60,
+    "hourlyCost": 10,
+    "coverage": 100,
+    "timeReduction": 50,
+    "reviewMinutes": 12,
+    "exceptionRate": 0,
+    "implementationCost": 1000,
+    "runCost": 60,
+    "maintenanceCost": 40,
+    "horizon": 12,
+    "realization": 100
+   },
+   "expected": {
+    "volume": 62,
+    "reason": null,
+    "netAtVolume": 32,
+    "netBelowVolume": -4
+   }
+  },
+  {
+   "name": "the same example over 6 months",
+   "inputs": {
+    "volume": 100,
+    "minutes": 60,
+    "hourlyCost": 10,
+    "coverage": 100,
+    "timeReduction": 50,
+    "reviewMinutes": 12,
+    "exceptionRate": 0,
+    "implementationCost": 1000,
+    "runCost": 60,
+    "maintenanceCost": 40,
+    "horizon": 6,
+    "realization": 100
+   },
+   "expected": {
+    "volume": 89,
+    "reason": null,
+    "netAtVolume": 2,
+    "netBelowVolume": -16
+   }
+  },
+  {
+   "name": "the same example over 24 months",
+   "inputs": {
+    "volume": 100,
+    "minutes": 60,
+    "hourlyCost": 10,
+    "coverage": 100,
+    "timeReduction": 50,
+    "reviewMinutes": 12,
+    "exceptionRate": 0,
+    "implementationCost": 1000,
+    "runCost": 60,
+    "maintenanceCost": 40,
+    "horizon": 24,
+    "realization": 100
+   },
+   "expected": {
+    "volume": 48,
+    "reason": null,
+    "netAtVolume": 56,
+    "netBelowVolume": -16
+   }
+  },
+  {
+   "name": "orders of a small shop",
+   "inputs": {
+    "volume": 400,
+    "minutes": 12,
+    "hourlyCost": 18,
+    "coverage": 70,
+    "timeReduction": 60,
+    "reviewMinutes": 1,
+    "exceptionRate": 5,
+    "implementationCost": 3000,
+    "runCost": 60,
+    "maintenanceCost": 90,
+    "horizon": 12,
+    "realization": 50
+   },
+   "expected": {
+    "volume": 681,
+    "reason": null,
+    "netAtVolume": 5.136,
+    "netBelowVolume": -1.92
+   }
+  },
+  {
+   "name": "exact on paper, rounded in binary",
+   "inputs": {
+    "volume": 100,
+    "minutes": 10,
+    "hourlyCost": 6,
+    "coverage": 100,
+    "timeReduction": 10,
+    "reviewMinutes": 0,
+    "exceptionRate": 0,
+    "implementationCost": 0,
+    "runCost": 0.1,
+    "maintenanceCost": 0.2,
+    "horizon": 12,
+    "realization": 100
+   },
+   "expected": {
+    "volume": 4,
+    "reason": null,
+    "netAtVolume": 1.2,
+    "netBelowVolume": 0
+   }
+  },
+  {
+   "name": "decimal inputs",
+   "inputs": {
+    "volume": 250,
+    "minutes": 7.5,
+    "hourlyCost": 21.35,
+    "coverage": 62.5,
+    "timeReduction": 45.5,
+    "reviewMinutes": 0.75,
+    "exceptionRate": 3.5,
+    "implementationCost": 2499.99,
+    "runCost": 39.9,
+    "maintenanceCost": 25.5,
+    "horizon": 24,
+    "realization": 75
+   },
+   "expected": {
+    "volume": 424,
+    "reason": null,
+    "netAtVolume": 3.99,
+    "netBelowVolume": -5.6175
+   }
+  },
+  {
+   "name": "no costs at all",
+   "inputs": {
+    "volume": 50,
+    "minutes": 5,
+    "hourlyCost": 12,
+    "coverage": 40,
+    "timeReduction": 30,
+    "reviewMinutes": 0,
+    "exceptionRate": 0,
+    "implementationCost": 0,
+    "runCost": 0,
+    "maintenanceCost": 0,
+    "horizon": 12,
+    "realization": 25
+   },
+   "expected": {
+    "volume": 1,
+    "reason": null,
+    "netAtVolume": 0.36,
+    "netBelowVolume": 0
+   }
+  },
+  {
+   "name": "running costs only",
+   "inputs": {
+    "volume": 500,
+    "minutes": 6,
+    "hourlyCost": 15,
+    "coverage": 80,
+    "timeReduction": 50,
+    "reviewMinutes": 0.5,
+    "exceptionRate": 2,
+    "implementationCost": 0,
+    "runCost": 120,
+    "maintenanceCost": 0,
+    "horizon": 12,
+    "realization": 100
+   },
+   "expected": {
+    "volume": 253,
+    "reason": null,
+    "netAtVolume": 5.136,
+    "netBelowVolume": -0.576
+   }
+  },
+  {
+   "name": "one-time cost only",
+   "inputs": {
+    "volume": 500,
+    "minutes": 6,
+    "hourlyCost": 15,
+    "coverage": 80,
+    "timeReduction": 50,
+    "reviewMinutes": 0.5,
+    "exceptionRate": 2,
+    "implementationCost": 5000,
+    "runCost": 0,
+    "maintenanceCost": 0,
+    "horizon": 36,
+    "realization": 50
+   },
+   "expected": {
+    "volume": 584,
+    "reason": null,
+    "netAtVolume": 3.712,
+    "netBelowVolume": -4.856
+   }
+  },
+  {
+   "name": "nothing automated",
+   "inputs": {
+    "volume": 400,
+    "minutes": 12,
+    "hourlyCost": 18,
+    "coverage": 0,
+    "timeReduction": 60,
+    "reviewMinutes": 1,
+    "exceptionRate": 5,
+    "implementationCost": 3000,
+    "runCost": 60,
+    "maintenanceCost": 90,
+    "horizon": 12,
+    "realization": 50
+   },
+   "expected": {
+    "volume": null,
+    "reason": "no_coverage",
+    "netAtVolume": null,
+    "netBelowVolume": null
+   }
+  },
+  {
+   "name": "review takes longer than the saving",
+   "inputs": {
+    "volume": 400,
+    "minutes": 12,
+    "hourlyCost": 18,
+    "coverage": 70,
+    "timeReduction": 20,
+    "reviewMinutes": 4,
+    "exceptionRate": 5,
+    "implementationCost": 3000,
+    "runCost": 60,
+    "maintenanceCost": 90,
+    "horizon": 12,
+    "realization": 50
+   },
+   "expected": {
+    "volume": null,
+    "reason": "no_time_saved",
+    "netAtVolume": null,
+    "netBelowVolume": null
+   }
+  },
+  {
+   "name": "review takes exactly the saved time",
+   "inputs": {
+    "volume": 400,
+    "minutes": 10,
+    "hourlyCost": 18,
+    "coverage": 70,
+    "timeReduction": 50,
+    "reviewMinutes": 2,
+    "exceptionRate": 30,
+    "implementationCost": 0,
+    "runCost": 0,
+    "maintenanceCost": 0,
+    "horizon": 12,
+    "realization": 50
+   },
+   "expected": {
+    "volume": null,
+    "reason": "no_time_saved",
+    "netAtVolume": null,
+    "netBelowVolume": null
+   }
+  },
+  {
+   "name": "released time is not a saving",
+   "inputs": {
+    "volume": 400,
+    "minutes": 12,
+    "hourlyCost": 18,
+    "coverage": 70,
+    "timeReduction": 60,
+    "reviewMinutes": 1,
+    "exceptionRate": 5,
+    "implementationCost": 3000,
+    "runCost": 60,
+    "maintenanceCost": 90,
+    "horizon": 12,
+    "realization": 0
+   },
+   "expected": {
+    "volume": null,
+    "reason": "no_realization",
+    "netAtVolume": null,
+    "netBelowVolume": null
+   }
+  },
+  {
+   "name": "above the largest volume",
+   "inputs": {
+    "volume": 400,
+    "minutes": 0.1,
+    "hourlyCost": 1,
+    "coverage": 10,
+    "timeReduction": 10,
+    "reviewMinutes": 0,
+    "exceptionRate": 0,
+    "implementationCost": 100000,
+    "runCost": 0,
+    "maintenanceCost": 0,
+    "horizon": 1,
+    "realization": 25
+   },
+   "expected": {
+    "volume": null,
+    "reason": "above_limit",
+    "netAtVolume": null,
+    "netBelowVolume": null
+   }
+  },
+  {
+   "name": "exactly the largest volume",
+   "inputs": {
+    "volume": 400,
+    "minutes": 60,
+    "hourlyCost": 1,
+    "coverage": 100,
+    "timeReduction": 1,
+    "reviewMinutes": 0,
+    "exceptionRate": 0,
+    "implementationCost": 10000,
+    "runCost": 0,
+    "maintenanceCost": 0,
+    "horizon": 1,
+    "realization": 100
+   },
+   "expected": {
+    "volume": 1000000,
+    "reason": null,
+    "netAtVolume": 0,
+    "netBelowVolume": -0.01
+   }
+  },
+  {
+   "name": "one task above the largest volume",
+   "inputs": {
+    "volume": 400,
+    "minutes": 60,
+    "hourlyCost": 1,
+    "coverage": 100,
+    "timeReduction": 1,
+    "reviewMinutes": 0,
+    "exceptionRate": 0,
+    "implementationCost": 10000,
+    "runCost": 0.01,
+    "maintenanceCost": 0,
+    "horizon": 1,
+    "realization": 100
+   },
+   "expected": {
+    "volume": null,
+    "reason": "above_limit",
+    "netAtVolume": null,
+    "netBelowVolume": null
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "name": "rules against AI with review",
+   "shared": {
+    "volume": 600,
+    "minutes": 10,
+    "hourlyCost": 16,
+    "horizon": 12,
+    "realization": 50
+   },
+   "a": {
+    "coverage": 60,
+    "timeReduction": 80,
+    "reviewMinutes": 0,
+    "exceptionRate": 5,
+    "implementationCost": 1500,
+    "runCost": 20,
+    "maintenanceCost": 40
+   },
+   "b": {
+    "coverage": 90,
+    "timeReduction": 75,
+    "reviewMinutes": 1.5,
+    "exceptionRate": 8,
+    "implementationCost": 4200,
+    "runCost": 90,
+    "maintenanceCost": 80
+   },
+   "expected": {
+    "a": {
+     "hoursReleased": 45,
+     "realizedSavings": 360,
+     "investment": 1500,
+     "runningCosts": 60,
+     "netMonthly": 300,
+     "netHorizon": 2100,
+     "paybackMonths": 5,
+     "breakEvenVolume": 309
+    },
+    "b": {
+     "hoursReleased": 46.8,
+     "realizedSavings": 374.4,
+     "investment": 4200,
+     "runningCosts": 170,
+     "netMonthly": 204.4,
+     "netHorizon": -1747.2,
+     "paybackMonths": 20.547945205479,
+     "breakEvenVolume": 834
+    },
+    "difference": {
+     "hoursReleased": 1.8,
+     "realizedSavings": 14.4,
+     "investment": 2700,
+     "runningCosts": 110,
+     "netMonthly": -95.6,
+     "netHorizon": -3847.2,
+     "paybackMonths": 15.547945205479
+    },
+    "outcome": "a"
+   }
+  },
+  {
+   "name": "the same options over 36 months",
+   "shared": {
+    "volume": 600,
+    "minutes": 10,
+    "hourlyCost": 16,
+    "horizon": 36,
+    "realization": 50
+   },
+   "a": {
+    "coverage": 60,
+    "timeReduction": 80,
+    "reviewMinutes": 0,
+    "exceptionRate": 5,
+    "implementationCost": 1500,
+    "runCost": 20,
+    "maintenanceCost": 40
+   },
+   "b": {
+    "coverage": 90,
+    "timeReduction": 75,
+    "reviewMinutes": 1.5,
+    "exceptionRate": 8,
+    "implementationCost": 4200,
+    "runCost": 90,
+    "maintenanceCost": 80
+   },
+   "expected": {
+    "a": {
+     "hoursReleased": 45,
+     "realizedSavings": 360,
+     "investment": 1500,
+     "runningCosts": 60,
+     "netMonthly": 300,
+     "netHorizon": 9300,
+     "paybackMonths": 5,
+     "breakEvenVolume": 170
+    },
+    "b": {
+     "hoursReleased": 46.8,
+     "realizedSavings": 374.4,
+     "investment": 4200,
+     "runningCosts": 170,
+     "netMonthly": 204.4,
+     "netHorizon": 3158.4,
+     "paybackMonths": 20.547945205479,
+     "breakEvenVolume": 460
+    },
+    "difference": {
+     "hoursReleased": 1.8,
+     "realizedSavings": 14.4,
+     "investment": 2700,
+     "runningCosts": 110,
+     "netMonthly": -95.6,
+     "netHorizon": -6141.6,
+     "paybackMonths": 15.547945205479
+    },
+    "outcome": "a"
+   }
+  },
+  {
+   "name": "one option is negative throughout",
+   "shared": {
+    "volume": 300,
+    "minutes": 8,
+    "hourlyCost": 14,
+    "horizon": 24,
+    "realization": 75
+   },
+   "a": {
+    "coverage": 70,
+    "timeReduction": 60,
+    "reviewMinutes": 0.5,
+    "exceptionRate": 5,
+    "implementationCost": 900,
+    "runCost": 15,
+    "maintenanceCost": 30
+   },
+   "b": {
+    "coverage": 70,
+    "timeReduction": 20,
+    "reviewMinutes": 3,
+    "exceptionRate": 15,
+    "implementationCost": 2500,
+    "runCost": 70,
+    "maintenanceCost": 60
+   },
+   "expected": {
+    "a": {
+     "hoursReleased": 13.65,
+     "realizedSavings": 143.325,
+     "investment": 900,
+     "runningCosts": 45,
+     "netMonthly": 98.325,
+     "netHorizon": 1459.8,
+     "paybackMonths": 9.153318077803,
+     "breakEvenVolume": 173
+    },
+    "b": {
+     "hoursReleased": -9.1,
+     "realizedSavings": -127.4,
+     "investment": 2500,
+     "runningCosts": 130,
+     "netMonthly": -257.4,
+     "netHorizon": -8677.6,
+     "paybackMonths": null,
+     "breakEvenVolume": null
+    },
+    "difference": {
+     "hoursReleased": -22.75,
+     "realizedSavings": -270.725,
+     "investment": 1600,
+     "runningCosts": 85,
+     "netMonthly": -355.725,
+     "netHorizon": -10137.4,
+     "paybackMonths": null
+    },
+    "outcome": "a"
+   }
+  },
+  {
+   "name": "no option pays back",
+   "shared": {
+    "volume": 40,
+    "minutes": 5,
+    "hourlyCost": 12,
+    "horizon": 12,
+    "realization": 25
+   },
+   "a": {
+    "coverage": 50,
+    "timeReduction": 50,
+    "reviewMinutes": 0.5,
+    "exceptionRate": 0,
+    "implementationCost": 800,
+    "runCost": 10,
+    "maintenanceCost": 20
+   },
+   "b": {
+    "coverage": 80,
+    "timeReduction": 70,
+    "reviewMinutes": 1,
+    "exceptionRate": 5,
+    "implementationCost": 3000,
+    "runCost": 50,
+    "maintenanceCost": 50
+   },
+   "expected": {
+    "a": {
+     "hoursReleased": 0.666666666667,
+     "realizedSavings": 2,
+     "investment": 800,
+     "runningCosts": 30,
+     "netMonthly": -28,
+     "netHorizon": -1136,
+     "paybackMonths": null,
+     "breakEvenVolume": 1934
+    },
+    "b": {
+     "hoursReleased": 1.2,
+     "realizedSavings": 3.6,
+     "investment": 3000,
+     "runningCosts": 100,
+     "netMonthly": -96.4,
+     "netHorizon": -4156.8,
+     "paybackMonths": null,
+     "breakEvenVolume": 3889
+    },
+    "difference": {
+     "hoursReleased": 0.533333333333,
+     "realizedSavings": 1.6,
+     "investment": 2200,
+     "runningCosts": 70,
+     "netMonthly": -68.4,
+     "netHorizon": -3020.8,
+     "paybackMonths": null
+    },
+    "outcome": "neither"
+   }
+  },
+  {
+   "name": "the same option twice",
+   "shared": {
+    "volume": 600,
+    "minutes": 10,
+    "hourlyCost": 16,
+    "horizon": 12,
+    "realization": 100
+   },
+   "a": {
+    "coverage": 60,
+    "timeReduction": 80,
+    "reviewMinutes": 0,
+    "exceptionRate": 5,
+    "implementationCost": 1500,
+    "runCost": 20,
+    "maintenanceCost": 40
+   },
+   "b": {
+    "coverage": 60,
+    "timeReduction": 80,
+    "reviewMinutes": 0,
+    "exceptionRate": 5,
+    "implementationCost": 1500,
+    "runCost": 20,
+    "maintenanceCost": 40
+   },
+   "expected": {
+    "a": {
+     "hoursReleased": 45,
+     "realizedSavings": 720,
+     "investment": 1500,
+     "runningCosts": 60,
+     "netMonthly": 660,
+     "netHorizon": 6420,
+     "paybackMonths": 2.272727272727,
+     "breakEvenVolume": 155
+    },
+    "b": {
+     "hoursReleased": 45,
+     "realizedSavings": 720,
+     "investment": 1500,
+     "runningCosts": 60,
+     "netMonthly": 660,
+     "netHorizon": 6420,
+     "paybackMonths": 2.272727272727,
+     "breakEvenVolume": 155
+    },
+    "difference": {
+     "hoursReleased": 0,
+     "realizedSavings": 0,
+     "investment": 0,
+     "runningCosts": 0,
+     "netMonthly": 0,
+     "netHorizon": 0,
+     "paybackMonths": 0
+    },
+    "outcome": "equal"
+   }
+  },
+  {
+   "name": "AI wins at a large volume",
+   "shared": {
+    "volume": 5000,
+    "minutes": 6,
+    "hourlyCost": 15,
+    "horizon": 24,
+    "realization": 75
+   },
+   "a": {
+    "coverage": 50,
+    "timeReduction": 80,
+    "reviewMinutes": 0,
+    "exceptionRate": 5,
+    "implementationCost": 1500,
+    "runCost": 20,
+    "maintenanceCost": 40
+   },
+   "b": {
+    "coverage": 90,
+    "timeReduction": 80,
+    "reviewMinutes": 0.5,
+    "exceptionRate": 5,
+    "implementationCost": 6000,
+    "runCost": 250,
+    "maintenanceCost": 150
+   },
+   "expected": {
+    "a": {
+     "hoursReleased": 187.5,
+     "realizedSavings": 2109.375,
+     "investment": 1500,
+     "runningCosts": 60,
+     "netMonthly": 2049.375,
+     "netHorizon": 47685,
+     "paybackMonths": 0.731930466606,
+     "breakEvenVolume": 291
+    },
+    "b": {
+     "hoursReleased": 300,
+     "realizedSavings": 3375,
+     "investment": 6000,
+     "runningCosts": 400,
+     "netMonthly": 2975,
+     "netHorizon": 65400,
+     "paybackMonths": 2.016806722689,
+     "breakEvenVolume": 963
+    },
+    "difference": {
+     "hoursReleased": 112.5,
+     "realizedSavings": 1265.625,
+     "investment": 4500,
+     "runningCosts": 340,
+     "netMonthly": 925.625,
+     "netHorizon": 17715,
+     "paybackMonths": 1.284876256083
+    },
+    "outcome": "b"
+   }
+  }
+ ]
+}

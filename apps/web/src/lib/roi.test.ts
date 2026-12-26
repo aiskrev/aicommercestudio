@@ -41,6 +41,9 @@ describe("input parsing and validation", () => {
   it("parses decimal commas, grouping and spaces", () => {
     expect(parseNumber("12,5")).toBe(12.5);
     expect(parseNumber("1,234")).toBe(1234);
+    expect(parseNumber("0,125")).toBe(0.125);
+    expect(parseNumber("1,2345")).toBe(1.2345);
+    expect(parseNumber("1,234,567")).toBe(1234567);
     expect(parseNumber("1 234,5")).toBe(1234.5);
     expect(parseNumber("1,234.5")).toBe(1234.5);
     expect(parseNumber(" 600 ")).toBe(600);

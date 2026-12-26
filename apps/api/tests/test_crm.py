@@ -13,7 +13,8 @@ from sqlalchemy.exc import DBAPIError
 
 from app.crm import service
 from app.crm.models import LeadTask
-from app.models import AdminUser, AuditLog, Lead, utcnow
+from app.crm.schedule import today as local_today
+from app.models import AdminUser, AuditLog, Lead
 from app.opportunities.models import LeadOpportunity
 from tests.test_catalogue_api import staff_client
 from tests.test_projects import (  # noqa: F401  (fixtures and helpers shared with the project tests)
@@ -152,7 +153,7 @@ def test_only_an_active_administrator_can_own_anything(admin_client, three_leads
 
 def test_a_task_goes_through_its_life_with_revisions_and_audit(admin_client, three_leads, db, admin_user):
     lead = three_leads[0]
-    tomorrow = (utcnow().date() + timedelta(days=1)).isoformat()
+    tomorrow = (local_today() + timedelta(days=1)).isoformat()
     created = task(admin_client, lead, due_on=tomorrow)
     assert created.status_code == 201
     body = created.json()
@@ -215,7 +216,7 @@ def test_a_task_takes_the_owner_as_assignee_and_refuses_a_past_date_and_bad_text
     lead = three_leads[0]
     admin_client.put(f"{ADMIN}/leads/{lead}/owner", json={"owner_id": str(other.id)})
     assert task(admin_client, lead).json()["assignee"]["id"] == str(other.id)
-    yesterday = (utcnow().date() - timedelta(days=1)).isoformat()
+    yesterday = (local_today() - timedelta(days=1)).isoformat()
     refused = task(admin_client, lead, due_on=yesterday)
     assert refused.status_code == 422 and refused.json()["code"] == "due_in_past"
     for title in ("", "<b>bold</b>", "x" * 201):
@@ -232,7 +233,7 @@ def test_a_task_takes_the_owner_as_assignee_and_refuses_a_past_date_and_bad_text
 
 def test_the_list_filters_by_assignee_state_and_date_and_pages(admin_client, three_leads, db, admin_user):
     _client, other = second_admin(db)
-    today = utcnow().date()
+    today = local_today()
     first = task(
         admin_client, three_leads[0], title="Просрочена", due_on=(today + timedelta(days=1)).isoformat()
     ).json()
@@ -312,7 +313,7 @@ def test_the_overview_counts_real_records_and_nothing_else(admin_client, three_l
     admin_client.patch(f"{ADMIN}/leads/{three_leads[1]}", json={"status": "WON"})
     admin_client.patch(f"{ADMIN}/leads/{three_leads[2]}", json={"status": "CONTACTED"})
     admin_client.put(f"{ADMIN}/leads/{three_leads[0]}/owner", json={"owner_id": str(other.id)})
-    today = utcnow().date()
+    today = local_today()
     task(admin_client, three_leads[0], due_on=(today + timedelta(days=2)).isoformat())
     late = task(admin_client, three_leads[2], due_on=(today + timedelta(days=1)).isoformat()).json()
     done = task(admin_client, three_leads[2]).json()
@@ -503,6 +504,9 @@ def test_every_staff_write_refuses_a_missing_csrf_token_and_writes_nothing(
         "project_notifications_enabled",
         "project_configurator_enabled",
         "quote_basket_enabled",
+        "crm_today_enabled",
+        "proposal_documents_enabled",
+        "project_changes_enabled",
     ):
         monkeypatch.setattr(get_settings(), flag, True)
     from app.main import app

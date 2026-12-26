@@ -126,7 +126,7 @@ export const tools: typeof bgTools = {
       icon: "search",
       category: "Opportunity discovery",
       title: "Automation opportunity finder",
-      description: "Rate up to five processes on nine criteria and see which are quick wins, which are complex projects and which automation pattern fits.",
+      description: "Rate up to five processes on ten criteria and see which are quick wins, which are complex projects and which automation pattern fits.",
       audience: "Managers choosing which process to automate first",
       output: "A ranking of up to five processes: quick wins, complex projects and a fitting automation model.",
       cta: "Assess your processes",

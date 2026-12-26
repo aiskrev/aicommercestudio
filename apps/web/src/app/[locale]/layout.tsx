@@ -13,10 +13,13 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buildSlugMap, getContent } from "@/content";
 import { localeMeta, localizePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n";
+import { projectConfiguratorEnabled } from "@/lib/configurator-flag";
 import { resolveLocale } from "@/lib/params";
 import { routes } from "@/lib/routes";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { SwitchesProvider } from "@/lib/server-switches";
 import { site } from "@/lib/site";
+import { siteFlags } from "@/lib/site-flags";
 import { buildNavigation } from "@/lib/site-nav";
 
 
@@ -76,7 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         {/* Velora scroll progress: CSS scroll-driven, decorative; hidden without support and with reduced motion. */}
         <div className="vl-scroll-progress" aria-hidden="true" />
         <main id="main" className="flex-1">
-          {children}
+          <SwitchesProvider flags={siteFlags()} configurator={projectConfiguratorEnabled()}>{children}</SwitchesProvider>
         </main>
         <Footer locale={locale} dict={dict} />
         <CookieNotice labels={dict.cookieNotice} href={href(routes.cookies)} />
