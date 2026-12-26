@@ -13,7 +13,7 @@ export interface GoalLink {
 }
 export type GoalLinks = Partial<Record<GoalTarget, GoalLink>>;
 
-/** Where "I'm not sure" leads: the help with choosing a tool on the tools page. */
+/** Where "I don't know where to start" leads: the help with choosing a tool on the tools page. */
 export const TOOL_HELP_ANCHOR = "koi-instrument";
 
 /**

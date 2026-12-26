@@ -20,7 +20,7 @@ const bg: GoalTexts = {
   best: "Най-подходящо начало",
   alternative: "Друга възможност",
   minutes: "около {n} мин",
-  unsure: "Не съм сигурен. Помогнете ми да избера инструмент",
+  unsure: "Не знам откъде да започна. Помогнете ми да избера инструмент",
   goals: {
     new_site: "Нов сайт или магазин",
     more_orders: "Повече поръчки в магазина",
@@ -54,7 +54,7 @@ const en: GoalTexts = {
   best: "Best place to start",
   alternative: "Another option",
   minutes: "about {n} min",
-  unsure: "I'm not sure. Help me choose a tool",
+  unsure: "I don't know where to start. Help me choose a tool",
   goals: {
     new_site: "A new website or store",
     more_orders: "More orders in my store",
