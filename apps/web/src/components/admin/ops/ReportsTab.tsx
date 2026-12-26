@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { useAdminI18n } from "@/components/admin/AdminI18n";
+import { ADMIN_REPORT_STYLES } from "@/components/admin/ops/report-styles";
 import { ActionError, Button, Field, fill, fmtDate, TONE } from "@/components/admin/ops/shared";
 import { EmptyState, ErrorState, LoadingState, Panel, Pill } from "@/components/admin/ui";
 import { ValueReportView } from "@/components/reports/ValueReportView";
@@ -134,7 +135,7 @@ export function ReportsTab({ base, permissions }: { base: string; permissions: s
             />
           )}
           <Panel title={t.preview}>
-            <ValueReportView locale={locale} report={report.payload} look="admin" />
+            <ValueReportView locale={locale} report={report.payload} styles={ADMIN_REPORT_STYLES} />
           </Panel>
         </div>
       )}

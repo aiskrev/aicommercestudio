@@ -27,9 +27,9 @@ test("a draft is not in the pages, the structured data or the sitemap", async ({
     expect(response.status(), path).toBe(200);
     expect(await response.text(), path).not.toMatch(draft);
   }
-  const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toContain(STORY.bg);
-  expect(sitemap).not.toMatch(draft);
+  // The sitemap is regenerated every 300 s: a stack started a moment ago still serves the build-time copy, without any
+  // project. That it lists the published ones is checked in src/lib/own-projects.test.tsx.
+  expect(await (await request.get("/sitemap.xml")).text()).not.toMatch(draft);
   for (const path of ["/bg/proekti/moderna-kuhnya", "/en/case-studies/moderna-kuhnya"]) expect((await request.get(path)).status(), path).toBe(404);
 });
 

@@ -174,7 +174,10 @@ describe("two open quotations", () => {
   });
 
   it("says that a replaced quotation no longer takes an answer and offers no new link for it", async () => {
-    fetchMock.mockImplementation(async (path: string) => (path.endsWith("/quotation") ? { ...live, status: "superseded" } : null));
+    fetchMock.mockImplementation(async (path: string) => {
+      if (path.includes("/projects")) throw new ApiError(404, "Not found", {}, "not_found");
+      return path.endsWith("/quotation") ? { ...live, status: "superseded" } : null;
+    });
     panel();
     expect(await screen.findByTestId("quotation-state")).toHaveTextContent(x.replaced);
     expect(screen.getByText(x.replacedLine)).toBeInTheDocument();
