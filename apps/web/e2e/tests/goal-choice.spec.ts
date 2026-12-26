@@ -1,9 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-// The quick choice by goal on the homepage (components/home/GoalPicker.tsx). Default flags: the configurator is off.
+// The quick choice by goal on the homepage (components/home/GoalPicker.tsx). Off by default, the configurator is offered only
+// where it is switched on, which is the commercial stack.
+const configurator = process.env.E2E_COMMERCIAL_STACK === "1";
 const GOALS = [
-  { key: "new_site", bg: ["/bg/izrabotka-na-saytove", "/bg/proektni-paketi"], en: ["/en/website-development", "/en/project-packages"] },
+  { key: "new_site", bg: ["/bg/izrabotka-na-saytove", configurator ? "/bg/konfigurator" : "/bg/proektni-paketi"], en: ["/en/website-development", configurator ? "/en/configurator" : "/en/project-packages"] },
   { key: "more_orders", bg: ["/bg/uslugi/analizi-i-konversii", "/bg/uslugi/seo-optimizatsiya"], en: ["/en/services/analytics-and-conversion", "/en/services/seo-optimization"] },
   { key: "stop_manual_transfer", bg: ["/bg/instrumenti/roi-kalkulator", "/bg/uslugi/avtomatizatsiya-na-procesi"], en: ["/en/tools/roi-calculator", "/en/services/business-process-automation"] },
   { key: "connect_systems", bg: ["/bg/uslugi/api-integratsii-oblak-i-sigurnost", "/bg/instrumenti/integratsiya-na-danni"], en: ["/en/services/api-integrations-cloud-security", "/en/tools/data-integration"] },
@@ -30,13 +32,13 @@ test("every goal reaches a service or a tool with one choice and one click, in b
   }
 });
 
-test("the hero and its direct quote link stay, and there is no link to the switched-off configurator", async ({ page }) => {
+test("the hero and its direct quote link stay, and the configurator is linked only while it is on", async ({ page }) => {
   await page.goto("/bg");
   await expect(page.getByTestId("hero-secondary")).toHaveAttribute("href", "/bg/kontakti?tip=oferta");
   await expect(page.getByTestId("hero-preview")).toBeVisible();
   await choose(page, "new_site");
   await expect(page.getByTestId("goal-answer")).toBeVisible();
-  await expect(page.getByTestId("goal-picker").locator('a[href*="konfigurator"]')).toHaveCount(0);
+  await expect(page.getByTestId("goal-picker").locator('a[href*="konfigurator"]')).toHaveCount(configurator ? 1 : 0);
 });
 
 test("Back returns to the homepage with the goal still chosen", async ({ page }) => {

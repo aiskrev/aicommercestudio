@@ -31,7 +31,8 @@ export function GoalPicker({ locale, text, links, unsureHref }: { locale: Locale
   const choices = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // On a slow connection a goal can be chosen before the page is interactive: keep that choice.
+    // On a slow connection a goal can be chosen before, or while, the page becomes interactive. The inputs are
+    // uncontrolled, so React does not reset such a choice, and it is read here.
     const early = choices.current?.querySelector<HTMLInputElement>("input:checked")?.value as GoalKey | undefined;
     if (early) setGoal((current) => current ?? early);
   }, []);
@@ -53,7 +54,7 @@ export function GoalPicker({ locale, text, links, unsureHref }: { locale: Locale
         <div ref={choices} className="mt-4 grid gap-2 min-[480px]:grid-cols-2">
           {GOAL_KEYS.map((key) => (
             <label key={key} className="fc-choice">
-              <input type="radio" name="goal" value={key} checked={goal === key} onChange={() => choose(key)} data-testid={`goal-${key}`} />
+              <input type="radio" name="goal" value={key} defaultChecked={goal === key} onChange={() => choose(key)} data-testid={`goal-${key}`} />
               <span className="h-full">
                 <span className="fc-choice-mark" aria-hidden="true" />
                 <span className="min-w-0">{text.goals[key]}</span>

@@ -24,8 +24,11 @@ import { absoluteUrl } from "@/lib/site";
 import { publishedProjects } from "@/lib/own-projects";
 import { siteFlags } from "@/lib/site-flags";
 
-/** Regenerated like the catalogue pages, so published catalogue-only entries are listed (lib/catalogue.ts). */
-export const revalidate = 300;
+/**
+ * Built on every request: the switches of the optional pages are known only at run time, and a stored copy would list pages
+ * that are off, or miss pages that are on. The catalogue behind it stays cached (lib/catalogue.ts).
+ */
+export const dynamic = "force-dynamic";
 
 /** Date of the last substantive content revision of the static pages. */
 export const CONTENT_REVISED = "2026-11-12";

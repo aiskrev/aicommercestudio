@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated_utc": "2026-12-25 18:27",
+ "updated_utc": "2026-12-26 01:25",
  "branch": "feature/aics-20",
  "base_commit": "179d847",
  "tasks": [
@@ -13,7 +13,7 @@
     "A02",
     "A07"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web"
@@ -57,8 +57,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/components/home src/components/velora-home",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e goal-choice",
    "blocker": ""
   },
   {
@@ -67,7 +67,7 @@
    "owner": "UX и двуезична редакция",
    "priority": 2,
    "depends_on": [],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web"
@@ -111,8 +111,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/lib/tool-guide.test.ts",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e tool-guide",
    "blocker": ""
   },
   {
@@ -199,7 +199,7 @@
    "depends_on": [
     "A03"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -248,8 +248,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/lib/roi",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e roi-compare",
    "blocker": ""
   },
   {
@@ -258,7 +258,7 @@
    "owner": "Конфигуратор и оферти",
    "priority": 2,
    "depends_on": [],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -297,8 +297,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_configurator.py",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e total-cost-care и configurator",
    "blocker": ""
   },
   {
@@ -309,7 +309,7 @@
    "depends_on": [
     "A03"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -353,8 +353,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/lib/total-cost.test.ts",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e total-cost-care",
    "blocker": ""
   },
   {
@@ -365,7 +365,7 @@
    "depends_on": [
     "A03"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -409,8 +409,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/components/demo",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e demo-flows",
    "blocker": ""
   },
   {
@@ -495,7 +495,7 @@
    "owner": "Демонстрации и доказателства",
    "priority": 2,
    "depends_on": [],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web"
@@ -533,8 +533,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/lib/own-projects.test.ts",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e own-projects",
    "blocker": ""
   },
   {
@@ -609,7 +609,7 @@
    "depends_on": [
     "A10"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -658,8 +658,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_today.py",
+   "fingerprint": "клон aics20/crm",
+   "next_command": "обединяване на aics20/crm",
    "blocker": ""
   },
   {
@@ -670,7 +670,7 @@
    "depends_on": [
     "A10"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -714,8 +714,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_opportunities.py tests/test_quotations.py",
+   "fingerprint": "клон aics20/crm",
+   "next_command": "обединяване на aics20/crm",
    "blocker": ""
   },
   {
@@ -726,7 +726,7 @@
    "depends_on": [
     "A12"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -770,8 +770,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_projects.py",
+   "fingerprint": "клон aics20/client",
+   "next_command": "обединяване на aics20/client",
    "blocker": ""
   },
   {
@@ -782,7 +782,7 @@
    "depends_on": [
     "A13"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -826,8 +826,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_project_documents.py",
+   "fingerprint": "клон aics20/client",
+   "next_command": "обединяване на aics20/client",
    "blocker": ""
   },
   {
@@ -838,7 +838,7 @@
    "depends_on": [
     "A03"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web"
@@ -876,8 +876,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "vitest src/lib/care-guide.test.ts",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e total-cost-care",
    "blocker": ""
   },
   {
@@ -886,7 +886,7 @@
    "owner": "Управлявани услуги",
    "priority": 3,
    "depends_on": [],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -930,8 +930,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_value_report.py",
+   "fingerprint": "клон aics20/client",
+   "next_command": "обединяване на aics20/client",
    "blocker": ""
   },
   {
@@ -942,7 +942,7 @@
    "depends_on": [
     "A03"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -988,8 +988,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "npm test --prefix apps/mobile",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "мобилните проверки и e2e app-page",
    "blocker": ""
   },
   {
@@ -1003,7 +1003,7 @@
     "A07",
     "A09"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web"
@@ -1046,8 +1046,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "playwright test",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "сравнение на скоростта преди и след",
    "blocker": ""
   },
   {
@@ -1059,7 +1059,7 @@
     "A03",
     "A08"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -1108,8 +1108,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_analytics.py",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e analytics с отказ и недостъпен адрес",
    "blocker": ""
   },
   {
@@ -1122,7 +1122,7 @@
     "A12",
     "A16"
    ],
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "publish_status": "NOT_DEPLOYED",
    "platforms": [
     "web",
@@ -1171,8 +1171,8 @@
      "tests": []
     }
    ],
-   "fingerprint": "",
-   "next_command": "pytest tests/test_control_panel.py",
+   "fingerprint": "клон feature/aics-20",
+   "next_command": "e2e control-panel след обединяването",
    "blocker": ""
   }
  ],

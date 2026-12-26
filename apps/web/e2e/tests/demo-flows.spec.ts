@@ -14,6 +14,12 @@ const overflow = (page: Page) => page.evaluate(() => document.documentElement.sc
 async function openAll(page: Page) {
   while (!(await page.getByTestId("flow-decision").isVisible())) await page.getByTestId("flow-next").click();
 }
+/** Answers at a decision and waits until the page has taken the answer: the old decision must not count as the next one. */
+async function answer(page: Page, testId: string) {
+  const before = await page.getByTestId("flow-decision").getAttribute("data-state");
+  await page.getByTestId(testId).click();
+  await expect(page.locator(`[data-testid="flow-decision"][data-state="${before}"]`)).toHaveCount(0);
+}
 
 test.describe("switched off", () => {
   test.skip(on, "The commercial stack has the demonstrations on.");
@@ -50,10 +56,10 @@ test.describe("switched on", () => {
       await page.getByTestId("flow-start").click();
       await openAll(page);
       await expect(step(page, "rules")).toHaveAttribute("data-status", "flagged");
-      await page.getByTestId("flow-provide").click();
+      await answer(page, "flow-provide");
       await openAll(page);
       await expect(page.locator('[data-row="draft"]')).toHaveAttribute("data-changed", "true");
-      await page.getByTestId("flow-approve").click();
+      await answer(page, "flow-approve");
       await openAll(page);
       await expect(step(page, "action")).toHaveAttribute("data-status", "simulated");
     }
@@ -66,7 +72,7 @@ test.describe("switched on", () => {
     await choose(page, "person");
     await page.getByTestId("flow-start").click();
     await openAll(page);
-    await page.getByTestId("flow-refuse").click();
+    await answer(page, "flow-refuse");
     await openAll(page);
     await expect(step(page, "action")).toHaveAttribute("data-status", "stopped");
     await expect(page.getByTestId("flow-decision").getByRole("button")).toHaveCount(1);

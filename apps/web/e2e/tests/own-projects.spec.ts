@@ -5,6 +5,9 @@ import { expect, test } from "@playwright/test";
 // scripts/test-commercial-e2e.ps1 runs this file with the switch on.
 test.skip(process.env.E2E_COMMERCIAL_STACK !== "1", "Needs the commercial stack (scripts/test-commercial-e2e.ps1).");
 
+// The final state of the page is checked, not a frame of its entry animation.
+test.use({ reducedMotion: "reduce" });
+
 const STORY = { bg: "/bg/proekti/ai-commerce-studio", en: "/en/case-studies/ai-commerce-studio" };
 
 test("the homepage leads to the list and the list to the story", async ({ page }) => {
