@@ -56,12 +56,19 @@ def open_blockers(
     project_brief_enabled: bool = False,
     quotations_enabled: bool = False,
     project_uploads_enabled: bool = False,
+    project_changes_enabled: bool = False,
 ) -> list[str]:
     blockers: list[str] = []
     if quotations_enabled and not QUOTATION_ACCEPTANCE_WORDING_APPROVED:
         blockers.append(
             "BLOCKER-COM-ACCEPT-01: the wording and the legal meaning of a client's answer to a quotation are not "
             "approved (docs/QUOTATIONS.md)"
+        )
+    if project_changes_enabled and not QUOTATION_ACCEPTANCE_WORDING_APPROVED:
+        # The same open question: what a client's "I agree" to a change of scope and price means in law.
+        blockers.append(
+            "BLOCKER-COM-ACCEPT-01: the wording and the legal meaning of a client's answer to a scope change are not "
+            "approved (docs/COMMERCIAL_PROJECTS.md)"
         )
     if (project_configurator_enabled or quote_basket_enabled) and not COMMERCIAL_STORAGE_DISCLOSED:
         blockers.append(

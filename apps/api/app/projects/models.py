@@ -36,6 +36,8 @@ class ProjectStatus(enum.StrEnum):
 
 STATUSES = tuple(item.value for item in ProjectStatus)
 MILESTONE_STATUSES = ("planned", "in_progress", "done")
+#: Who a stage waits for; "none" when nobody outside the team holds it up.
+WAITING_ON = ("none", "client", "third_party")
 EVENT_KINDS = ("status", "update", "delivery", "change_request", "support", "response", "approval")
 #: Kinds a customer writes and staff answer; they carry a state.
 REQUEST_KINDS = ("change_request", "support")
@@ -97,6 +99,8 @@ class CommercialProject(Base):
     )
     approved_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
+    # The customer sees the handover list only after staff published it (delivery_models.ProjectHandoverItem).
+    handover_published_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(TZDateTime, nullable=False, default=utcnow)
 
@@ -109,6 +113,7 @@ class ProjectMilestone(Base):
     __tablename__ = "project_milestones"
     __table_args__ = (
         CheckConstraint(_in("status", MILESTONE_STATUSES), name="status"),
+        CheckConstraint(_in("waiting_on", WAITING_ON), name="waiting_on"),
         CheckConstraint("position >= 0", name="position"),
         Index("ix_project_milestones_project", "project_id", "position"),
     )
@@ -123,6 +128,9 @@ class ProjectMilestone(Base):
     # Free text such as "to be agreed": an indicative timing is never a commitment and is not a date the system checks.
     indicative_timing: Mapped[str | None] = mapped_column(String(120), nullable=True)
     status: Mapped[str] = mapped_column(String(12), nullable=False, default="planned")
+    waiting_on: Mapped[str] = mapped_column(String(12), nullable=False, default="none", server_default=text("'none'"))
+    # What the stage depends on, in words the customer reads ("the texts for the services page").
+    dependency: Mapped[str | None] = mapped_column(String(300), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(TZDateTime, nullable=True)
 
 

@@ -93,6 +93,7 @@ Every file in `docs/` is listed here. `scripts/test.ps1` fails when one is missi
 | [ACCOUNTS_HARDENING.md](docs/ACCOUNTS_HARDENING.md) | Customer accounts verified against the programme list: matrix, gaps closed, quote requests by verified ownership, go-live prerequisites tested |
 | [COMMERCIAL_PROJECTS.md](docs/COMMERCIAL_PROJECTS.md) | Commercial customer projects (off by default): lifecycle, roles, scope snapshot from the accepted quotation, customer and staff screens |
 | [PROJECT_DOCUMENTS.md](docs/PROJECT_DOCUMENTS.md) | Project documents, uploads and approvals (off by default): versions, publication, private storage, file checks, approvals, retention, upload release gate |
+| [VALUE_REPORT.md](docs/VALUE_REPORT.md) | Monthly value report for support (off by default): what every number carries, missing monitoring, approval, corrections, the labelled example |
 | [PROJECT_NOTIFICATIONS.md](docs/PROJECT_NOTIFICATIONS.md) | E-mail about a customer's project (off by default): events, recipients, once-per-event outbox, retry, redaction, what is not sent |
 | [ADMIN_CRM.md](docs/ADMIN_CRM.md) | Admin CRM on the existing admin: owner, follow-up tasks, overview of real counts, timeline, customer links, safe export |
 | [BILLING_SANDBOX_MATRIX.md](docs/BILLING_SANDBOX_MATRIX.md) | Billing validation: the sandbox matrix mapped to tests (real sandbox blocked: no keys), the four kinds of sale, no deposit, no quote-to-price path |

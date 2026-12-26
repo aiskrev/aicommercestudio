@@ -137,6 +137,7 @@ class Settings(BaseSettings):
 
     # AI operations platform modules that are switched on (comma-separated). A module that is off has no
     # routes (404) and is not shown in the staff UI. Telemetry ingestion and report uploads do not exist.
+    # "reports" (monthly value reports, docs/VALUE_REPORT.md) is left out until the owner switches it on.
     ops_modules: str = "registry,evaluations,observability,incidents,changes"
     # Read-only client portal (separate client identities with MFA). Off unless explicitly approved for
     # release; its routes answer 404 while off.
@@ -206,6 +207,8 @@ class Settings(BaseSettings):
     # Commercial customer projects (docs/COMMERCIAL_PROJECTS.md): off by default; while off its routes answer 404.
     # The customer side also needs customer accounts.
     commercial_projects_enabled: bool = False
+    # Scope changes with their effect on scope, price and time, answered by the customer. Off by default.
+    project_changes_enabled: bool = False
     project_read_rate_limit: int = Field(default=120, ge=1)
     project_action_rate_limit: int = Field(default=30, ge=1)
     project_rate_window_seconds: int = Field(default=600, ge=1)
@@ -380,6 +383,8 @@ class Settings(BaseSettings):
             self.commercial_projects_enabled and self.customer_accounts_enabled
         ):
             problems.append("PROJECT_NOTIFICATIONS_ENABLED needs COMMERCIAL_PROJECTS_ENABLED and customer accounts")
+        if self.project_changes_enabled and not self.commercial_projects_enabled:
+            problems.append("PROJECT_CHANGES_ENABLED needs COMMERCIAL_PROJECTS_ENABLED")
         if self.project_documents_enabled and not self.commercial_projects_enabled:
             problems.append("PROJECT_DOCUMENTS_ENABLED needs COMMERCIAL_PROJECTS_ENABLED")
         if self.project_uploads_enabled and not self.project_documents_enabled:
@@ -400,6 +405,7 @@ class Settings(BaseSettings):
                 project_brief_enabled=self.project_brief_enabled,
                 quotations_enabled=self.quotations_enabled,
                 project_uploads_enabled=self.project_uploads_enabled,
+                project_changes_enabled=self.project_changes_enabled,
             )
         )
         if self.customer_accounts_enabled or self.billing_provider != "disabled":

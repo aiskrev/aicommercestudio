@@ -32,6 +32,7 @@ from app.routers import (
     admin_control,
     admin_crm,
     admin_opportunities,
+    admin_project_delivery,
     admin_project_documents,
     admin_projects,
     admin_staff,
@@ -48,7 +49,9 @@ from app.routers import (
     marketing,
     ops,
     ops_platform,
+    ops_reports,
     portal,
+    project_delivery,
     project_documents,
     projects,
     public,
@@ -206,6 +209,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(quotations.staff)
     app.include_router(projects.router)
     app.include_router(admin_projects.router)
+    app.include_router(project_delivery.router)
+    app.include_router(admin_project_delivery.router)
     app.include_router(project_documents.router)
     app.include_router(admin_project_documents.router)
     app.include_router(admin_crm.router)
@@ -219,6 +224,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_staff.router)
     app.include_router(ops.router)
     app.include_router(ops_platform.router)
+    app.include_router(ops_reports.router)
     app.include_router(portal.staff)
     app.include_router(portal.client)
     app.include_router(accounts.router)

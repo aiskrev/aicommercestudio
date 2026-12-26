@@ -1,0 +1,618 @@
+{
+  "bg": {
+    "period": "2026-11",
+    "starts_on": "2026-11-01",
+    "ends_on": "2026-11-30",
+    "timezone": "Europe/Sofia",
+    "complete": true,
+    "synthetic": true,
+    "metrics": [
+      {
+        "key": "tasks_done",
+        "state": "measured",
+        "unit": "count",
+        "value": "4",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "staff_list",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-26",
+        "reason": null
+      },
+      {
+        "key": "incidents",
+        "state": "measured",
+        "unit": "count",
+        "value": "2",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "incidents_resolved",
+        "state": "measured",
+        "unit": "count",
+        "value": "2",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "incidents_open_at_end",
+        "state": "measured",
+        "unit": "count",
+        "value": "0",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "time_to_resolve",
+        "state": "measured",
+        "unit": "minutes",
+        "value": "70",
+        "currency": null,
+        "numerator": "140",
+        "denominator": "2",
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "availability",
+        "state": "partial",
+        "unit": "percent",
+        "value": "99.86",
+        "currency": null,
+        "numerator": "40266",
+        "denominator": "40320",
+        "source": "Примерна система за наблюдение",
+        "covered_from": null,
+        "covered_to": null,
+        "as_of": "2026-11-30",
+        "reason": "partial_coverage"
+      },
+      {
+        "key": "changes_released",
+        "state": "measured",
+        "unit": "count",
+        "value": "1",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "change_log",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-19",
+        "reason": null
+      },
+      {
+        "key": "checks_passed",
+        "state": "measured",
+        "unit": "percent",
+        "value": "75.00",
+        "currency": null,
+        "numerator": "3",
+        "denominator": "4",
+        "source": "staff_list",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-27",
+        "reason": null
+      },
+      {
+        "key": "ai_runs",
+        "state": "measured",
+        "unit": "count",
+        "value": "200",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "ai_success_rate",
+        "state": "measured",
+        "unit": "percent",
+        "value": "95.00",
+        "currency": null,
+        "numerator": "190",
+        "denominator": "200",
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "ai_failures",
+        "state": "measured",
+        "unit": "count",
+        "value": "10",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "human_reviews",
+        "state": "measured",
+        "unit": "percent",
+        "value": "20.00",
+        "currency": null,
+        "numerator": "40",
+        "denominator": "200",
+        "source": "Примерен дневник на проверките от човек",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "human_rejections",
+        "state": "measured",
+        "unit": "percent",
+        "value": "7.50",
+        "currency": null,
+        "numerator": "3",
+        "denominator": "40",
+        "source": "Примерен дневник на проверките от човек",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "ai_cost_total",
+        "state": "measured",
+        "unit": "money",
+        "value": "3.8000",
+        "currency": "EUR",
+        "numerator": null,
+        "denominator": "200",
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "cost_per_success",
+        "state": "measured",
+        "unit": "money",
+        "value": "0.0200",
+        "currency": "EUR",
+        "numerator": "3.8000",
+        "denominator": "190",
+        "source": "Примерна система за наблюдение",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "support_cost",
+        "state": "not_measured",
+        "unit": "money",
+        "value": null,
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": null,
+        "covered_from": null,
+        "covered_to": null,
+        "as_of": null,
+        "reason": "no_source"
+      }
+    ],
+    "incidents": [
+      {
+        "number": 1,
+        "title": "Бавни отговори на асистента",
+        "severity": "sev3",
+        "detected_on": "2026-11-04",
+        "resolved_on": "2026-11-04"
+      },
+      {
+        "number": 2,
+        "title": "Формата не изпращаше запитвания",
+        "severity": "sev3",
+        "detected_on": "2026-11-18",
+        "resolved_on": "2026-11-18"
+      }
+    ],
+    "tasks": [
+      {
+        "ref": "T-1",
+        "title": "Обновени отговори за доставка",
+        "done_on": "2026-11-05"
+      },
+      {
+        "ref": "T-2",
+        "title": "Добавен въпрос за връщане",
+        "done_on": "2026-11-12"
+      },
+      {
+        "ref": "T-3",
+        "title": "Обновена библиотека",
+        "done_on": "2026-11-19"
+      },
+      {
+        "ref": "T-4",
+        "title": "Месечен архив",
+        "done_on": "2026-11-26"
+      }
+    ],
+    "checks": [
+      {
+        "ref": "C-1",
+        "title": "Възстановяване от архив",
+        "passed": true,
+        "checked_on": "2026-11-27"
+      },
+      {
+        "ref": "C-2",
+        "title": "Формата за запитване работи",
+        "passed": true,
+        "checked_on": "2026-11-27"
+      },
+      {
+        "ref": "C-3",
+        "title": "Права за достъп",
+        "passed": true,
+        "checked_on": "2026-11-27"
+      },
+      {
+        "ref": "C-4",
+        "title": "Счупени връзки",
+        "passed": false,
+        "checked_on": "2026-11-27"
+      }
+    ],
+    "support_costs": [],
+    "next_actions": [
+      "Повторна проверка за счупени връзки",
+      "Преглед на трите отхвърлени отговора"
+    ],
+    "limitations": [
+      "Два дни от месеца не са наблюдавани.",
+      "Разходите за поддръжка не са въведени за този месец."
+    ],
+    "duplicates_ignored": 0
+  },
+  "en": {
+    "period": "2026-11",
+    "starts_on": "2026-11-01",
+    "ends_on": "2026-11-30",
+    "timezone": "Europe/Sofia",
+    "complete": true,
+    "synthetic": true,
+    "metrics": [
+      {
+        "key": "tasks_done",
+        "state": "measured",
+        "unit": "count",
+        "value": "4",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "staff_list",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-26",
+        "reason": null
+      },
+      {
+        "key": "incidents",
+        "state": "measured",
+        "unit": "count",
+        "value": "2",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "incidents_resolved",
+        "state": "measured",
+        "unit": "count",
+        "value": "2",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "incidents_open_at_end",
+        "state": "measured",
+        "unit": "count",
+        "value": "0",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "time_to_resolve",
+        "state": "measured",
+        "unit": "minutes",
+        "value": "70",
+        "currency": null,
+        "numerator": "140",
+        "denominator": "2",
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-18",
+        "reason": null
+      },
+      {
+        "key": "availability",
+        "state": "partial",
+        "unit": "percent",
+        "value": "99.86",
+        "currency": null,
+        "numerator": "40266",
+        "denominator": "40320",
+        "source": "Example monitoring system",
+        "covered_from": null,
+        "covered_to": null,
+        "as_of": "2026-11-30",
+        "reason": "partial_coverage"
+      },
+      {
+        "key": "changes_released",
+        "state": "measured",
+        "unit": "count",
+        "value": "1",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "change_log",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-19",
+        "reason": null
+      },
+      {
+        "key": "checks_passed",
+        "state": "measured",
+        "unit": "percent",
+        "value": "75.00",
+        "currency": null,
+        "numerator": "3",
+        "denominator": "4",
+        "source": "staff_list",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-27",
+        "reason": null
+      },
+      {
+        "key": "ai_runs",
+        "state": "measured",
+        "unit": "count",
+        "value": "200",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "ai_success_rate",
+        "state": "measured",
+        "unit": "percent",
+        "value": "95.00",
+        "currency": null,
+        "numerator": "190",
+        "denominator": "200",
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "ai_failures",
+        "state": "measured",
+        "unit": "count",
+        "value": "10",
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "human_reviews",
+        "state": "measured",
+        "unit": "percent",
+        "value": "20.00",
+        "currency": null,
+        "numerator": "40",
+        "denominator": "200",
+        "source": "Example log of human checks",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "human_rejections",
+        "state": "measured",
+        "unit": "percent",
+        "value": "7.50",
+        "currency": null,
+        "numerator": "3",
+        "denominator": "40",
+        "source": "Example log of human checks",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "ai_cost_total",
+        "state": "measured",
+        "unit": "money",
+        "value": "3.8000",
+        "currency": "EUR",
+        "numerator": null,
+        "denominator": "200",
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "cost_per_success",
+        "state": "measured",
+        "unit": "money",
+        "value": "0.0200",
+        "currency": "EUR",
+        "numerator": "3.8000",
+        "denominator": "190",
+        "source": "Example monitoring system",
+        "covered_from": "2026-11-01",
+        "covered_to": "2026-11-30",
+        "as_of": "2026-11-30",
+        "reason": null
+      },
+      {
+        "key": "support_cost",
+        "state": "not_measured",
+        "unit": "money",
+        "value": null,
+        "currency": null,
+        "numerator": null,
+        "denominator": null,
+        "source": null,
+        "covered_from": null,
+        "covered_to": null,
+        "as_of": null,
+        "reason": "no_source"
+      }
+    ],
+    "incidents": [
+      {
+        "number": 1,
+        "title": "Slow assistant answers",
+        "severity": "sev3",
+        "detected_on": "2026-11-04",
+        "resolved_on": "2026-11-04"
+      },
+      {
+        "number": 2,
+        "title": "The form did not send enquiries",
+        "severity": "sev3",
+        "detected_on": "2026-11-18",
+        "resolved_on": "2026-11-18"
+      }
+    ],
+    "tasks": [
+      {
+        "ref": "T-1",
+        "title": "Updated delivery answers",
+        "done_on": "2026-11-05"
+      },
+      {
+        "ref": "T-2",
+        "title": "Added a question about returns",
+        "done_on": "2026-11-12"
+      },
+      {
+        "ref": "T-3",
+        "title": "Updated library",
+        "done_on": "2026-11-19"
+      },
+      {
+        "ref": "T-4",
+        "title": "Monthly backup",
+        "done_on": "2026-11-26"
+      }
+    ],
+    "checks": [
+      {
+        "ref": "C-1",
+        "title": "Restore from a backup",
+        "passed": true,
+        "checked_on": "2026-11-27"
+      },
+      {
+        "ref": "C-2",
+        "title": "The enquiry form works",
+        "passed": true,
+        "checked_on": "2026-11-27"
+      },
+      {
+        "ref": "C-3",
+        "title": "Access rights",
+        "passed": true,
+        "checked_on": "2026-11-27"
+      },
+      {
+        "ref": "C-4",
+        "title": "Broken links",
+        "passed": false,
+        "checked_on": "2026-11-27"
+      }
+    ],
+    "support_costs": [],
+    "next_actions": [
+      "Repeat the broken links check",
+      "Review the three rejected answers"
+    ],
+    "limitations": [
+      "Two days of the month were not monitored.",
+      "Support costs were not entered for this month."
+    ],
+    "duplicates_ignored": 0
+  }
+}

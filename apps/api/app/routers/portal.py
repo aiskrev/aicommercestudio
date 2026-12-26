@@ -5,7 +5,8 @@ Two routers:
 * staff — `/api/ops/organizations/{org}/portal-users`: invite, issue a recovery link, disable. Needs the
   `portal_users.*` permissions; refused for demo organisations.
 * client — `/api/portal/*`: activation with password + TOTP, login (password, then code), logout, and
-  GET-only data views of the session's own organisation: agents, evaluation summaries, incidents.
+  GET-only data views of the session's own organisation: agents, evaluation summaries, incidents and the
+  monthly reports staff approved (while the module `reports` is on).
 
 The organisation is always the authenticated session's: no client route takes an organisation id.
 Data views run under row-level security bound to that organisation, never return prompt content,
@@ -27,6 +28,7 @@ from app.config import get_settings
 from app.deps import CSRF_HEADER, AppSettings, DbSession, client_ip, enforce_rate_limit
 from app.errors import ApiError
 from app.models import OpsAgent, OpsOrganization, OpsOrganizationStatus, OpsWorkspace, utcnow
+from app.ops import reports as value_reports
 from app.ops import rls
 from app.ops.models import (
     IncidentStatus,
@@ -42,7 +44,7 @@ from app.ops.models import (
     VersionStatus,
 )
 from app.ops.rbac import Permission
-from app.ops.tenancy import OpsContext, audit_details, get_scoped, require, scoped
+from app.ops.tenancy import OpsContext, audit_details, get_scoped, module_enabled, require, scoped
 from app.portal import service
 from app.schemas import StrictModel, _clean_text, _no_secrets
 from app.security import hash_token, tokens_match, verify_password
@@ -475,6 +477,8 @@ class Dashboard(BaseModel):
     agents_by_status: dict[str, int]
     open_incidents: int
     evaluations: int
+    # Whether monthly reports exist in this installation; the page shows no link to them otherwise.
+    reports: bool = False
     telemetry: TelemetryNote = Field(default_factory=TelemetryNote)
 
 
@@ -540,6 +544,7 @@ def dashboard(principal: Client, db: DbSession, response: Response) -> Dashboard
         agents_by_status=by_status,
         open_incidents=open_incidents,
         evaluations=evaluations,
+        reports=module_enabled("reports"),
     )
 
 
@@ -616,3 +621,38 @@ def incident(
     return PortalIncidentDetail(
         **PortalIncident.model_validate(row, from_attributes=True).model_dump(), history=history
     )
+
+
+def _reports_enabled() -> None:
+    if not module_enabled("reports"):
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Not found.", "not_found")
+
+
+@client.get(
+    "/reports", response_model=list[value_reports.ClientReportSummary], dependencies=[Depends(_reports_enabled)]
+)
+def approved_reports(principal: Client, db: DbSession, response: Response) -> list[value_reports.ClientReportSummary]:
+    response.headers["Cache-Control"] = "no-store"
+    out = value_reports.client_reports(db, principal.organization_id)
+    _viewed(db, principal, "reports")
+    return out
+
+
+@client.get(
+    "/reports/{period}/versions/{version}",
+    response_model=value_reports.ClientReport,
+    dependencies=[Depends(_reports_enabled)],
+)
+def approved_report(
+    period: value_reports.Period,
+    version: Annotated[int, Path(ge=1, le=10_000)],
+    principal: Client,
+    db: DbSession,
+    response: Response,
+) -> value_reports.ClientReport:
+    response.headers["Cache-Control"] = "no-store"
+    out = value_reports.client_report(db, principal.organization_id, period, version)
+    if out is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "Not found.", "not_found")
+    _viewed(db, principal, f"report:{period}:{version}")
+    return out

@@ -344,7 +344,7 @@ export interface OpsOverview {
   agents_by_status: Partial<Record<OpsAgentStatus, number>>;
   telemetry: { connected: boolean; note: string };
   /** Platform modules switched on for this deployment. */
-  modules?: ("registry" | "evaluations" | "observability" | "incidents" | "changes")[];
+  modules?: ("registry" | "evaluations" | "observability" | "incidents" | "changes" | "reports")[];
 }
 
 export interface OpsWorkspace {

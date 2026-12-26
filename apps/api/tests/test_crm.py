@@ -506,6 +506,7 @@ def test_every_staff_write_refuses_a_missing_csrf_token_and_writes_nothing(
         "quote_basket_enabled",
         "crm_today_enabled",
         "proposal_documents_enabled",
+        "project_changes_enabled",
     ):
         monkeypatch.setattr(get_settings(), flag, True)
     from app.main import app

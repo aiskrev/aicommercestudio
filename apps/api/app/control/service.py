@@ -35,6 +35,7 @@ def modules(settings: Settings) -> list[ModuleOut]:
             "commercial_projects_enabled",
             "project_documents_enabled",
             "project_uploads_enabled",
+            "project_changes_enabled",
             "client_portal_enabled",
             "analytics_enabled",
         )

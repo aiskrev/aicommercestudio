@@ -70,6 +70,13 @@ if ($Suite -in @("api", "web", "all")) {
         }
         $global:LASTEXITCODE = $bad
     }
+    # Monthly report: the invented public example is the output of the API function that makes the real reports.
+    Invoke-Suite "Monthly report example (API = web copy)" {
+        $api = (Get-FileHash "apps/api/tests/fixtures/value-report.example.json").Hash
+        $web = (Get-FileHash "apps/web/src/lib/value-report-example.json").Hash
+        if ($api -ne $web) { Write-Host "the report example differs between apps/api and apps/web (copy the API file)" -ForegroundColor Red }
+        $global:LASTEXITCODE = [int]($api -ne $web)
+    }
     # Project brief contract: generated from the site content (project-brief-spec.test.ts); the API validates against the copy.
     Invoke-Suite "Project brief contract, ROI vectors and event dictionary (API = web copy)" {
         $bad = 0

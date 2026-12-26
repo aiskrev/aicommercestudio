@@ -2732,6 +2732,508 @@
         }
       }
     },
+    "/api/projects/{project_id}/changes/{change_id}/decision": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Agree with or decline a proposed scope change (owner or billing member; once)",
+        "operationId": "decide_change_api_projects__project_id__changes__change_id__decision_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Change Id"
+            }
+          },
+          {
+            "name": "x-workspace",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/results": {
+      "put": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Link results (documents and stages) to the acceptance criteria they answer",
+        "operationId": "set_results_api_admin_projects__project_id__results_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/handover": {
+      "put": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Save the handover list (states and notes; text that looks like a credential is refused)",
+        "operationId": "set_handover_api_admin_projects__project_id__handover_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/handover/publication": {
+      "post": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Show the handover list to the customer, or hide it again",
+        "operationId": "publish_handover_api_admin_projects__project_id__handover_publication_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoverPublication"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/changes": {
+      "post": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Draft a scope change with its effect on scope, price and time",
+        "operationId": "create_change_api_admin_projects__project_id__changes_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/changes/{change_id}": {
+      "put": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Edit a drafted scope change (fixed once it is proposed)",
+        "operationId": "update_change_api_admin_projects__project_id__changes__change_id__put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Change Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/changes/{change_id}/propose": {
+      "post": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Put a drafted scope change to the customer",
+        "operationId": "propose_change_api_admin_projects__project_id__changes__change_id__propose_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Change Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/projects/{project_id}/changes/{change_id}/withdraw": {
+      "post": {
+        "tags": [
+          "admin-projects"
+        ],
+        "summary": "Withdraw a scope change the customer has not answered",
+        "operationId": "withdraw_change_api_admin_projects__project_id__changes__change_id__withdraw_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Change Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffProjectOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`expected_revision` is stale, or the move is not allowed"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/documents": {
       "get": {
         "tags": [
@@ -3050,6 +3552,86 @@
         },
         "responses": {
           "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/documents/{document_id}/review": {
+      "post": {
+        "tags": [
+          "project-documents"
+        ],
+        "summary": "Mark the current version as reviewed by the caller (a reading mark, not an approval)",
+        "operationId": "mark_reviewed_api_projects__project_id__documents__document_id__review_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "x-workspace",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Workspace"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -3931,7 +4513,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskIn"
+                "$ref": "#/components/schemas/app__crm__schemas__TaskIn"
               }
             }
           }
@@ -9716,7 +10298,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResultOut"
+                  "$ref": "#/components/schemas/app__ops__evaluation__ResultOut"
                 }
               }
             }
@@ -10715,7 +11297,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ChangeOut"
+                    "$ref": "#/components/schemas/app__ops__workflows__ChangeOut"
                   },
                   "title": "Response List Changes Api Ops Organizations  Organization Id  Changes Get"
                 }
@@ -10768,7 +11350,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ChangeOut"
+                  "$ref": "#/components/schemas/app__ops__workflows__ChangeOut"
                 }
               }
             }
@@ -10884,7 +11466,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ChangeOut"
+                  "$ref": "#/components/schemas/app__ops__workflows__ChangeOut"
                 }
               }
             }
@@ -10944,6 +11526,407 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/organizations/{organization_id}/reports": {
+      "get": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "The organisation's reports, newest month first",
+        "operationId": "list_reports_api_ops_organizations__organization_id__reports_get",
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportSummary"
+                  },
+                  "title": "Response List Reports Api Ops Organizations  Organization Id  Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "Prepare the draft of a month (asking again returns the same draft)",
+        "operationId": "create_report_api_ops_organizations__organization_id__reports_post",
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/organizations/{organization_id}/reports/{report_id}": {
+      "get": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "One version with its numbers and inputs",
+        "operationId": "get_report_api_ops_organizations__organization_id__reports__report_id__get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "Save the staff inputs of a draft",
+        "operationId": "update_report_api_ops_organizations__organization_id__reports__report_id__put",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/organizations/{organization_id}/reports/{report_id}/regenerate": {
+      "post": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "Read the records again for a draft",
+        "operationId": "regenerate_report_api_ops_organizations__organization_id__reports__report_id__regenerate_post",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportStep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/organizations/{organization_id}/reports/{report_id}/approve": {
+      "post": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "Approve a finished month's draft: the client can read it from now on",
+        "operationId": "approve_report_api_ops_organizations__organization_id__reports__report_id__approve_post",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportStep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/organizations/{organization_id}/reports/{report_id}/correction": {
+      "post": {
+        "tags": [
+          "ops-reports"
+        ],
+        "summary": "Start a corrected version of an approved report (the client reads the reason)",
+        "operationId": "correct_report_api_ops_organizations__organization_id__reports__report_id__correction_post",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Organization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -11553,6 +12536,85 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PortalIncidentDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portal/reports": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "Approved Reports",
+        "operationId": "approved_reports_api_portal_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ClientReportSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Approved Reports Api Portal Reports Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portal/reports/{period}/versions/{version}": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "Approved Report",
+        "operationId": "approved_report_api_portal_reports__period__versions__version__get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
+              "title": "Period"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientReport"
                 }
               }
             }
@@ -17501,6 +18563,42 @@
         ],
         "title": "AutomationAssessment"
       },
+      "AvailabilityIn": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Source"
+          },
+          "observed_minutes": {
+            "type": "integer",
+            "maximum": 44700.0,
+            "minimum": 0.0,
+            "title": "Observed Minutes"
+          },
+          "down_minutes": {
+            "type": "integer",
+            "maximum": 44700.0,
+            "minimum": 0.0,
+            "title": "Down Minutes"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "observed_minutes",
+          "down_minutes",
+          "checked_at"
+        ],
+        "title": "AvailabilityIn"
+      },
       "BandOut": {
         "properties": {
           "unit": {
@@ -18304,7 +19402,7 @@
           },
           "metrics": {
             "items": {
-              "$ref": "#/components/schemas/Metric-Output"
+              "$ref": "#/components/schemas/app__control__schemas__Metric"
             },
             "type": "array",
             "title": "Metrics"
@@ -18526,6 +19624,42 @@
         ],
         "title": "ChangeCreate"
       },
+      "ChangeDecision": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "agree",
+              "decline"
+            ],
+            "title": "Decision"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "decision"
+        ],
+        "title": "ChangeDecision"
+      },
       "ChangeDetail": {
         "properties": {
           "id": {
@@ -18744,204 +19878,245 @@
         ],
         "title": "ChangeDetail"
       },
-      "ChangeOut": {
+      "ChangeIn": {
         "properties": {
-          "id": {
+          "title": {
             "type": "string",
-            "format": "uuid",
-            "title": "Id"
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title"
           },
-          "number": {
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Reason",
+            "default": ""
+          },
+          "scope_impact": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Scope Impact"
+          },
+          "price_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "increase",
+              "decrease",
+              "to_be_quoted"
+            ],
+            "title": "Price Kind"
+          },
+          "price_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Amount"
+          },
+          "time_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "longer",
+              "shorter",
+              "unknown"
+            ],
+            "title": "Time Kind"
+          },
+          "time_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 730.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Days"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "scope_impact",
+          "price_kind",
+          "time_kind"
+        ],
+        "title": "ChangeIn"
+      },
+      "ChangeStep": {
+        "properties": {
+          "expected_revision": {
             "type": "integer",
-            "title": "Number"
-          },
-          "agent_id": {
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "ChangeStep"
+      },
+      "ChangeUpdate": {
+        "properties": {
+          "title": {
             "type": "string",
-            "format": "uuid",
-            "title": "Agent Id"
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title"
           },
-          "agent_version_id": {
+          "reason": {
             "type": "string",
-            "format": "uuid",
-            "title": "Agent Version Id"
+            "maxLength": 1000,
+            "title": "Reason",
+            "default": ""
+          },
+          "scope_impact": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Scope Impact"
+          },
+          "price_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "increase",
+              "decrease",
+              "to_be_quoted"
+            ],
+            "title": "Price Kind"
+          },
+          "price_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Amount"
+          },
+          "time_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "longer",
+              "shorter",
+              "unknown"
+            ],
+            "title": "Time Kind"
+          },
+          "time_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 730.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Days"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "scope_impact",
+          "price_kind",
+          "time_kind",
+          "expected_revision"
+        ],
+        "title": "ChangeUpdate"
+      },
+      "CheckIn": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:#/-]+$",
+            "title": "Ref"
           },
           "title": {
             "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
             "title": "Title"
           },
-          "risk": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "checked_on": {
             "type": "string",
-            "title": "Risk"
-          },
-          "status": {
-            "type": "string",
-            "title": "Status"
-          },
-          "risk_notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Risk Notes"
-          },
-          "release_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Note"
-          },
-          "evaluation_run_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Evaluation Run Id"
-          },
-          "rollback_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rollback Version Id"
-          },
-          "owner_user_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owner User Id"
-          },
-          "approved_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approved By"
-          },
-          "approved_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approved At"
-          },
-          "released_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Released At"
-          },
-          "reviewed_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reviewed At"
-          },
-          "lock_version": {
-            "type": "integer",
-            "title": "Lock Version"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "allowed_transitions": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Allowed Transitions",
-            "default": []
+            "format": "date",
+            "title": "Checked On"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
-          "id",
-          "number",
-          "agent_id",
-          "agent_version_id",
+          "ref",
           "title",
-          "risk",
-          "status",
-          "risk_notes",
-          "release_note",
-          "evaluation_run_id",
-          "rollback_version_id",
-          "owner_user_id",
-          "approved_by",
-          "approved_at",
-          "released_at",
-          "reviewed_at",
-          "lock_version",
-          "created_by",
-          "created_at",
-          "updated_at"
+          "passed",
+          "checked_on"
         ],
-        "title": "ChangeOut"
+        "title": "CheckIn"
       },
       "CheckOut": {
         "properties": {
@@ -19194,6 +20369,137 @@
           "action"
         ],
         "title": "ClientAction"
+      },
+      "ClientReport": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Approved At"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Payload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "version",
+          "status",
+          "synthetic",
+          "approved_at",
+          "superseded_at",
+          "correction_reason",
+          "payload"
+        ],
+        "title": "ClientReport"
+      },
+      "ClientReportSummary": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Approved At"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "version",
+          "status",
+          "synthetic",
+          "approved_at",
+          "superseded_at",
+          "correction_reason"
+        ],
+        "title": "ClientReportSummary",
+        "description": "What the client may know about a version: no staff names, no drafts and no inputs."
       },
       "ClientRequest": {
         "properties": {
@@ -19594,6 +20900,63 @@
         ],
         "title": "ConfirmIn"
       },
+      "ConfirmedOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scope",
+              "stage",
+              "document",
+              "change",
+              "completion"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "client",
+              "team"
+            ],
+            "title": "By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "at",
+          "by"
+        ],
+        "title": "ConfirmedOut"
+      },
       "ConsultationOut": {
         "properties": {
           "reference": {
@@ -19611,6 +20974,22 @@
           "message"
         ],
         "title": "ConsultationOut"
+      },
+      "CorrectionIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CorrectionIn"
       },
       "CorrectionOut": {
         "properties": {
@@ -19652,6 +21031,85 @@
         ],
         "title": "CorrectionOut"
       },
+      "CostIn-Input": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:#/-]+$",
+            "title": "Ref"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "title",
+          "amount",
+          "currency"
+        ],
+        "title": "CostIn"
+      },
+      "CostIn-Output": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:#/-]+$",
+            "title": "Ref"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "title",
+          "amount",
+          "currency"
+        ],
+        "title": "CostIn"
+      },
       "CountRow": {
         "properties": {
           "name": {
@@ -19669,6 +21127,37 @@
           "count"
         ],
         "title": "CountRow"
+      },
+      "Coverage": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Source"
+          },
+          "from_day": {
+            "type": "integer",
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "From Day",
+            "default": 1
+          },
+          "to_day": {
+            "type": "integer",
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "To Day"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "to_day"
+        ],
+        "title": "Coverage",
+        "description": "Who watched and for which days. Without it a month with no records says nothing."
       },
       "CrmFeatures": {
         "properties": {
@@ -19744,6 +21233,11 @@
           "evaluations": {
             "type": "integer",
             "title": "Evaluations"
+          },
+          "reports": {
+            "type": "boolean",
+            "title": "Reports",
+            "default": false
           },
           "telemetry": {
             "$ref": "#/components/schemas/TelemetryNote"
@@ -20215,6 +21709,40 @@
         ],
         "title": "DecisionOut"
       },
+      "DependencyOut": {
+        "properties": {
+          "who": {
+            "type": "string",
+            "enum": [
+              "offer",
+              "client",
+              "third_party"
+            ],
+            "title": "Who"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "who",
+          "text"
+        ],
+        "title": "DependencyOut"
+      },
       "DesignLevel": {
         "type": "string",
         "enum": [
@@ -20371,6 +21899,29 @@
         ],
         "title": "DiscoveryStatus"
       },
+      "DocumentCounts": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "waiting_decision": {
+            "type": "integer",
+            "title": "Waiting Decision"
+          },
+          "changed_since_review": {
+            "type": "integer",
+            "title": "Changed Since Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "waiting_decision",
+          "changed_since_review"
+        ],
+        "title": "DocumentCounts"
+      },
       "DocumentOut": {
         "properties": {
           "id": {
@@ -20424,6 +21975,16 @@
           "can_add_version": {
             "type": "boolean",
             "title": "Can Add Version"
+          },
+          "since_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SinceReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -21611,6 +23172,65 @@
           "assignment"
         ],
         "title": "EventKind"
+      },
+      "ExpectedItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "approve_scope",
+              "review_result",
+              "decide_document",
+              "decide_change",
+              "stage"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "can_act": {
+            "type": "boolean",
+            "title": "Can Act"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "can_act"
+        ],
+        "title": "ExpectedItem",
+        "description": "Something the project waits for from the customer."
       },
       "ExplainedReviewOut": {
         "properties": {
@@ -22933,6 +24553,236 @@
         ],
         "title": "HandleIn"
       },
+      "HandoverDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "HandoverDocument"
+      },
+      "HandoverIn": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HandoverItemIn"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 8,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "items"
+        ],
+        "title": "HandoverIn"
+      },
+      "HandoverItemIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "code",
+              "domain",
+              "access",
+              "instructions",
+              "tests",
+              "backups",
+              "support_owner",
+              "limitations"
+            ],
+            "title": "Key"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "handed_over",
+              "not_applicable"
+            ],
+            "title": "State"
+          },
+          "holder": {
+            "type": "string",
+            "enum": [
+              "client",
+              "studio",
+              "shared",
+              "third_party"
+            ],
+            "title": "Holder"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Note",
+            "default": ""
+          },
+          "internal_note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Internal Note",
+            "default": ""
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "state",
+          "holder"
+        ],
+        "title": "HandoverItemIn"
+      },
+      "HandoverItemOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "code",
+              "domain",
+              "access",
+              "instructions",
+              "tests",
+              "backups",
+              "support_owner",
+              "limitations"
+            ],
+            "title": "Key"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "handed_over",
+              "not_applicable"
+            ],
+            "title": "State"
+          },
+          "holder": {
+            "type": "string",
+            "enum": [
+              "client",
+              "studio",
+              "shared",
+              "third_party"
+            ],
+            "title": "Holder"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HandoverDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "state",
+          "holder",
+          "note",
+          "document"
+        ],
+        "title": "HandoverItemOut"
+      },
+      "HandoverOut": {
+        "properties": {
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HandoverItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "published_at",
+          "updated_at",
+          "items"
+        ],
+        "title": "HandoverOut"
+      },
+      "HandoverPublication": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "published": {
+            "type": "boolean",
+            "title": "Published"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "published"
+        ],
+        "title": "HandoverPublication"
+      },
       "HistoryEntry": {
         "properties": {
           "action": {
@@ -23008,6 +24858,37 @@
           "reason"
         ],
         "title": "HumanApproval"
+      },
+      "HumanReviewIn": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Source"
+          },
+          "reviewed": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Reviewed"
+          },
+          "rejected": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Rejected"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "reviewed",
+          "rejected"
+        ],
+        "title": "HumanReviewIn",
+        "description": "AI results a person looked at."
       },
       "HumanReviewOut": {
         "properties": {
@@ -25084,71 +26965,6 @@
         ],
         "title": "Metric"
       },
-      "Metric-Output": {
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key"
-          },
-          "basis": {
-            "type": "string",
-            "enum": [
-              "now",
-              "period"
-            ],
-            "title": "Basis"
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "count",
-              "minutes",
-              "eur"
-            ],
-            "title": "Unit"
-          },
-          "value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Value"
-          },
-          "counted": {
-            "type": "integer",
-            "title": "Counted"
-          },
-          "of": {
-            "type": "integer",
-            "title": "Of"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok",
-              "empty",
-              "no_source"
-            ],
-            "title": "Status"
-          }
-        },
-        "type": "object",
-        "required": [
-          "key",
-          "basis",
-          "unit",
-          "value",
-          "counted",
-          "of",
-          "status"
-        ],
-        "title": "Metric",
-        "description": "One figure with what it means. `value` is empty when there is nothing to count from: that is not a zero."
-      },
       "MfaCodeIn": {
         "properties": {
           "code": {
@@ -25357,6 +27173,22 @@
             ],
             "title": "Status",
             "default": "planned"
+          },
+          "waiting_on": {
+            "type": "string",
+            "enum": [
+              "none",
+              "client",
+              "third_party"
+            ],
+            "title": "Waiting On",
+            "default": "none"
+          },
+          "dependency": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Dependency",
+            "default": ""
           }
         },
         "additionalProperties": false,
@@ -25407,6 +27239,21 @@
             "type": "string",
             "title": "Status"
           },
+          "waiting_on": {
+            "type": "string",
+            "title": "Waiting On"
+          },
+          "dependency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dependency"
+          },
           "completed_at": {
             "anyOf": [
               {
@@ -25428,6 +27275,8 @@
           "description",
           "indicative_timing",
           "status",
+          "waiting_on",
+          "dependency",
           "completed_at"
         ],
         "title": "MilestoneOut"
@@ -25527,6 +27376,74 @@
           "role"
         ],
         "title": "MyOrganizationOut"
+      },
+      "NewVersionOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "published_at",
+          "note"
+        ],
+        "title": "NewVersionOut"
+      },
+      "NextResultOut": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "indicative_timing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicative Timing"
+          },
+          "in_progress": {
+            "type": "boolean",
+            "title": "In Progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "indicative_timing",
+          "in_progress"
+        ],
+        "title": "NextResultOut"
       },
       "NoteIn": {
         "properties": {
@@ -26536,6 +28453,107 @@
         ],
         "title": "PasswordIn"
       },
+      "Payload": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Europe/Sofia"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/app__ops__value_report__Metric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/ReportIncident"
+            },
+            "type": "array",
+            "title": "Incidents"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/ReportTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "support_costs": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCost"
+            },
+            "type": "array",
+            "title": "Support Costs"
+          },
+          "next_actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next Actions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "duplicates_ignored": {
+            "type": "integer",
+            "title": "Duplicates Ignored"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "starts_on",
+          "ends_on",
+          "complete",
+          "synthetic",
+          "metrics",
+          "incidents",
+          "tasks",
+          "checks",
+          "support_costs",
+          "next_actions",
+          "limitations",
+          "duplicates_ignored"
+        ],
+        "title": "Payload"
+      },
       "PersonOut": {
         "properties": {
           "id": {
@@ -27487,6 +29505,40 @@
             },
             "type": "array",
             "title": "Allowed Actions"
+          },
+          "overview": {
+            "$ref": "#/components/schemas/app__projects__delivery_schemas__OverviewOut"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/app__projects__delivery_schemas__ResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/app__projects__delivery_schemas__ChangeOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changes"
+          },
+          "handover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HandoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -27511,7 +29563,11 @@
           "updated_at",
           "milestones",
           "events",
-          "allowed_actions"
+          "allowed_actions",
+          "overview",
+          "results",
+          "changes",
+          "handover"
         ],
         "title": "ProjectDetailOut"
       },
@@ -29679,6 +31735,635 @@
         ],
         "title": "RelatedResponse"
       },
+      "ReportCheck": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Checked On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "title",
+          "passed",
+          "checked_on"
+        ],
+        "title": "ReportCheck"
+      },
+      "ReportCost": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "title",
+          "amount",
+          "currency"
+        ],
+        "title": "ReportCost"
+      },
+      "ReportCreate": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$",
+            "title": "Period"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ReportInputs-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period"
+        ],
+        "title": "ReportCreate"
+      },
+      "ReportIncident": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "detected_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Detected On"
+          },
+          "resolved_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "severity",
+          "detected_on",
+          "resolved_on"
+        ],
+        "title": "ReportIncident"
+      },
+      "ReportInputs-Input": {
+        "properties": {
+          "incident_monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/app__ops__value_report__TaskIn"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tasks"
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CheckIn"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checks"
+          },
+          "support_costs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CostIn-Input"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Costs"
+          },
+          "human_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HumanReviewIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_actions": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 3
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Next Actions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 3
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReportInputs",
+        "description": "What the systems do not record. A list that is None was not filled in; an empty list means \"none\"."
+      },
+      "ReportInputs-Output": {
+        "properties": {
+          "incident_monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coverage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TaskIn-Output"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tasks"
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CheckIn"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checks"
+          },
+          "support_costs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CostIn-Output"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Costs"
+          },
+          "human_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HumanReviewIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_actions": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 3
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Next Actions"
+          },
+          "limitations": {
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 3
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReportInputs",
+        "description": "What the systems do not record. A list that is None was not filled in; an empty list means \"none\"."
+      },
+      "ReportOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "lock_version": {
+            "type": "integer",
+            "title": "Lock Version"
+          },
+          "late_records": {
+            "type": "integer",
+            "title": "Late Records"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ReportInputs-Output"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Payload"
+          },
+          "prepared_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prepared By"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "period",
+          "version",
+          "status",
+          "complete",
+          "synthetic",
+          "generated_at",
+          "approved_at",
+          "superseded_at",
+          "correction_reason",
+          "lock_version",
+          "late_records",
+          "inputs",
+          "payload",
+          "prepared_by",
+          "approved_by"
+        ],
+        "title": "ReportOut"
+      },
+      "ReportStep": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version"
+        ],
+        "title": "ReportStep"
+      },
+      "ReportSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "lock_version": {
+            "type": "integer",
+            "title": "Lock Version"
+          },
+          "late_records": {
+            "type": "integer",
+            "title": "Late Records"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "period",
+          "version",
+          "status",
+          "complete",
+          "synthetic",
+          "generated_at",
+          "approved_at",
+          "superseded_at",
+          "correction_reason",
+          "lock_version",
+          "late_records"
+        ],
+        "title": "ReportSummary"
+      },
+      "ReportTask": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Done On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "title",
+          "done_on"
+        ],
+        "title": "ReportTask"
+      },
+      "ReportUpdate": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/ReportInputs-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "inputs"
+        ],
+        "title": "ReportUpdate"
+      },
       "ResetIn": {
         "properties": {
           "token": {
@@ -29797,40 +32482,62 @@
         "title": "ResultConsultationRequest",
         "description": "Optional: ask for a consultation about a saved result. Creates a lead; nothing is required to see results."
       },
-      "ResultOut": {
+      "ResultLinkIn": {
         "properties": {
+          "criterion": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Criterion"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "milestone_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "criterion"
+        ],
+        "title": "ResultLinkIn"
+      },
+      "ResultLinkOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "stage"
+            ],
+            "title": "Kind"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
-          "case_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Case Id"
-          },
-          "case_key": {
-            "type": "string",
-            "title": "Case Key",
-            "default": ""
-          },
-          "output_text": {
-            "type": "string",
-            "title": "Output Text"
-          },
-          "passed": {
-            "type": "boolean",
-            "title": "Passed"
-          },
-          "assertion_results": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Assertion Results"
-          },
-          "manual_label": {
+          "title": {
             "anyOf": [
               {
                 "type": "string"
@@ -29839,9 +32546,34 @@
                 "type": "null"
               }
             ],
-            "title": "Manual Label"
+            "title": "Title"
           },
-          "labeled_at": {
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "planned",
+              "in_progress",
+              "delivered",
+              "waiting",
+              "changes_requested",
+              "accepted",
+              "unavailable"
+            ],
+            "title": "State"
+          },
+          "at": {
             "anyOf": [
               {
                 "type": "string",
@@ -29851,20 +32583,17 @@
                 "type": "null"
               }
             ],
-            "title": "Labeled At"
+            "title": "At"
           }
         },
         "type": "object",
         "required": [
+          "kind",
           "id",
-          "case_id",
-          "output_text",
-          "passed",
-          "assertion_results",
-          "manual_label",
-          "labeled_at"
+          "title",
+          "state"
         ],
-        "title": "ResultOut"
+        "title": "ResultLinkOut"
       },
       "ResultReportRequest": {
         "properties": {
@@ -29907,6 +32636,30 @@
           "token"
         ],
         "title": "ResultTokenRequest"
+      },
+      "ResultsIn": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ResultLinkIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Links"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "links"
+        ],
+        "title": "ResultsIn"
       },
       "RetentionIn": {
         "properties": {
@@ -30113,6 +32866,21 @@
           "decision"
         ],
         "title": "ReviewDecision"
+      },
+      "ReviewIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ReviewIn"
       },
       "ReviewOut": {
         "properties": {
@@ -30533,7 +33301,7 @@
           },
           "results": {
             "items": {
-              "$ref": "#/components/schemas/ResultOut"
+              "$ref": "#/components/schemas/app__ops__evaluation__ResultOut"
             },
             "type": "array",
             "title": "Results"
@@ -31390,6 +34158,148 @@
         ],
         "title": "Severity"
       },
+      "SinceReviewOut": {
+        "properties": {
+          "reviewed_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed Version"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "current_version": {
+            "type": "integer",
+            "title": "Current Version"
+          },
+          "up_to_date": {
+            "type": "boolean",
+            "title": "Up To Date"
+          },
+          "reviewed_version_available": {
+            "type": "boolean",
+            "title": "Reviewed Version Available"
+          },
+          "compared_with": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compared With"
+          },
+          "new_versions": {
+            "items": {
+              "$ref": "#/components/schemas/NewVersionOut"
+            },
+            "type": "array",
+            "title": "New Versions"
+          },
+          "same_content": {
+            "type": "boolean",
+            "title": "Same Content"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SizeChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new_team_comments": {
+            "type": "integer",
+            "title": "New Team Comments"
+          },
+          "approved_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviewed_version",
+          "reviewed_at",
+          "current_version",
+          "up_to_date",
+          "reviewed_version_available",
+          "compared_with",
+          "new_versions",
+          "same_content",
+          "file_name",
+          "file_type",
+          "file_size",
+          "new_team_comments",
+          "approved_version"
+        ],
+        "title": "SinceReviewOut",
+        "description": "What changed since this member marked the document as reviewed (app/projects/review.py)."
+      },
+      "SizeChange": {
+        "properties": {
+          "before": {
+            "type": "integer",
+            "title": "Before"
+          },
+          "after": {
+            "type": "integer",
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "SizeChange"
+      },
       "SolutionDetailsOut": {
         "properties": {
           "model_version": {
@@ -31618,6 +34528,206 @@
         ],
         "title": "SolutionEnquiryOut"
       },
+      "StaffChangeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "scope_impact": {
+            "type": "string",
+            "title": "Scope Impact"
+          },
+          "price_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "increase",
+              "decrease",
+              "to_be_quoted"
+            ],
+            "title": "Price Kind"
+          },
+          "price_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Amount"
+          },
+          "currency": {
+            "type": "string",
+            "const": "EUR",
+            "title": "Currency",
+            "default": "EUR"
+          },
+          "time_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "longer",
+              "shorter",
+              "unknown"
+            ],
+            "title": "Time Kind"
+          },
+          "time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Days"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "proposed",
+              "agreed",
+              "declined",
+              "withdrawn"
+            ],
+            "title": "State"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "base_scope_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Scope Version"
+          },
+          "proposed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "you",
+                  "member"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "title",
+          "reason",
+          "scope_impact",
+          "price_kind",
+          "price_amount",
+          "time_kind",
+          "time_days",
+          "state",
+          "revision",
+          "base_scope_version",
+          "proposed_at",
+          "decided_at",
+          "decided_by",
+          "decision_note",
+          "can_decide",
+          "request_id",
+          "created_at"
+        ],
+        "title": "StaffChangeOut"
+      },
       "StaffDocumentOut": {
         "properties": {
           "id": {
@@ -31671,6 +34781,16 @@
           "can_add_version": {
             "type": "boolean",
             "title": "Can Add Version"
+          },
+          "since_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SinceReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "retain_until": {
             "anyOf": [
@@ -31766,6 +34886,159 @@
           "body"
         ],
         "title": "StaffEventIn"
+      },
+      "StaffHandoverItemOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "code",
+              "domain",
+              "access",
+              "instructions",
+              "tests",
+              "backups",
+              "support_owner",
+              "limitations"
+            ],
+            "title": "Key"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "handed_over",
+              "not_applicable"
+            ],
+            "title": "State"
+          },
+          "holder": {
+            "type": "string",
+            "enum": [
+              "client",
+              "studio",
+              "shared",
+              "third_party"
+            ],
+            "title": "Holder"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HandoverDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "internal_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Internal Note"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "state",
+          "holder",
+          "note",
+          "document",
+          "internal_note",
+          "document_id"
+        ],
+        "title": "StaffHandoverItemOut"
+      },
+      "StaffHandoverOut": {
+        "properties": {
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StaffHandoverItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "blocking": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "code",
+                "domain",
+                "access",
+                "instructions",
+                "tests",
+                "backups",
+                "support_owner",
+                "limitations"
+              ]
+            },
+            "type": "array",
+            "title": "Blocking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "published_at",
+          "updated_at",
+          "items",
+          "blocking"
+        ],
+        "title": "StaffHandoverOut"
       },
       "StaffOut": {
         "properties": {
@@ -32007,6 +35280,33 @@
             "type": "array",
             "title": "Allowed Actions"
           },
+          "overview": {
+            "$ref": "#/components/schemas/app__projects__delivery_schemas__OverviewOut"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/app__projects__delivery_schemas__ResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StaffChangeOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changes"
+          },
+          "handover": {
+            "$ref": "#/components/schemas/StaffHandoverOut"
+          },
           "lead_id": {
             "anyOf": [
               {
@@ -32084,6 +35384,10 @@
           "milestones",
           "events",
           "allowed_actions",
+          "overview",
+          "results",
+          "changes",
+          "handover",
           "lead_id",
           "quotation_id",
           "customer_email",
@@ -32670,43 +35974,33 @@
         ],
         "title": "SystemStatus"
       },
-      "TaskIn": {
+      "TaskIn-Output": {
         "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:#/-]+$",
+            "title": "Ref"
+          },
           "title": {
             "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
+            "maxLength": 160,
+            "minLength": 3,
             "title": "Title"
           },
-          "due_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Due On"
-          },
-          "assignee_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Assignee Id"
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Done On"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "title"
+          "ref",
+          "title",
+          "done_on"
         ],
         "title": "TaskIn"
       },
@@ -33715,6 +37009,24 @@
         "type": "object",
         "title": "TelemetryStatus",
         "description": "Always reported, so a client never mistakes an empty dashboard for a healthy system."
+      },
+      "TextChange": {
+        "properties": {
+          "before": {
+            "type": "string",
+            "title": "Before"
+          },
+          "after": {
+            "type": "string",
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "TextChange"
       },
       "ThresholdIn": {
         "properties": {
@@ -35330,6 +38642,49 @@
         ],
         "title": "WorkEventOut"
       },
+      "WorkItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prepare_scope",
+              "prepare_start",
+              "stage",
+              "work",
+              "answer_request",
+              "maintenance"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "timing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "WorkItem"
+      },
       "WorkOut": {
         "properties": {
           "version": {
@@ -35891,6 +39246,71 @@
         ],
         "title": "ItemOut"
       },
+      "app__control__schemas__Metric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "now",
+              "period"
+            ],
+            "title": "Basis"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "minutes",
+              "eur"
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "counted": {
+            "type": "integer",
+            "title": "Counted"
+          },
+          "of": {
+            "type": "integer",
+            "title": "Of"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "empty",
+              "no_source"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "basis",
+          "unit",
+          "value",
+          "counted",
+          "of",
+          "status"
+        ],
+        "title": "Metric",
+        "description": "One figure with what it means. `value` is empty when there is nothing to count from: that is not a zero."
+      },
       "app__crm__schemas__OverviewOut": {
         "properties": {
           "period_days": {
@@ -36013,6 +39433,46 @@
           "text"
         ],
         "title": "QuestionOut"
+      },
+      "app__crm__schemas__TaskIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "TaskIn"
       },
       "app__opportunities__schemas__Risk": {
         "properties": {
@@ -36154,6 +39614,75 @@
           "findings"
         ],
         "title": "VersionOut"
+      },
+      "app__ops__evaluation__ResultOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "case_key": {
+            "type": "string",
+            "title": "Case Key",
+            "default": ""
+          },
+          "output_text": {
+            "type": "string",
+            "title": "Output Text"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "assertion_results": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Assertion Results"
+          },
+          "manual_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Label"
+          },
+          "labeled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labeled At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "output_text",
+          "passed",
+          "assertion_results",
+          "manual_label",
+          "labeled_at"
+        ],
+        "title": "ResultOut"
       },
       "app__ops__evaluation__RunOut": {
         "properties": {
@@ -36696,6 +40225,383 @@
         ],
         "title": "OverviewOut"
       },
+      "app__ops__value_report__Metric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "partial",
+              "not_measured",
+              "no_denominator"
+            ],
+            "title": "State"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "count",
+              "percent",
+              "minutes",
+              "money"
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "covered_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Covered From"
+          },
+          "covered_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Covered To"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_source",
+                  "zero_denominator",
+                  "partial_coverage",
+                  "coverage_unknown",
+                  "missing_rates",
+                  "mixed_currencies",
+                  "retention",
+                  "module_off",
+                  "month_open"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "state",
+          "unit"
+        ],
+        "title": "Metric"
+      },
+      "app__ops__value_report__TaskIn": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:#/-]+$",
+            "title": "Ref"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Done On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "title",
+          "done_on"
+        ],
+        "title": "TaskIn"
+      },
+      "app__ops__workflows__ChangeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Agent Id"
+          },
+          "agent_version_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Agent Version Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "risk": {
+            "type": "string",
+            "title": "Risk"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "risk_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Notes"
+          },
+          "release_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Note"
+          },
+          "evaluation_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Run Id"
+          },
+          "rollback_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollback Version Id"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "lock_version": {
+            "type": "integer",
+            "title": "Lock Version"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "allowed_transitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Transitions",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "agent_id",
+          "agent_version_id",
+          "title",
+          "risk",
+          "status",
+          "risk_notes",
+          "release_note",
+          "evaluation_run_id",
+          "rollback_version_id",
+          "owner_user_id",
+          "approved_by",
+          "approved_at",
+          "released_at",
+          "reviewed_at",
+          "lock_version",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ChangeOut"
+      },
       "app__ops__workflows__EventOut": {
         "properties": {
           "id": {
@@ -36774,6 +40680,293 @@
           "created_at"
         ],
         "title": "EventOut"
+      },
+      "app__projects__delivery_schemas__ChangeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "scope_impact": {
+            "type": "string",
+            "title": "Scope Impact"
+          },
+          "price_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "increase",
+              "decrease",
+              "to_be_quoted"
+            ],
+            "title": "Price Kind"
+          },
+          "price_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Amount"
+          },
+          "currency": {
+            "type": "string",
+            "const": "EUR",
+            "title": "Currency",
+            "default": "EUR"
+          },
+          "time_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "longer",
+              "shorter",
+              "unknown"
+            ],
+            "title": "Time Kind"
+          },
+          "time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Days"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "proposed",
+              "agreed",
+              "declined",
+              "withdrawn"
+            ],
+            "title": "State"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "base_scope_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Scope Version"
+          },
+          "proposed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "you",
+                  "member"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "title",
+          "reason",
+          "scope_impact",
+          "price_kind",
+          "price_amount",
+          "time_kind",
+          "time_days",
+          "state",
+          "revision",
+          "base_scope_version",
+          "proposed_at",
+          "decided_at",
+          "decided_by",
+          "decision_note",
+          "can_decide"
+        ],
+        "title": "ChangeOut"
+      },
+      "app__projects__delivery_schemas__OverviewOut": {
+        "properties": {
+          "expected_from_you": {
+            "items": {
+              "$ref": "#/components/schemas/ExpectedItem"
+            },
+            "type": "array",
+            "title": "Expected From You"
+          },
+          "we_are_doing": {
+            "items": {
+              "$ref": "#/components/schemas/WorkItem"
+            },
+            "type": "array",
+            "title": "We Are Doing"
+          },
+          "last_confirmed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmedOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependencies": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyOut"
+            },
+            "type": "array",
+            "title": "Dependencies"
+          },
+          "documents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected_from_you",
+          "we_are_doing",
+          "last_confirmed",
+          "next_result",
+          "dependencies",
+          "documents"
+        ],
+        "title": "OverviewOut"
+      },
+      "app__projects__delivery_schemas__ResultOut": {
+        "properties": {
+          "criterion": {
+            "type": "integer",
+            "title": "Criterion"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "planned",
+              "in_progress",
+              "delivered",
+              "waiting",
+              "changes_requested",
+              "accepted",
+              "unavailable"
+            ],
+            "title": "State"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ResultLinkOut"
+            },
+            "type": "array",
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criterion",
+          "text",
+          "state",
+          "links"
+        ],
+        "title": "ResultOut"
       },
       "app__projects__doc_schemas__VersionOut": {
         "properties": {
