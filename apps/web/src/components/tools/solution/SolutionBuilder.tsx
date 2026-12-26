@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { ConsultationForm } from "@/components/tools/ConsultationForm";
 import { type ComponentText, SolutionDiagram } from "@/components/tools/solution/SolutionDiagram";
 import { PillGroup, SelectCard, fill } from "@/components/tools/team/TeamControls";
@@ -54,6 +55,7 @@ import {
   securityConsiderations,
   stepIssues,
 } from "@/lib/solution";
+import { solutionFacts } from "@/lib/project-brief-adapters";
 import { submitSolutionEnquiry } from "@/lib/solution-api";
 import { useStepFlow } from "@/lib/use-step-flow";
 
@@ -510,6 +512,7 @@ export function SolutionBuilder({
           shareUrl={() => `${window.location.origin}${window.location.pathname}?s=${encodeSolution(solution)}`}
           onExport={(format) => track("export_requested", { format })}
         />
+        <AddToBrief locale={locale} tool="solution" facts={solutionFacts(solution, complexity.band)} />
         <ConsultationForm
           id="solution"
           content={content.enquiry}

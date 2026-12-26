@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { LIBRARY_ICONS } from "@/components/tools/team/AgentCard";
 import { fill } from "@/components/tools/team/TeamControls";
 import { Icon } from "@/components/ui/Icon";
 import { Button, cx } from "@/components/ui/primitives";
 import type { agentLibrary } from "@/content/bg/agent-library";
+import { briefTexts } from "@/i18n/brief";
+import type { Locale } from "@/i18n/config";
 import { INTEGRATION_CATEGORIES, type IntegrationCategory, type LibraryFilter, type LibraryKey, type RiskLevel, filterLibrary } from "@/lib/agent-library";
 import { type Complexity, DEPARTMENTS, type Department } from "@/lib/ai-team";
+import { agentFacts } from "@/lib/project-brief-adapters";
 
 type Content = typeof agentLibrary;
 
@@ -30,12 +34,14 @@ const COMPLEXITIES: Complexity[] = ["low", "medium", "high"];
 
 /** Filterable catalogue of agent roles; every card links to its static detail page. */
 export function AgentLibraryBrowser({
+  locale,
   content,
   cards,
   departmentNames,
   complexityNames,
   complexityLabel,
 }: {
+  locale: Locale;
   content: Content;
   cards: LibraryCard[];
   departmentNames: Record<Department, string>;
@@ -142,6 +148,10 @@ export function AgentLibraryBrowser({
                     {content.card.open}
                     <Icon name="arrowRight" className="arrow-nudge h-4 w-4" />
                   </p>
+                  {/* Above the link that covers the card; the group name tells the equal buttons apart. */}
+                  <div role="group" aria-label={card.name} className="relative z-10 empty:hidden">
+                    <AddToBrief locale={locale} tool="agents" merge label={briefTexts[locale].addAgent} facts={agentFacts(entry.key)} className="pt-4" />
+                  </div>
                 </article>
               </li>
             );

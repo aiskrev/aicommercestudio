@@ -3,6 +3,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { AdvisorResult } from "@/components/advisor/AdvisorResult";
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { ContactForm, type ServiceOption } from "@/components/contact/ContactForm";
 import { Icon } from "@/components/ui/Icon";
 import { Alert, Button, cx } from "@/components/ui/primitives";
@@ -34,6 +35,7 @@ import {
 } from "@/lib/advisor";
 import { trackToolEvent } from "@/lib/analytics";
 import type { DomainKey } from "@/lib/domains";
+import { advisorFacts } from "@/lib/project-brief-adapters";
 import { fetchFormToken } from "@/lib/public-api";
 
 interface Props {
@@ -178,6 +180,7 @@ export function AdvisorTool({ content, contact, retentionDays, locale, domainLin
             {content.result.print}
           </Button>
         </div>
+        <AddToBrief locale={locale} tool="advisor" facts={advisorFacts(values, result)} />
 
         {consulting && (
           <div ref={consultRef} className="grid scroll-mt-28 gap-4 print:hidden" data-testid="advisor-consultation">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import { AddToBrief } from "@/components/brief/AddToBrief";
 import { ReportView } from "@/components/tools/assessment/ReportView";
 import { ConsultationForm } from "@/components/tools/ConsultationForm";
 import { ChoiceQuestion, MethodologyNote, ResultBasis, ResultSummary, StepNav, StepProgress, StrengthsGaps, ToolState } from "@/components/tools/ToolUi";
@@ -10,6 +11,7 @@ import { Alert, Badge, Button, ButtonLink, cx } from "@/components/ui/primitives
 import type { engineeringTool } from "@/content/bg/tool-engineering";
 import type { tools } from "@/content/bg/tools";
 import type { Locale } from "@/i18n/config";
+import { toolBriefTexts } from "@/i18n/tool-brief";
 import { trackToolEvent } from "@/lib/analytics";
 import {
   type AnswerValue,
@@ -30,7 +32,9 @@ import {
   toPayload,
 } from "@/lib/assessment-api";
 import type { DomainKey } from "@/lib/domains";
+import { engineFacts, enginePriorities } from "@/lib/project-brief-adapters";
 import type { ToolKey } from "@/lib/tools";
+import { useSiteFlags } from "@/lib/use-site-flags";
 
 type Content = typeof engineeringTool;
 type Draft = Record<string, AnswerValue | undefined>;
@@ -373,6 +377,41 @@ function QuestionField({
   );
 }
 
+/** The summary for the brief. A finding says something about the visitor's systems, so each one can be left out. */
+function EngineToBrief({ result, tool, locale }: { result: AssessmentResultView; tool: ToolKey; locale: Locale }) {
+  const enabled = useSiteFlags().projectBrief;
+  const [leftOut, setLeftOut] = useState<string[]>([]);
+  if (!enabled) return null;
+  const t = toolBriefTexts[locale].priorities;
+  const priorities = enginePriorities(result);
+  return (
+    <div className="grid gap-4" data-testid="engine-to-brief">
+      {priorities.length > 0 && (
+        <fieldset className="print:hidden" aria-describedby="engine-brief-hint">
+          <legend className="field-label">{t.legend}</legend>
+          <div className="mt-2 grid gap-2">
+            {priorities.map((finding) => (
+              <label key={finding.key} className="flex min-h-8 cursor-pointer items-start gap-3 text-sm leading-relaxed text-fg-secondary">
+                <input
+                  type="checkbox"
+                  className="checkbox mt-0.5"
+                  checked={!leftOut.includes(finding.key)}
+                  onChange={(event) => setLeftOut((current) => (event.target.checked ? current.filter((key) => key !== finding.key) : [...current, finding.key]))}
+                />
+                <span>{finding.title}</span>
+              </label>
+            ))}
+          </div>
+          <p id="engine-brief-hint" className="field-hint">
+            {t.hint}
+          </p>
+        </fieldset>
+      )}
+      <AddToBrief locale={locale} tool={tool} facts={engineFacts(result, leftOut)} />
+    </div>
+  );
+}
+
 function EngineResult({
   result,
   content,
@@ -625,6 +664,8 @@ function EngineResult({
           fill(p, { assessment: result.title, version: result.definition_version, algorithm: result.algorithm }),
         )}
       />
+
+      <EngineToBrief result={result} tool={tool} locale={locale} />
 
       <section aria-labelledby="engine-report-title" className="tool-frame grid gap-4 p-6 sm:p-8 print:hidden" data-testid="engine-report">
         <h2 id="engine-report-title" className="t-h3-lg">
