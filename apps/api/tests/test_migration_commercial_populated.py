@@ -1,5 +1,5 @@
 # ruff: noqa: E501, S608
-"""Migrations 0026 to 0032 (commercial expansion) on a populated database; synthetic data only, never production data.
+"""Migrations 0026 to 0035 (commercial expansion) on a populated database; synthetic data only, never production data.
 
 The database is brought to revision 0025 and filled with rows like those of a real installation (leads, accounts, a workspace,
 billing offers of every shape, outbox messages). It is then upgraded to the head: nothing is lost or changed, the new columns
@@ -31,6 +31,7 @@ COMMERCIAL_TABLES = (
     "document_approvals",
     "document_comments",
     "lead_tasks",
+    "lead_work_events",
 )
 
 

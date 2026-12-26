@@ -41,6 +41,8 @@ class Quotation(Base):
             name="decision",
         ),
         CheckConstraint("(status = 'withdrawn') = (withdrawn_at IS NOT NULL)", name="withdrawal"),
+        # A quotation replaced by a newer one is closed like a withdrawn one; the reference says which one replaced it.
+        CheckConstraint("superseded_by_id IS NULL OR status = 'withdrawn'", name="superseded"),
         # One live link per proposal: publishing again needs the earlier one withdrawn or answered.
         Index("uq_quotations_live", "proposal_id", unique=True, postgresql_where=text("status = 'published'")),
         Index("ix_quotations_lead", "lead_id"),
@@ -75,6 +77,9 @@ class Quotation(Base):
         Uuid, ForeignKey("admin_users.id", ondelete="SET NULL"), nullable=True
     )
     withdrawal_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    superseded_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("quotations.id", ondelete="SET NULL"), nullable=True
+    )
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
     published_by: Mapped[AdminUser | None] = relationship(foreign_keys=[published_by_id], lazy="joined")

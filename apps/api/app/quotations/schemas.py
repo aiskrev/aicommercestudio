@@ -15,7 +15,7 @@ from app.schemas import _URL_LIKE, StrictModel, _clean_text, _error, _no_secrets
 # The secret of a client's link (`secrets.token_urlsafe(32)`): sent in a request body, never in a URL.
 Token = Annotated[str, Field(min_length=20, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")]
 
-PublicStatus = Literal["published", "accepted", "declined", "withdrawn", "expired"]
+PublicStatus = Literal["published", "accepted", "declined", "withdrawn", "expired", "superseded"]
 
 
 class QuotationPublish(StrictModel):
@@ -23,6 +23,8 @@ class QuotationPublish(StrictModel):
     expected_revision: int = Field(ge=1)
     # Optional, and only what staff decide: no validity is invented.
     valid_until: date | None = None
+    # Needed only when another quotation of the enquiry is in force: close it, or leave both open on purpose.
+    other_live: Literal["replace", "keep"] | None = None
 
 
 class QuotationWithdraw(StrictModel):
@@ -47,6 +49,7 @@ class QuotationStaffOut(BaseModel):
     decision_note: str | None
     withdrawn_at: datetime | None
     withdrawal_note: str | None
+    superseded_by_id: uuid.UUID | None = None
     revision: int
 
 
@@ -96,7 +99,7 @@ class DecisionOut(BaseModel):
 
 
 class QuotationPublicOut(BaseModel):
-    """What the holder of the link sees. `content` is the approved version, or null once withdrawn."""
+    """What the holder of the link sees. `content` is the approved version, or null once closed."""
 
     reference: str
     status: PublicStatus
@@ -111,3 +114,5 @@ class QuotationPublicOut(BaseModel):
     decision: DecisionOut | None
     # Whether the client can still answer (published and not past its validity date).
     open: bool
+    # Whether the same text can be downloaded as a PDF.
+    document: bool = False

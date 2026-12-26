@@ -10,7 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import uuid
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import Select, and_, func, select
@@ -18,7 +18,8 @@ from sqlalchemy.orm import Session
 
 from app import audit
 from app.accounts.models import CustomerAccount
-from app.crm.models import LeadTask
+from app.crm.models import LeadTask, LeadWorkEvent
+from app.crm.schedule import today as _today
 from app.crm.schemas import (
     CustomerOut,
     OverviewOut,
@@ -36,7 +37,7 @@ from app.models import AdminRole, AdminUser, AuditLog, Lead, LeadNote, LeadStatu
 from app.opportunities.models import LeadOpportunity, LeadProposal
 from app.projects.models import CommercialProject, ProjectEvent
 from app.quotations.models import Quotation
-from app.quotations.service import effective_status
+from app.quotations.service import detailed_status, effective_status
 from app.workspace.models import CustomerWorkspace
 
 OPEN_STATUSES = ("NEW", "CONTACTED", "QUALIFIED", "PROPOSAL")
@@ -51,10 +52,6 @@ class CrmError(Exception):
         self.status = status
         self.code = code
         self.message = message
-
-
-def _today() -> date:
-    return utcnow().date()
 
 
 # --------------------------------------------------------------------------- owner
@@ -72,12 +69,26 @@ def person(user: AdminUser | None) -> PersonOut | None:
     return PersonOut(id=user.id, name=user.full_name) if user else None
 
 
-def set_owner(db: Session, lead: Lead, owner_id: uuid.UUID | None, actor: AdminUser, ip_hash: str | None) -> bool:
-    """Sets or clears the owner. Returns False when nothing changed (a repeat)."""
+def set_owner(
+    db: Session,
+    lead: Lead,
+    owner_id: uuid.UUID | None,
+    actor: AdminUser,
+    ip_hash: str | None,
+    *,
+    check_expected: bool = False,
+    expected_owner_id: uuid.UUID | None = None,
+) -> bool:
+    """Sets or clears the owner. Returns False when nothing changed (a repeat).
+
+    With `check_expected` the change is refused when someone else changed the owner after the editor loaded the page.
+    """
     if owner_id is not None:
         _admin(db, owner_id)
     if lead.owner_id == owner_id:
         return False
+    if check_expected and lead.owner_id != expected_owner_id:
+        raise CrmError(409, "owner_stale", "The owner was changed by someone else. Reload and try again.")
     audit.record(
         db,
         "lead.owner_set",
@@ -333,7 +344,10 @@ def timeline(db: Session, lead: Lead) -> list[TimelineItem]:
     items: list[TimelineItem] = []
     for row in db.scalars(
         select(AuditLog).where(
-            AuditLog.entity_type == "lead", AuditLog.entity_id == str(lead.id), AuditLog.action != "lead.viewed"
+            AuditLog.entity_type == "lead",
+            AuditLog.entity_id == str(lead.id),
+            # A view is noise, and a work event is listed below with its own text.
+            AuditLog.action.not_in(("lead.viewed", "lead.work_recorded")),
         )
     ).all():
         items.append(TimelineItem(at=row.created_at, kind="audit", action=row.action, actor=row.actor_label))
@@ -386,7 +400,11 @@ def timeline(db: Session, lead: Lead) -> list[TimelineItem]:
         if quotation.withdrawn_at:
             items.append(
                 TimelineItem(
-                    at=quotation.withdrawn_at, kind="quotation", action="quotation.withdrawn", actor=None, ref=ref
+                    at=quotation.withdrawn_at,
+                    kind="quotation",
+                    action="quotation.superseded" if quotation.superseded_by_id else "quotation.withdrawn",
+                    actor=None,
+                    ref=ref,
                 )
             )
     for project in db.scalars(select(CommercialProject).where(CommercialProject.lead_id == lead.id)).all():
@@ -425,6 +443,18 @@ def timeline(db: Session, lead: Lead) -> list[TimelineItem]:
                     at=task.done_at, kind="task", action="task.done", actor=None, ref=str(task.id), detail=task.title
                 )
             )
+    for event in db.scalars(select(LeadWorkEvent).where(LeadWorkEvent.lead_id == lead.id)).all():
+        author = db.get(AdminUser, event.actor_id) if event.actor_id else None
+        items.append(
+            TimelineItem(
+                at=event.occurred_at or event.created_at,
+                kind="work",
+                action=f"work.{event.kind}",
+                actor=author.full_name if author else None,
+                ref=str(event.number),
+                detail=event.body,
+            )
+        )
     items.sort(key=lambda item: item.at, reverse=True)
     return items[:300]
 
@@ -454,7 +484,7 @@ def customer(db: Session, lead: Lead) -> CustomerOut:
         account_verified=any(a.email_verified_at is not None for a in accounts),
         projects=[ProjectLink(id=p.id, reference=p.reference, title=p.title, status=p.status) for p in projects],
         quotations=[
-            QuotationLink(id=q.id, status=effective_status(q), version=q.version_number, published_at=q.published_at)
+            QuotationLink(id=q.id, status=detailed_status(q), version=q.version_number, published_at=q.published_at)
             for q in quotations
         ],
     )

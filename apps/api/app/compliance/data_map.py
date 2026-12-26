@@ -117,7 +117,16 @@ DATA_MAP: dict[str, Entry] = {
         "with the enquiry; a task is cancelled, never deleted",
         "maintenance",
     ),
+    "lead_work_events": Entry(
+        "indirect",
+        "an enquiry (when staff and the client exchanged messages, a staff-written reason, an approved question)",
+        "administrators only",
+        "cascade_lead",
+        "lead_data_request",
+        "with the enquiry; entries are append-only, a wrong one is taken back by a later entry",
+        "maintenance",
+    ),
 }
 
-#: The tables the map must cover: those created by migrations 0026 to 0032 (found by the test from the migration files).
+#: The tables the map must cover: those created by migrations 0026 to 0034 (found by the test from the migration files).
 FIRST_COMMERCIAL_REVISION = 26
