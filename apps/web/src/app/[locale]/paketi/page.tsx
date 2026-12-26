@@ -1,4 +1,6 @@
+import { CareGuide } from "@/components/care/CareGuide";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { OptionalJumpLink } from "@/components/pricing/OptionalJumpLink";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { PriceTag } from "@/components/sections/PriceTag";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -8,8 +10,11 @@ import { Alert, ButtonLink, PageHero, Section, SectionHeading } from "@/componen
 import { UiPreview } from "@/components/v5/UiPreview";
 import { getContent, serviceByKey } from "@/content";
 import { getDictionary } from "@/i18n";
+import { careGuideTexts } from "@/i18n/care-guide";
 import { localizePath } from "@/i18n/config";
+import { CARE_GUIDE_ANCHOR } from "@/lib/care-guide";
 import { CARE_PLANS } from "@/lib/care-plans";
+import { careScopes } from "@/lib/care-scopes";
 import { resolveLocale } from "@/lib/params";
 import { CARE_PLAN_PRICES } from "@/lib/prices";
 import { contactWithService, routes } from "@/lib/routes";
@@ -39,6 +44,11 @@ export default async function CarePlansPage({ params }: PageProps<"/[locale]/pak
         <Alert tone="info" role="note" className="mt-8 max-w-3xl">
           {t.note}
         </Alert>
+        <ul className="mt-6 empty:hidden">
+          <OptionalJumpLink flag="careGuide" anchor={CARE_GUIDE_ANCHOR}>
+            {careGuideTexts[locale].jump}
+          </OptionalJumpLink>
+        </ul>
       </PageHero>
       <Section size="wide">
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3" data-testid="care-plans">
@@ -89,6 +99,7 @@ export default async function CarePlansPage({ params }: PageProps<"/[locale]/pak
           })}
         </div>
       </Section>
+      <CareGuide locale={locale} scopes={careScopes(getContent(locale))} />
       {/* V5 phase 11: every recurring and secondary service, split into covered / billing / third-party / unconfirmed. */}
       <Section labelledBy={`${CARE_MATRIX_ANCHOR}-title`} tone="light" size="wide">
         <div id={CARE_MATRIX_ANCHOR}>
