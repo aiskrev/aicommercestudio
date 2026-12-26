@@ -21,6 +21,7 @@ import { type LocalizedPaths, samePathEverywhere } from "@/lib/seo";
 import { projectConfiguratorEnabled } from "@/lib/configurator-flag";
 import { mobileRelease } from "@/lib/mobile-release";
 import { absoluteUrl } from "@/lib/site";
+import { publishedProjects } from "@/lib/own-projects";
 import { siteFlags } from "@/lib/site-flags";
 
 /** Regenerated like the catalogue pages, so published catalogue-only entries are listed (lib/catalogue.ts). */
@@ -110,6 +111,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             },
           ]
         : []),
+      // The studio's own projects: only published stories, only while they are switched on.
+      ...(publishedProjects().length > 0 ? [routes.caseStudies, ...publishedProjects().map((project) => routes.caseStudy(project.slug))] : []).map((path) => ({
+        url: url(path),
+        lastModified: CONTENT_REVISED,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+        alternates: alternates(samePathEverywhere(path)),
+      })),
       // Tool pages under /instrumenti that are available (implemented + flag on).
       ...TOOLS.filter(isToolAvailable)
         .filter((tool) => tool.path.startsWith(`${routes.tools}/`))
