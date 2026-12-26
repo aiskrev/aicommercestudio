@@ -90,7 +90,7 @@ describe("app page", () => {
 
 /** The record that is in the repository now, not an example. apps/mobile/scripts/release-record.test.mjs compares it with the signed file. */
 describe.skipIf(!mobileRelease)("the published release", () => {
-  const { version, url, bytes, sha256, certificateSha256 } = mobileRelease!;
+  const { version, url, bytes, sha256, certificateSha256 } = mobileRelease ?? release;
 
   it("names one version in the tag and in the file", () => {
     expect(url.split("/").slice(-2)).toEqual([`app-v${version}`, `aics-${version}.apk`]);
