@@ -181,11 +181,14 @@ function ComparisonResult({
   const id = useId();
   const { a, b, outcome, difference } = comparison;
 
+  /** Whole euros like the calculator, but a row with cents shows them everywhere, so that A, B and the difference add up. */
+  const cents = (row: Row) => ([valueOf(row, a), valueOf(row, b)].some((value) => value !== null && Math.abs(value - Math.round(value)) >= 0.005) ? 2 : 0);
+  const isMoney = (row: Row) => !["hoursReleased", "paybackMonths", "breakEven"].includes(row);
   const format = (row: Row, value: number): string => {
     if (row === "hoursReleased") return fill(t.hours, { n: formatNumber(value, locale) });
     if (row === "paybackMonths") return fill(t.months, { n: formatNumber(value, locale) });
     if (row === "breakEven") return fill(t.tasks, { n: formatNumber(value, locale, 0) });
-    return formatEur(value, locale);
+    return formatEur(value, locale, cents(row));
   };
   const differenceOf = (row: Row): number | null => {
     if (row !== "breakEven") return difference[row];
@@ -194,14 +197,14 @@ function ComparisonResult({
   const cell = (row: Row, value: number | null) => (value === null ? t.none : format(row, value));
   const change = (row: Row) => {
     const value = differenceOf(row);
-    return value === null ? "–" : signed(value, (absolute) => format(row, absolute), row === "hoursReleased" || row === "paybackMonths" ? 1 : 0);
+    return value === null ? "–" : signed(value, (absolute) => format(row, absolute), isMoney(row) ? cents(row) : row === "breakEven" ? 0 : 1);
   };
 
   const isAi = (side: "a" | "b") => kinds[side] === "ai_review";
   const isPlain = (side: "a" | "b") => kinds[side] === "rules" || kinds[side] === "integration";
   const plainIsEnough =
     ((outcome === "a" || outcome === "equal") && isPlain("a") && isAi("b")) || ((outcome === "b" || outcome === "equal") && isPlain("b") && isAi("a"));
-  const gap = formatEur(Math.abs(difference.netHorizon ?? 0), locale);
+  const gap = formatEur(Math.abs(difference.netHorizon ?? 0), locale, cents("netHorizon"));
 
   return (
     <div className="grid gap-4" data-testid="roi-comparison-result" data-outcome={outcome}>

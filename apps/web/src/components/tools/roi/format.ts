@@ -12,6 +12,7 @@ export function formatNumber(value: number, locale: Locale, digits = 1): string 
 
 /** A difference always carries its sign; a value that rounds to zero has none. */
 export const signed = (value: number, text: (absolute: number) => string, digits = 0): string => {
-  const rounded = Math.round(value * 10 ** digits) / 10 ** digits;
-  return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${text(Math.abs(rounded))}`;
+  // Rounded without the sign: Math.round would turn −87.5 into −87 but 87.5 into 88.
+  const absolute = Math.round(Math.abs(value) * 10 ** digits) / 10 ** digits;
+  return `${absolute === 0 ? "" : value > 0 ? "+" : "−"}${text(absolute)}`;
 };
