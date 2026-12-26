@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, type BrowserContext, expect, type Page, test } from "@playwright/test";
 
+import { asStaff } from "./support/staff";
+
 // The day screen and the recorded replies (docs/ADMIN_CRM.md). Off by default: the first block runs on the default
 // stack; the rest needs the commercial test stack (scripts/test-commercial-e2e.ps1).
 const commercial = process.env.E2E_COMMERCIAL_STACK === "1";
@@ -19,8 +21,9 @@ async function login(page: Page) {
 test.describe("switched off (the default)", () => {
   test.skip(commercial || !email || !password, "the default stack with the bootstrap administrator only");
 
-  test("the menu has no day screen, and its page and route do not exist", async ({ page }) => {
-    await login(page);
+  test("the menu has no day screen, and its page and route do not exist", async ({ browser, page }) => {
+    await asStaff(browser, page);
+    await page.goto("/admin");
     await expect(page.getByRole("link", { name: "Табло" }).or(page.getByRole("link", { name: "CRM" })).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Днес", exact: true })).toHaveCount(0);
     expect((await page.request.get("/api/admin/crm/today")).status()).toBe(404);

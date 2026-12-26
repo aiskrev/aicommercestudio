@@ -1,14 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { asStaff } from "./support/staff";
+
 // The owner's control panel (docs/CONTROL_PANEL.md). Every record the browser tests create uses an example.com address,
 // so the business figures must leave them out and say how many were left out.
-const email = process.env.ADMIN_BOOTSTRAP_EMAIL ?? "";
-const password = process.env.ADMIN_BOOTSTRAP_PASSWORD ?? "";
-
 async function open(page: Page) {
-  const login = await page.request.post("/api/admin/auth/login", { data: { email, password } });
-  expect(login.status(), "staff sign-in").toBe(200);
+  await asStaff(page.context().browser()!, page);
   await page.goto("/admin/control");
   await expect(page.getByTestId("control-excluded")).toBeVisible();
 }

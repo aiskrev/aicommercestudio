@@ -249,6 +249,7 @@ describe("contact form", () => {
     await waitFor(() => expect(document.querySelector<HTMLSelectElement>("#contact-service")!.value).toBe("automation"));
     await user.click(screen.getByText("Вижте какво се изпраща"));
     await user.click(screen.getByRole("button", { name: /Премахни Задачи на месец/ }));
+    await waitFor(() => expect(screen.getByText("Вижте какво се изпраща")).toHaveFocus()); // the focus moves a frame later
     await fillIn(user);
     await user.click(submit());
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -357,6 +358,8 @@ describe("contact form", () => {
     render(<ContactForm {...props} initialService="seo" attachBrief />);
     await user.click(await screen.findByText("Вижте какво се изпраща"));
     await user.click(screen.getByRole("button", { name: /^Премахни / }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Премахни / })).not.toBeInTheDocument());
+    await waitFor(() => expect(document.body).not.toHaveFocus());
     await fillIn(user);
     await user.click(submit());
     const success = await screen.findByTestId("contact-success");
@@ -374,6 +377,7 @@ describe("contact form", () => {
     await fillIn(user);
     await user.click(submit());
     await waitFor(() => expect(sent).toHaveLength(1));
+    await waitFor(() => expect(screen.getByRole("alert").parentElement).toHaveFocus()); // the message takes the focus before the visitor goes on
     await user.type(byId("name"), " Втори");
     await user.click(submit());
     await waitFor(() => expect(sent).toHaveLength(2));
