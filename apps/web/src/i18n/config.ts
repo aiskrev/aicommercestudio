@@ -12,6 +12,7 @@
 
 import { AGENT_SLUGS } from "@/lib/agent-slugs";
 import { DEMO_SLUGS } from "@/lib/demo-slugs";
+import { OWN_PROJECT_SLUGS } from "@/lib/own-project-slugs";
 import { PATTERN_SLUGS, SCENARIO_SLUGS } from "@/lib/reference-slugs";
 import { TOOL_PAGE_SLUGS } from "@/lib/tool-slugs";
 import { WORKSHOP_SLUGS } from "@/lib/workshop-slugs";
@@ -98,7 +99,7 @@ const EN_SUBSEGMENTS: Record<string, Record<string, string>> = {
   // Workshops & Advisory catalogue (lib/workshop-slugs.ts).
   "rabotni-sreshti": Object.fromEntries(Object.values(WORKSHOP_SLUGS).map(({ bg, en }) => [bg, en])),
   // Interactive demonstrations (lib/demo-slugs.ts).
-  "demo-tsentar": Object.fromEntries(Object.values(DEMO_SLUGS).map(({ bg, en }) => [bg, en])),
+  "demo-tsentar": { protsesi: "processes", ...Object.fromEntries(Object.values(DEMO_SLUGS).map(({ bg, en }) => [bg, en])) },
 };
 
 const BG_SEGMENTS = Object.fromEntries(Object.entries(EN_SEGMENTS).map(([bg, en]) => [en, bg]));
@@ -240,7 +241,7 @@ export function alternateLocalePath(publicPath: string, search: string, target: 
   } else if (section === "statii" && second) {
     const slug = translateSlug(slugs.articles, second, from, target);
     path = slug ? `/statii/${slug}` : null;
-  } else if (section === "proekti" && second) {
+  } else if (section === "proekti" && second && !OWN_PROJECT_SLUGS.includes(second)) {
     path = null;
   }
   if (path === null) return localizePath(target, "/");

@@ -436,6 +436,7 @@ Public, stateless and deterministic; no cookie, no storage, no AI provider. Limi
 | --- | --- | --- |
 | GET | `/api/public/demos` | The eight scenarios: `[{key, fields: [{key, options}], service, configurator}]` (cacheable). |
 | POST | `/api/public/demos/{scenario}/run` | `{inputs: {<field>: <option>, ...}, note?}` (exactly the scenario's fields, each one of its options; a note of at most 280 plain-text characters that is only flagged, never obeyed or echoed) → `{scenario, simulated: true, executed: false, steps: [6 × {key, status, code, items}], risk, requires_approval, params, service, configurator, limitations}`. 404 `demo_not_found`; 422 `fields_mismatch`, `option_not_allowed` or a validation error; 429. |
+| POST | `/api/public/demos/flows/{flow}/run` | Demonstrations with branches, 404 `not_found` while `DEMO_FLOWS_ENABLED` is off. `{case: normal \| missing \| person, decisions: [provide \| take_over \| approve \| refuse \| retry, ...]}` (the whole path so far, at most 6) → `{flow, case, simulated: true, executed: false, state: waiting \| stopped \| finished, attempt, attempts, allowed, stages: [7 × {key, actor, status, code, items}], record: [4 × {key, before, after, by}], risk, requires_approval, service}`. 404 `demo_not_found`; 422 `decision_not_allowed` (for example anything but `retry` after a refusal) or a validation error; 429 (own limit, four times `DEMO_RATE_LIMIT`). |
 
 ## Public: assessment engine
 

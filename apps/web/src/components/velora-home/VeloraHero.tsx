@@ -43,6 +43,7 @@ export function VeloraHero({
   primary,
   secondary,
   extra,
+  goals,
   copy,
   links,
   tileHrefs,
@@ -55,6 +56,8 @@ export function VeloraHero({
   primary: { href: string; label: string };
   secondary: { href: string; label: string };
   extra?: ReactNode;
+  /** The quick choice by goal: after the actions on small screens, a full row under both columns from lg. */
+  goals?: ReactNode;
   copy: VeloraHomeCopy;
   links: { label: string; href: string; icon: IconName }[];
   tileHrefs: Record<keyof VeloraHomeCopy["tiles"], string>;
@@ -90,6 +93,8 @@ export function VeloraHero({
             </p>
             <MotionToggle pauseLabel={copy.pauseLabel} playLabel={copy.playLabel} className="fc-enter mt-3 [--i:5]" />
           </div>
+
+          {goals && <div className="min-w-0 lg:order-last lg:col-span-2">{goals}</div>}
 
           <div className="grid min-w-0 grid-cols-2 gap-3 lg:auto-rows-[10.5rem]" data-testid="hero-preview">
             <Tile title={copy.tiles.globe} href={tileHrefs.globe} note={copy.illustrative} className="vl-in col-span-2 h-80 sm:col-span-1 sm:row-span-2 lg:h-auto [--i:2]">

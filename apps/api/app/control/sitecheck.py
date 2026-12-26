@@ -30,6 +30,8 @@ CONTACT_PATHS = ("/bg/kontakti", "/en/contact")
 MODULES: dict[str, tuple[str, str, tuple[str, str]]] = {
     "project_configurator": ("/api/configurator-flag", "enabled", ("/bg/konfigurator", "/en/configurator")),
     "project_brief": ("/api/site-flags", "projectBrief", ("/bg/proektno-rezyume", "/en/project-summary")),
+    "demo_flows": ("/api/site-flags", "demoFlows", ("/bg/demo-tsentar/protsesi", "/en/demo-centre/processes")),
+    "own_projects": ("/api/site-flags", "ownProjects", ("/bg/proekti", "/en/case-studies")),
 }
 APP_PAGES = ("/bg/prilozhenie", "/en/app")
 

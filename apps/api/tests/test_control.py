@@ -357,7 +357,7 @@ def site(**changes) -> dict[str, Answer]:
     answers["/robots.txt"] = Answer(200, {}, f"Disallow: /admin\nDisallow: /api/\nSitemap: {SITE}/sitemap.xml")
     answers["/"] = Answer(307, {"location": f"{SITE}/bg"}, "")
     answers["/api/configurator-flag"] = Answer(200, {}, '{"enabled": false}')
-    answers["/api/site-flags"] = Answer(200, {}, '{"projectBrief": false}')
+    answers["/api/site-flags"] = Answer(200, {}, '{"projectBrief": false, "demoFlows": false, "ownProjects": false}')
     answers.update(changes.get("pages", {}))
     return answers
 
@@ -405,7 +405,7 @@ PROBLEMS = [
     ("enquiry link", "/bg/uslugi", linking("/bg/kontakti?usluga=magia")),
     ("robots", "/robots.txt", ok("Disallow: /admin")),
     ("root", "/", ok("")),
-    ("optional part", "/api/site-flags", ok('{"projectBrief": true}')),
+    ("optional part", "/api/site-flags", ok('{"projectBrief": true, "demoFlows": false, "ownProjects": false}')),
     ("optional part", "/bg/proektno-rezyume", ok("")),
     ("optional part", "/api/site-flags", ok("{}")),
     ("app file", "/bg/prilozhenie", ok("")),
@@ -430,7 +430,7 @@ def test_a_page_nobody_links_to_is_found():
 def test_the_site_and_the_api_must_agree_about_an_optional_part():
     shown = site(
         pages={
-            "/api/site-flags": Answer(200, {}, '{"projectBrief": true}'),
+            "/api/site-flags": Answer(200, {}, '{"projectBrief": true, "demoFlows": false, "ownProjects": false}'),
             "/bg/proektno-rezyume": Answer(200, {}, ""),
             "/en/project-summary": Answer(200, {}, ""),
         }

@@ -65,7 +65,7 @@ if ($Suite -in @("api", "web", "all")) {
     # the single source of the page's choices and texts.
     Invoke-Suite "Demonstration scenarios and codes (API = web copy)" {
         $bad = 0
-        foreach ($pair in @(@("apps/api/app/demos/scenarios.json", "apps/web/src/lib/demo-scenarios.json"), @("apps/api/app/demos/codes.json", "apps/web/src/lib/demo-codes.json"))) {
+        foreach ($pair in @(@("apps/api/app/demos/scenarios.json", "apps/web/src/lib/demo-scenarios.json"), @("apps/api/app/demos/codes.json", "apps/web/src/lib/demo-codes.json"), @("apps/api/app/demos/flows.json", "apps/web/src/lib/demo-flows.json"))) {
             if ((Get-FileHash $pair[0]).Hash -ne (Get-FileHash $pair[1]).Hash) { Write-Host "$($pair[0]) differs from $($pair[1]) (copy the API file)" -ForegroundColor Red; $bad = 1 }
         }
         $global:LASTEXITCODE = $bad

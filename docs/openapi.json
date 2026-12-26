@@ -4472,6 +4472,58 @@
         }
       }
     },
+    "/api/public/demos/flows/{flow}/run": {
+      "post": {
+        "tags": [
+          "public-demos"
+        ],
+        "summary": "Follow one simulated process with the visitor's decisions; stateless, nothing is stored or executed",
+        "operationId": "run_flow_api_public_demos_flows__flow__run_post",
+        "parameters": [
+          {
+            "name": "flow",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Flow"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowRunIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/assessments": {
       "get": {
         "tags": [
@@ -21419,6 +21471,253 @@
           "because"
         ],
         "title": "FindingOut"
+      },
+      "FlowRecordOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "request",
+              "detail",
+              "draft",
+              "status"
+            ],
+            "title": "Key"
+          },
+          "before": {
+            "type": "string",
+            "title": "Before"
+          },
+          "after": {
+            "type": "string",
+            "title": "After"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rule",
+                  "model",
+                  "person"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "before",
+          "after",
+          "by"
+        ],
+        "title": "FlowRecordOut"
+      },
+      "FlowRunIn": {
+        "properties": {
+          "case": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "missing",
+              "person"
+            ],
+            "title": "Case"
+          },
+          "decisions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "provide",
+                "take_over",
+                "approve",
+                "refuse",
+                "retry"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Decisions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case"
+        ],
+        "title": "FlowRunIn"
+      },
+      "FlowRunOut": {
+        "properties": {
+          "flow": {
+            "type": "string",
+            "title": "Flow"
+          },
+          "case": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "missing",
+              "person"
+            ],
+            "title": "Case"
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true,
+            "title": "Simulated"
+          },
+          "executed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Executed"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "stopped",
+              "finished"
+            ],
+            "title": "State"
+          },
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "allowed": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "provide",
+                "take_over",
+                "approve",
+                "refuse",
+                "retry"
+              ]
+            },
+            "type": "array",
+            "title": "Allowed"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStageOut"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "record": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRecordOut"
+            },
+            "type": "array",
+            "title": "Record"
+          },
+          "risk": {
+            "type": "string",
+            "enum": [
+              "low",
+              "high",
+              "critical"
+            ],
+            "title": "Risk"
+          },
+          "requires_approval": {
+            "type": "boolean",
+            "title": "Requires Approval"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          }
+        },
+        "type": "object",
+        "required": [
+          "flow",
+          "case",
+          "simulated",
+          "executed",
+          "state",
+          "attempt",
+          "attempts",
+          "allowed",
+          "stages",
+          "record",
+          "risk",
+          "requires_approval",
+          "service"
+        ],
+        "title": "FlowRunOut"
+      },
+      "FlowStageOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "received",
+              "rules",
+              "clarify",
+              "model",
+              "result_rules",
+              "approval",
+              "action"
+            ],
+            "title": "Key"
+          },
+          "actor": {
+            "type": "string",
+            "enum": [
+              "system",
+              "rule",
+              "model",
+              "person"
+            ],
+            "title": "Actor"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "flagged",
+              "waiting",
+              "refused",
+              "not_needed",
+              "not_reached",
+              "simulated",
+              "stopped"
+            ],
+            "title": "Status"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "actor",
+          "status",
+          "code",
+          "items"
+        ],
+        "title": "FlowStageOut"
       },
       "FormTokenOut": {
         "properties": {
